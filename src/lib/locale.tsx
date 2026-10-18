@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 react 的 Context、hooks、brand 页面标题与浏览器 localStorage/documentElement。
+ * [INPUT]: 依赖 react 的 Context、hooks、brand 页面标题与浏览器 location/localStorage/documentElement。
  * [OUTPUT]: 对外提供 LocaleProvider、useLocale、Locale 类型、LOCALE_STORAGE_KEY 常量与文档语言同步工具。
- * [POS]: lib 的语言状态中心，统一管理 zh / en 切换、持久化、HTML lang/data-locale 与语言真相源消费入口；存储失败不阻断当前标签的语言切换。
+ * [POS]: lib 的语言状态中心，支持 lang=en/zh 入口与 zh / en 切换、持久化、HTML lang/data-locale 同步；存储失败不阻断当前标签的语言切换。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { brand } from '@/lib/brand'
@@ -57,6 +57,13 @@ function readStoredLocale(): Locale {
   }
 }
 
+function readEntryLocale(): Locale | null {
+  if (typeof window === 'undefined') return null
+
+  const requested = new URLSearchParams(window.location.search).get('lang')
+  return requested === 'en' || requested === 'zh' ? requested : null
+}
+
 function writeStoredLocale(locale: Locale) {
   try {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
@@ -66,11 +73,16 @@ function writeStoredLocale(locale: Locale) {
 }
 
 export function LocaleProvider({ children, persist = true }: PropsWithChildren<{ persist?: boolean }>) {
-  const [locale, setLocaleState] = useState<Locale>(() => persist ? readStoredLocale() : 'zh')
+  const [entryLocale] = useState(readEntryLocale)
+  const [locale, setLocaleState] = useState<Locale>(() => entryLocale ?? (persist ? readStoredLocale() : 'zh'))
 
   useEffect(() => {
     syncDocumentLocale(locale)
   }, [locale])
+
+  useEffect(() => {
+    if (persist && entryLocale) writeStoredLocale(entryLocale)
+  }, [entryLocale, persist])
 
   const setLocale = useCallback((nextLocale: Locale) => {
     setLocaleState(nextLocale)

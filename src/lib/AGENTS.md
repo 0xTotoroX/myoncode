@@ -34,7 +34,7 @@ model-catalog.ts: 声明式模型目录与文字/图像默认模型。
 demo-fixtures.ts: 完全虚构的患者、化验、症状、随访和固定提取示例。
 demo-session.tsx: Demo 跨页内存 CRUD、派生统计与重置，不访问真实服务或本机持久化。
 theme.tsx: 主题、强调色和 DOM 同步；persist=false 时仅保留会话偏好。
-locale.tsx: 语言、页面标题与文档语义同步；persist=false 时不读写本机偏好。
+locale.tsx: 语言、页面标题与文档语义同步；lang=en/zh 指定首次进入语言并在账户模式保存，persist=false 时仅在会话内生效且不读写本机偏好。
 accent.ts: 八色预设、可读强调文字和独立临床语义色。
 brand.ts: 知见 / MyOncode 名称、简介、页面标题和下载前缀；不修改持久化技术标识。
 brand.test.ts: 跨格式展示、PWA identity、存储/导出兼容及 CSP 引导脚本 hash 回归。
@@ -57,6 +57,7 @@ auxiliary-record-storage.test.ts: 症状/随访写入归属及失败传播。
 error-reporting.dom.test.tsx: 上报隐私、监听清理和失败不递归。
 extraction-identity.test.ts: 模型身份清洗、可信身份保留与重复读数合并。
 preference-storage.dom.test.tsx: 浏览器偏好存储不可用时，主题和语言仍可在当前会话切换。
+locale-entry.dom.test.tsx: 语言入口参数优先级、刷新后的偏好、手动切换与 Demo 存储隔离。
 security-headers.test.ts: 腾讯云/Cloudflare 两平台 CSP、主题引导 hash 与安全响应头。
 file-size-contract.test.ts: src、functions、supabase 中源码文件的 800 行上限。
 
