@@ -4,6 +4,8 @@
 
 ## 当前材料
 
+2026-10-22 前端重新评估与集中讨论见[接续索引](docs/design/DISCUSSION-INDEX.md)：Totoro UI 八版、Kami 文档输出及原聊天定位均从这里进入；最新候选仍待用户选择。
+
 从 [OpenDesign交接说明](docs/design/current/README.md) 开始；只提供其中列出的五个文件。任务书保留确认的品牌、全程管理定位与17项功能，流程与虚构数据用于检查干净首页、处理/核对和保存后的结构化记录。
 
 首轮已由OpenDesign本机Codex生成，并完成关键浏览器检查，见[原型评审记录](docs/design/PROTOTYPE-REVIEW.md)。只使用本轮材料与虚构数据，未安装MCP插件，也未接入正式前端。具体首页路由、视觉规范、组件映射和自然语言任务调度仍待审核。
