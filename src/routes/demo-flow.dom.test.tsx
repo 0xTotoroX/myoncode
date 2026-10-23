@@ -5,6 +5,8 @@
  * [POS]: 完整演示与真实账户隔离的跨页面行为测试。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import '@testing-library/jest-dom/vitest'
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
@@ -34,17 +36,25 @@ function openDemo(path: string) {
 }
 
 describe('public demo isolation', () => {
-  it.each(['/record/demo', '/analytics/demo', '/demo/dashboard', '/demo/app', '/demo/app?patient=demo-early', '/demo/record/demo-early', '/demo/analytics/demo-initial', '/demo/record/demo-relapsed/side-effects', '/demo/record/demo-relapsed/follow-up', '/demo/settings', '/demo/models'])(
+  it.each(['/demo', '/record/demo', '/analytics/demo', '/demo/dashboard', '/demo/app', '/demo/app?patient=demo-early', '/demo/record/demo-early', '/demo/analytics/demo-initial', '/demo/record/demo-relapsed/side-effects', '/demo/record/demo-relapsed/follow-up', '/demo/settings', '/demo/models'])(
     'renders %s without initializing Supabase or touching saved preferences', async (path) => {
+      const readPreference = vi.spyOn(window.localStorage, 'getItem')
+      const writePreference = vi.spyOn(window.localStorage, 'setItem')
+      const removePreference = vi.spyOn(window.localStorage, 'removeItem')
       openDemo(path)
-      await screen.findByTestId('demo-mode-banner')
+      // 首次路由需加载 lazy 页面及其 UI 模块，等待实际渲染完成。
+      await screen.findByTestId('demo-mode-banner', {}, { timeout: 4000 })
       expect(getSupabaseClient).not.toHaveBeenCalled()
       expect(fetch).not.toHaveBeenCalled()
+      expect(readPreference).not.toHaveBeenCalled()
+      expect(writePreference).not.toHaveBeenCalled()
+      expect(removePreference).not.toHaveBeenCalled()
+      if (path === '/demo') expect(window.location.pathname).toBe('/demo/home')
       expect(window.localStorage.getItem('firefly-theme')).toBe('light')
       expect(window.localStorage.getItem('firefly-locale')).toBe('en')
       expect(screen.queryByText('REAL_PRIVATE_SYMPTOM')).toBeNull()
       const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href]')]
-      expect(links.filter((link) => link.getAttribute('href')?.startsWith('/') && !link.getAttribute('href')?.startsWith('/demo')).map((link) => link.getAttribute('href'))).toEqual(['/source/index.html', '/login'])
+      expect(new Set(links.filter((link) => link.getAttribute('href')?.startsWith('/') && !link.getAttribute('href')?.startsWith('/demo')).map((link) => link.getAttribute('href')))).toEqual(new Set(['/source/index.html', '/login']))
     },
   )
 
@@ -55,9 +65,10 @@ describe('public demo isolation', () => {
     fireEvent.change(name, { target: { value: '本次演示名称' } })
     fireEvent.click(screen.getByTestId('settings-save-button'))
     await screen.findByText('设置已保存')
-    fireEvent.click(screen.getByRole('link', { name: '总览' }))
+    fireEvent.click(screen.getByRole('link', { name: '病历' }))
     await screen.findByRole('heading', { name: '我的病历' })
-    fireEvent.click(screen.getByRole('link', { name: '设置' }))
+    await userEvent.click(screen.getByLabelText('账号菜单'))
+    fireEvent.click(screen.getByRole('link', { name: '设置与数据' }))
     await waitFor(() => expect((screen.getByTestId('settings-display-name-input') as HTMLInputElement).value).toBe('本次演示名称'))
     fireEvent.click(screen.getByRole('button', { name: '重置演示' }))
     await waitFor(() => expect((screen.getByTestId('settings-display-name-input') as HTMLInputElement).value).toBe('演示账号'))
@@ -65,17 +76,36 @@ describe('public demo isolation', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('keeps a newly created patient through empty analytics and its upload link', async () => {
+  it('adds a Demo patient to the list only after explicit confirmation and keeps its upload context', async () => {
+    const readPreference = vi.spyOn(window.localStorage, 'getItem')
+    const writePreference = vi.spyOn(window.localStorage, 'setItem')
     openDemo('/demo/app')
     fireEvent.click(await screen.findByRole('button', { name: '填入虚构示例' }))
     fireEvent.click(screen.getByRole('button', { name: /开始结构化提取/ }))
-    const patientLink = await screen.findByRole('link', { name: '示例患者丁' })
-    const recordHref = patientLink.getAttribute('href')!
+    await screen.findByRole('button', { name: '确认并保存病历' })
+    expect(screen.queryByRole('link', { name: /打开病历详情/ })).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: '病历' }))
+    await screen.findByRole('heading', { name: '我的病历' })
+    expect(screen.queryByText('示例患者丁')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '添加资料' }))
+    fireEvent.click(await screen.findByRole('link', { name: '继续未完成的整理' }))
+    // The same unsaved draft survives navigation; there is no second model call.
+    fireEvent.click(await screen.findByRole('button', { name: '确认并保存病历' }))
+    await screen.findByRole('heading', { name: '示例患者丁', level: 1 })
+    const recordHref = window.location.pathname
     expect(recordHref).toMatch(/^\/demo\/record\/demo-patient-/)
-    fireEvent.click(screen.getByRole('link', { name: '统计' }))
+    expect(screen.queryByRole('button', { name: '确认并保存病历' })).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: '检查' }))
     const uploadLink = await screen.findByRole('link', { name: '上传化验报告' })
+    expect(uploadLink.getAttribute('href')).toContain(`patient=${recordHref.split('/').at(-1)}`)
     fireEvent.click(uploadLink)
-    await waitFor(() => expect(screen.getByRole('link', { name: '示例患者丁' }).getAttribute('href')).toBe(recordHref))
+    await waitFor(() => expect(screen.getByRole('link', { name: '查看已保存的检查' }).getAttribute('href')).toContain(recordHref.split('/').at(-1)))
+    await userEvent.click(screen.getByLabelText('账号菜单'))
+    fireEvent.click(screen.getByRole('link', { name: '全部病历' }))
+    await screen.findByRole('heading', { name: '我的病历' })
+    expect(screen.getAllByText('示例患者丁')).toHaveLength(1)
+    expect(readPreference).not.toHaveBeenCalled()
+    expect(writePreference).not.toHaveBeenCalled()
     expect(getSupabaseClient).not.toHaveBeenCalled()
     expect(fetch).not.toHaveBeenCalled()
   })

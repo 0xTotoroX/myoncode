@@ -1,9 +1,12 @@
 /**
- * [INPUT]: React 编辑事件/ref、Locale、PatientFieldTarget 与 timeline-format 显示格式。
+ * [INPUT]: 共享 UI 控件；React 编辑事件/ref、Locale、PatientFieldTarget 与 timeline-format 显示格式。
  * [OUTPUT]: 提供 TimelineCell、共享编辑契约与单次 Escape blur 取消 helpers。
  * [POS]: timeline 的字段展示/编辑边界；长内容可换行，叙述字段使用多行编辑，只读字段不伪装为按钮。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；结构变化时同步所属 AGENTS.md。
  */
+import { Textarea } from '@/components/ui/textarea'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import { useRef, type ChangeEvent, type FocusEvent, type KeyboardEvent } from 'react'
 
 import { useLocale } from '@/lib/locale'
@@ -81,11 +84,11 @@ export function TimelineCell({
     <div className={`min-w-0 rounded-[var(--ff-radius-md)] border p-4 ${cellClass}`}>
       <div className="text-sm font-medium leading-6 text-[var(--ff-timeline-label)]">{label}</div>
       {isEditing ? (
-        multiline ? <textarea {...inputProps} rows={4} /> : <input {...inputProps} />
+        multiline ? <Textarea {...inputProps} rows={4} /> : <Input {...inputProps} />
       ) : onCommitField && !disabled ? (
-        <button
+        <Button variant="ghost" size="content"
           aria-label={`${label}：${rendered ?? missingText}`}
-          className="mt-2 w-full min-w-0 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ff-accent-primary)]"
+          className="mt-2 w-full min-w-0 justify-start rounded-sm border-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ff-accent-primary)]"
           disabled={disabled}
           onClick={() => {
             // Escape may unmount an input before blur fires; each new edit starts a fresh guard.
@@ -95,7 +98,7 @@ export function TimelineCell({
           type="button"
         >
           <span className={valueClass}>{rendered ?? missingText}</span>
-        </button>
+        </Button>
       ) : (
         <p className={`mt-2 ${valueClass}`}>{rendered ?? missingText}</p>
       )}

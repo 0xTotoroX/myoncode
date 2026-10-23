@@ -20,7 +20,7 @@ export const accentPresets = [
 
 export type AccentPresetId = (typeof accentPresets)[number]['id']
 
-export const defaultAccentHex = accentPresets[1].hex
+export const defaultAccentHex = '#3C6260'
 
 const HEX_PATTERN = /^#([0-9a-fA-F]{6})$/
 
@@ -99,7 +99,7 @@ export function deriveAccentStops(accent: string, theme: 'dark' | 'light') {
     foreground,
     strong: mix(normalized, foreground === '#FFFFFF' ? '#000000' : '#FFFFFF', 0.12),
     soft,
-    text: readableText(normalized, [soft, ...(dark ? ['#000000', '#111111', '#1A1A1A'] : ['#FFFFFF', '#F5F5F5', '#F5F5F5'])], dark ? '#FFFFFF' : '#000000'),
+    text: readableText(normalized, [soft, ...(dark ? ['#17191C', '#25282C', '#2A2D31'] : ['#FFFFFF', '#F4F5F5', '#F6F7F7'])], dark ? '#FFFFFF' : '#000000'),
     ...clinicalColors[theme],
   }
 }

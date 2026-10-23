@@ -5,7 +5,24 @@
 [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
 -->
 
-# Firefly-Isle 发布前检查清单
+# MyOncode 发布前检查清单
+
+## 当前入口（2026-10-24）
+
+当前仓库是 `Documents/Projects/myoncode`。本轮只完成本地 Web 迁移和 CI/CD 配置，不执行发布。设计与实际证据见 [INTEGRATION](../design/INTEGRATION.md)；腾讯云目标、后端版本、域名和回滚按 [当前上线操作单](tencent-cloud-cutover.md)与 [自托管手册](supabase-self-hosted.md)核对。
+
+- Node.js 22 + 锁文件；按变更运行增量检查，跨模块/依赖/构建变更运行完整类型、lint、测试和 `npm run build:edgeone`。纯文档不重复产品全测。
+- 发布形态的构建同时生成当前源快照、许可与静态壳；构建时不要并行改源码。构建通过不代表外部服务或发布已验收。
+- 当前登录后进入 `/home`；添加/提取/核对在 `/add`，旧 `/app` 可达。用同一合成病例验证确认保存、返回/切患者、失败重试、三视图、分享撤销与过期。
+- 导出前完成字段保存，检查白色预览与 PDF/PNG 同一患者/同一快照。文件前缀为 `myoncode`；长病历逐页检查断页、单位、阶段检测与备注。实际下载成功与服务端写入分别留证。
+- Chrome 与 Safari、手机浏览器触控/键盘/安全区分别验证。窄屏模拟、PWA、Capacitor 真机是不同证据；本轮没有原生/小程序验收。
+- PR 运行完整测试，main/manual 运行 coverage；隔离 PostgreSQL 行为检查保留。取消过时 CI，移除同一次 PR 的分支 push 重复触发。现有数据库合同不能因减少测试负担而跳过。
+- CD 串行执行；部署 SHA 必须是 main 的祖先，并由 `config/verify-deploy-ci.ts` 证实同一 SHA 的可信 main CI 与 validate job 成功。缺失、失败、跳过、尚未完成或 API 查询失败均停止；不借用其他提交的 CI。
+- tag、push、GitHub Release、生产部署和本机安装分别依授权执行；本轮均未执行。不因本地测试通过而修改外部 Secret 或自动发布。
+
+## 历史 MVP 检查与当时证据
+
+以下保留 2026-04-13 的旧 Cloudflare/Gemini 基线，旧域名、文件前缀、wrangler vars 与旧渲染限制不作为当前发布操作步骤。当前流程以上方入口和链接手册为准。
 
 这份清单只服务于一件事：在真正发布 MVP 前，把 11.4 / 11.5 要求变成可重复执行的人工复核步骤。
 
@@ -117,6 +134,6 @@
 
 ## Dependency maintenance
 
-Upgrade ESLint with compatible rules/plugins and upgrade Vitest together with its exact-match coverage provider. Use Node.js 22 (22.12+ for Vitest 5), install with the lockfile, and run lint, full type checks, coverage tests, build and the isolated database check. CI additionally installs Supabase CLI and checks Wrangler/version plus a local Pages Functions build without production credentials. These smoke checks do not establish production deployment or native-device acceptance.
+Upgrade ESLint with compatible rules/plugins and upgrade Vitest together with its exact-match coverage provider. Use Node.js 22 (22.12+ for Vitest 5), install with the lockfile, and run lint, full type checks, coverage tests, build and the isolated database check. CI retains isolated database checks and a local Pages Functions build without production credentials; the unused Supabase CLI version-only installation has been removed. These smoke checks do not establish production deployment or native-device acceptance.
 
 Consolidated maintenance may supersede bot PRs: merge the checked head first, then close the superseded PRs and delete their branches. Do not alter the active developer checkout or disable dependency monitoring as part of branch cleanup.

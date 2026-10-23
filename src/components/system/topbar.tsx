@@ -1,9 +1,14 @@
 /**
- * [INPUT]: 依赖 react 的单一顶栏弹层状态、hover 延迟关闭与复制反馈计时器，依赖 @/components/background-music-toggle 的共享背景音乐开关，依赖 @/components/system/origin-story/origin-story-paper 的创作初衷纸页，依赖 SourceLicenseLink 的公开源码入口与 @/components/system/surfaces 的 TopBarShell，依赖 @/lib/theme/tokens 的可变侧栏边缘钉住、标题截断与高度合同。
+ * [INPUT]: 共享 UI 控件、Lucide SVG；依赖 react 的单一顶栏弹层状态、hover 延迟关闭与复制反馈计时器，依赖 @/components/background-music-toggle 的共享背景音乐开关，依赖 @/components/system/origin-story/origin-story-paper 的创作初衷纸页，依赖 SourceLicenseLink 的公开源码入口与 @/components/system/surfaces 的 TopBarShell，依赖 @/lib/theme/tokens 的全宽顶栏与高度合同。
  * [OUTPUT]: 对外提供 ClinicalTopBar 组件，并在邮件联系弹窗内提供公开联系邮箱点击复制。
- * [POS]: src/components/system 的共享顶部工具条，统一 dark/light 页面名、背景音乐直接开关、创作初衷入口、邮件 hover 联系弹窗与邮箱复制反馈，并通过单一 overlay 状态避免弹层互相叠加。
+ * [POS]: src/components/system 的共享顶部工具条，统一 dark/light 品牌入口、主题切换、背景音乐直接开关、创作初衷入口、邮件 hover 联系弹窗与邮箱复制反馈，并通过单一 overlay 状态避免弹层互相叠加。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { Button } from '@/components/ui/button'
+import { Leaf as LeafIcon, Mail as MailIcon, Moon as MoonIcon, Sun as SunIcon } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useProductPath } from '@/lib/demo-session'
+import { useTheme } from '@/lib/theme'
 import { brand } from '@/lib/brand'
 import { useEffect, useRef, useState } from 'react'
 
@@ -33,6 +38,8 @@ const contactPanelId = 'topbar-contact-card'
 
 export function ClinicalTopBar({ theme, title, withRail = false }: ClinicalTopBarProps) {
   const { locale } = useLocale()
+  const productPath = useProductPath()
+  const { toggleTheme } = useTheme()
   const [openOverlay, setOpenOverlay] = useState<TopbarOverlay>(null)
   const [contactCopyStatus, setContactCopyStatus] = useState<ContactCopyStatus>('idle')
   const contactCloseTimerRef = useRef<number | null>(null)
@@ -91,28 +98,27 @@ export function ClinicalTopBar({ theme, title, withRail = false }: ClinicalTopBa
   return (
     <TopBarShell
       className={cn(
-        'fixed top-0 z-40 flex min-w-0 items-center justify-start gap-2 px-3 sm:justify-between sm:gap-0 sm:px-5 md:px-8',
+        'fixed top-0 z-40 flex min-w-0 items-center justify-between gap-2 border-b border-[var(--ff-border-default)] px-5 md:px-10',
+        withRail && 'ff-topbar-account',
         topBarHeightClass,
         railOffset,
       )}
       theme={theme}
     >
-      <div className="flex min-w-0 items-center gap-2 pr-1 sm:flex-1 sm:gap-4 sm:pr-3">
-        <div className="h-7 w-[2px] shrink-0 bg-[var(--ff-accent-primary)]" />
-        <div className="min-w-0">
-          <div className="truncate whitespace-nowrap font-[var(--ff-font-display)] text-base font-black leading-tight tracking-normal text-[var(--ff-text-primary)] max-[360px]:sr-only sm:text-lg md:text-2xl">
-            {resolvedTitle}
-          </div>
-        </div>
-      </div>
+      <Link className="inline-flex min-h-11 shrink-0 items-baseline gap-2" to={withRail ? productPath('/home') : '/'}>
+        <span className="text-[22px] font-semibold">{brand.name[locale]}</span>
+        {locale === 'zh' ? <span className="hidden text-xs tracking-wider text-[var(--ff-text-muted)] sm:inline">MyOncode</span> : null}
+        <span className="sr-only">{resolvedTitle}</span>
+      </Link>
 
       <div className="relative flex shrink-0 items-center gap-1 sm:gap-3">
-        <SourceLicenseLink className="px-1 text-xs sm:px-2" locale={locale} />
-        <BackgroundMusicToggle
+        {!withRail ? <SourceLicenseLink className="hidden px-1 text-xs sm:inline-flex sm:px-2" locale={locale} /> : null}
+        <Button variant="ghost" size="content" aria-label={locale === 'zh' ? (theme === 'dark' ? '切换浅色' : '切换深色') : (theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme')} className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-[var(--ff-surface-inset)]" onClick={toggleTheme} type="button">{theme === 'dark' ? <SunIcon aria-hidden="true" className="size-5" /> : <MoonIcon aria-hidden="true" className="size-5" />}</Button>
+        {!withRail ? <BackgroundMusicToggle
           className="t-control-press h-10 w-10 rounded-[var(--ff-radius-sm)] border border-transparent bg-transparent text-[var(--ff-text-primary)] hover:bg-[var(--ff-surface-panel)] hover:text-[var(--ff-accent-text)] sm:h-11 sm:w-11"
           layout="compact"
-        />
-        <button
+        /> : null}
+        <Button variant="outline" size="content"
           aria-controls="origin-story-paper"
           aria-expanded={originStoryOpen}
           aria-label={locale === 'zh' ? `关于${brand.name.zh}` : `About ${brand.name.en}`}
@@ -123,12 +129,10 @@ export function ClinicalTopBar({ theme, title, withRail = false }: ClinicalTopBa
           title={locale === 'zh' ? `关于${brand.name.zh}` : `About ${brand.name.en}`}
           type="button"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-[22px]">
-            eco
-          </span>
-        </button>
-        <div className="relative inline-flex shrink-0">
-          <button
+          <LeafIcon aria-hidden="true" className="size-[22px]" />
+        </Button>
+        {!withRail ? <div className="relative inline-flex shrink-0">
+          <Button variant="outline" size="content"
             aria-controls={contactPanelId}
             aria-expanded={contactOpen}
             aria-label={contactLabel}
@@ -141,10 +145,8 @@ export function ClinicalTopBar({ theme, title, withRail = false }: ClinicalTopBa
             title={contactTitle}
             type="button"
           >
-            <span className="material-symbols-outlined text-[22px]">
-            mail
-            </span>
-          </button>
+            <MailIcon className="size-[22px]" aria-hidden="true" />
+          </Button>
           {contactOpen ? (
             <>
               <div
@@ -164,7 +166,7 @@ export function ClinicalTopBar({ theme, title, withRail = false }: ClinicalTopBa
                 role="dialog"
               >
                 {locale === 'zh' ? '问题或建议，请通过以下邮箱联系：' : 'Questions or feedback? Contact:'}{' '}
-                <button
+                <Button variant="ghost" size="content"
                   aria-describedby={contactCopyVisible ? contactStatusId : undefined}
                   aria-label={contactCopyLabel}
                   className="t-control-press inline-flex rounded-[var(--ff-radius-sm)] px-1 font-black text-[var(--ff-accent-text)] transition-colors hover:bg-[var(--ff-surface-inset)]"
@@ -174,7 +176,7 @@ export function ClinicalTopBar({ theme, title, withRail = false }: ClinicalTopBa
                   type="button"
                 >
                   {CONTACT_EMAIL}
-                </button>
+                </Button>
 
                 {contactCopyVisible ? (
                   <span
@@ -190,7 +192,7 @@ export function ClinicalTopBar({ theme, title, withRail = false }: ClinicalTopBa
               </div>
             </>
           ) : null}
-        </div>
+        </div> : null}
       </div>
       <OriginStoryPaper anchorRef={originStoryButtonRef} onClose={() => setOpenOverlay(null)} open={originStoryOpen} theme={theme} />
     </TopBarShell>

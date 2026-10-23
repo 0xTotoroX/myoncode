@@ -10,9 +10,9 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 GlobalWorkerOptions.workerSrc = workerUrl
 const MAX_BASE64_LENGTH = Math.ceil((8 * 1024 * 1024 * 4) / 3)
 
-export async function renderPdfReportImages(file: File) {
+export async function openPdfReport(file: File) {
   const assetUrl = `${import.meta.env.BASE_URL}assets/pdfjs/`
-  const task = getDocument({
+  return getDocument({
     data: new Uint8Array(await file.arrayBuffer()),
     cMapUrl: `${assetUrl}cmaps/`,
     cMapPacked: true,
@@ -21,6 +21,10 @@ export async function renderPdfReportImages(file: File) {
     wasmUrl: `${assetUrl}wasm/`,
     disableFontFace: true,
   })
+}
+
+export async function renderPdfReportImages(file: File) {
+  const task = await openPdfReport(file)
   const pages: Array<{ dataBase64: string; mimeType: string }> = []
   let totalLength = 0
   try {

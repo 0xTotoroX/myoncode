@@ -1,10 +1,13 @@
 /**
- * [INPUT]: 依赖 react 的 ReactNode、react-router-dom 的 Link、登录 skin/token、auth-copy、隐私页路径、本地化文案与 motion.css 的 control/tab/accordion/popover 动效合同。
+ * [INPUT]: 共享 UI 控件、Lucide SVG；依赖 react 的 ReactNode、react-router-dom 的 Link、登录 skin/token、auth-copy、隐私页路径、本地化文案与 motion.css 的 control/tab/accordion/popover 动效合同。
  * [OUTPUT]: 对外提供 AuthCard 与 AuthCardProps，渲染带反馈动效的邮箱登录、Google、匿名会话与隐私入口。
- * [POS]: components/login 的认证卡主体，被 AuthOverlay 消费，不触碰 Supabase 认证状态机。
+ * [POS]: components/login 的认证卡主体，被公开登录页直接消费，不触碰 Supabase 认证状态机。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import type { ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Eye as EyeIcon, EyeOff as EyeOffIcon, KeyRound as KeyRoundIcon, LockOpen as LockOpenIcon, Mail as MailIcon, ShieldCheck as ShieldCheckIcon, type LucideIcon } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { copy, getCopy } from '@/lib/copy'
@@ -12,7 +15,7 @@ import { PRIVACY_PAGE_HREF } from '@/lib/privacy'
 import type { Theme } from '@/lib/theme'
 
 import { getAuthModeCopy } from './auth-copy'
-import { authCardSkins, lightAuthScene, nightIslandAuthScene } from './skins'
+import { authCardSkins } from './skins'
 import type { AuthFeedback, V3LoginProps } from './types'
 
 function feedbackClass(feedback: AuthFeedback, theme: Theme) {
@@ -42,30 +45,6 @@ function AuthFeedbackBlock({ feedback, theme }: { feedback: AuthFeedback | null;
   )
 }
 
-function AuthBeaconPreview({ subtitle, theme, title }: { subtitle: string; theme: Theme; title: string }) {
-  const skin = authCardSkins[theme]
-
-  return (
-    <div className={`relative h-[clamp(176px,28vh,304px)] overflow-hidden rounded-t-[28px] ${skin.hero}`}>
-      <img
-        alt=""
-        className={`absolute inset-0 h-full w-full object-cover object-center ${skin.heroImage}`}
-        draggable={false}
-        src={theme === 'dark' ? nightIslandAuthScene : lightAuthScene}
-      />
-      <div className={`absolute inset-0 ${skin.heroGradient}`} />
-      <div className="absolute bottom-7 left-0 right-0 z-10 px-6 text-left md:bottom-8">
-        <h2 className={`text-[1.95rem] font-semibold leading-tight tracking-normal md:text-[2.25rem] ${skin.heroTitle}`} data-testid="login-auth-card-title">
-          {title}
-        </h2>
-        <p className={`mt-2.5 text-sm font-semibold ${skin.heroSubtitle}`}>
-          {subtitle}
-        </p>
-      </div>
-      <div className={`absolute inset-x-0 bottom-0 h-16 ${skin.surface}`} />
-    </div>
-  )
-}
 
 function SocialButton({
   disabled,
@@ -83,7 +62,7 @@ function SocialButton({
   const skin = authCardSkins[theme]
 
   return (
-    <button
+    <Button variant="outline"
       aria-label={label}
       className={`t-control-press flex h-12 min-w-0 flex-1 items-center justify-center gap-2.5 rounded-[10px] border px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${skin.socialButton}`}
       disabled={disabled}
@@ -94,7 +73,7 @@ function SocialButton({
         {icon}
       </span>
       <span className={`text-sm font-semibold leading-none ${skin.socialLabel}`}>{label}</span>
-    </button>
+    </Button>
   )
 }
 
@@ -124,14 +103,14 @@ function GoogleBrandGlyph() {
 function CredentialField({
   children,
   fieldId,
-  icon,
+  icon: Icon,
   label,
   theme,
   trailing,
 }: {
   children: ReactNode
   fieldId: string
-  icon: string
+  icon: LucideIcon
   label: string
   theme: Theme
   trailing?: ReactNode
@@ -140,11 +119,11 @@ function CredentialField({
 
   return (
     <div className="space-y-1.5">
-      <label className={`block text-xs font-semibold ${skin.fieldLabel}`} htmlFor={fieldId}>
+      <label className={`block text-sm font-medium ${skin.fieldLabel}`} htmlFor={fieldId}>
         {label}
       </label>
-      <div className={`flex min-h-[50px] items-center gap-3 rounded-[10px] border px-4 transition-colors ${skin.field}`}>
-        <span className={`material-symbols-outlined text-[20px] ${skin.fieldIcon}`}>{icon}</span>
+      <div className={`flex min-h-[50px] items-center gap-3 rounded-[var(--ff-radius-md)] border px-4 transition-colors focus-within:ring-2 focus-within:ring-[var(--ff-accent-text)] ${skin.field}`}>
+        <Icon className={`size-[20px] ${skin.fieldIcon}`} aria-hidden="true" />
         {children}
         {trailing}
       </div>
@@ -160,14 +139,14 @@ function LoginSubmitButton({
   label: string
 }) {
   return (
-    <button
-      className="t-control-press flex min-h-[54px] w-full items-center justify-center gap-3 rounded-[14px] bg-[var(--ff-accent-primary)] px-5 text-base font-bold text-[var(--ff-accent-foreground)] shadow-[0_16px_34px_rgba(232,93,42,0.22)] transition-colors hover:bg-[var(--ff-accent-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+    <Button variant="default"
+      className="w-full" size="lg"
       data-testid="login-submit-button"
       disabled={isSubmitting}
       type="submit"
     >
       <span>{label}</span>
-    </button>
+    </Button>
   )
 }
 
@@ -212,6 +191,7 @@ export function AuthCard({
   privacySummary,
   theme,
 }: AuthCardProps) {
+  const [showPassword, setShowPassword] = useState(false)
   const fieldIdPrefix = id ?? 'login-auth-card'
   const emailFieldId = `${fieldIdPrefix}-email`
   const passwordFieldId = `${fieldIdPrefix}-password`
@@ -224,20 +204,20 @@ export function AuthCard({
 
   return (
     <div
-      className={`mx-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-[568px] flex-col overflow-x-hidden overflow-y-auto rounded-[28px] border ${skin.card}`}
+      className={`mx-auto w-full max-w-[500px] rounded-[28px] border p-5 sm:p-7 ${skin.card}`}
       data-testid="login-auth-card-surface"
       id={id}
     >
-      <AuthBeaconPreview subtitle={modeCopy.subtitle} theme={theme} title={modeCopy.title} />
-      <div className={`px-5 pb-5 pt-4 md:px-6 ${skin.body}`}>
+      <h2 className="mb-6 text-2xl font-semibold" data-testid="login-auth-card-title">{modeCopy.title}</h2>
+      <div className={skin.body}>
         <form className="space-y-3" onSubmit={onSubmit}>
           <AuthFeedbackBlock feedback={currentFeedback} theme={theme} />
 
-          <CredentialField fieldId={emailFieldId} icon="mail" label={locale === 'zh' ? '邮箱' : 'Email'} theme={theme}>
+          <CredentialField fieldId={emailFieldId} icon={MailIcon} label={locale === 'zh' ? '邮箱' : 'Email'} theme={theme}>
               <span className="sr-only">{getCopy(copy.login.auth.emailLabelLight, locale)}</span>
-              <input
+              <Input
                 autoComplete="email"
-                className={`min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none ${skin.fieldInput}`}
+                className={`min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-base outline-none focus-visible:ring-0 ${skin.fieldInput}`}
                 id={emailFieldId}
                 onChange={(event) => onEmailChange(event.target.value)}
                 placeholder={locale === 'zh' ? '输入邮箱地址' : 'Enter email address'}
@@ -250,21 +230,21 @@ export function AuthCard({
           {showPasswordField ? (
             <CredentialField
               fieldId={passwordFieldId}
-              icon="key"
+              icon={KeyRoundIcon}
               label={locale === 'zh' ? '密码' : 'Password'}
               theme={theme}
-              trailing={<span className={`material-symbols-outlined text-[20px] ${skin.trailingIcon}`}>visibility</span>}
+              trailing={<Button variant="ghost" size="icon" aria-label={locale === 'zh' ? (showPassword ? '隐藏密码' : '显示密码') : (showPassword ? 'Hide password' : 'Show password')} aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)} type="button">{showPassword ? <EyeOffIcon size={20} aria-hidden="true" /> : <EyeIcon size={20} aria-hidden="true" />}</Button>}
             >
               <span className="sr-only">{locale === 'zh' ? '密码' : 'Password'}</span>
-              <input
+              <Input
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                className={`min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none ${skin.fieldInput}`}
+                className={`min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-base outline-none focus-visible:ring-0 ${skin.fieldInput}`}
                 data-testid="login-password-input"
                 id={passwordFieldId}
                 onChange={(event) => onPasswordChange(event.target.value)}
                 placeholder={modeCopy.passwordPlaceholder}
                 required
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
               />
             </CredentialField>
@@ -272,13 +252,13 @@ export function AuthCard({
 
           {mode === 'login' ? (
             <div className="t-accordion flex justify-end text-sm font-semibold">
-              <button
+              <Button variant="ghost"
                 className={`t-control-press shrink-0 ${skin.forgotLink}`}
                 onClick={() => onModeChange('password-reset')}
                 type="button"
               >
                 {modeCopy.forgotPassword}
-              </button>
+              </Button>
             </div>
           ) : null}
 
@@ -300,42 +280,42 @@ export function AuthCard({
                 theme={theme}
               />
 
-              <button
+              <Button variant="outline"
                 className={`t-control-press flex min-h-[52px] w-full items-center justify-center gap-3 rounded-[14px] border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${skin.anonymousButton}`}
                 disabled={isSubmitting}
                 onClick={onAnonymousLogin}
                 type="button"
               >
-                <span className="material-symbols-outlined text-[20px]">lock_open</span>
+                <LockOpenIcon className="size-[20px]" aria-hidden="true" />
                 <span className="flex min-w-0 flex-col items-start leading-tight sm:flex-row sm:items-center sm:gap-2">
                   <span className="whitespace-nowrap">{locale === 'zh' ? '匿名会话' : 'Anonymous session'}</span>
                   <span className={`text-xs font-medium ${skin.anonymousSubLabel}`}>
                     {locale === 'zh' ? '创建匿名身份并保存到当前会话' : 'Create an anonymous identity for this session'}
                   </span>
                 </span>
-              </button>
+              </Button>
             </>
           ) : null}
         </form>
 
-        <p className={`t-accordion mt-3 rounded-[var(--ff-radius-full)] px-4 py-1.5 text-center text-[13px] leading-6 ${skin.privacy}`}>
-          <span className="material-symbols-outlined mr-2 inline text-base align-[-3px]">verified_user</span>
+        <p className={`t-accordion mt-5 text-sm leading-6 ${skin.privacy}`}>
+          <ShieldCheckIcon className="mr-2 inline size-4 align-[-3px]" aria-hidden="true" />
           {privacySummary}
           {' '}
           <Link className={`underline underline-offset-4 ${skin.privacyLink}`} to={PRIVACY_PAGE_HREF}>
             {getCopy(copy.login.footer.fullPrivacy, locale)}
           </Link>
         </p>
-        <p className={`t-accordion mt-3 text-center text-xs font-semibold ${skin.modeHint}`}>
+        <p className={`t-accordion mt-4 text-center text-sm ${skin.modeHint}`}>
           {modeCopy.footerPrompt}
           {' '}
-          <button
+          <Button variant="ghost"
             className={`t-control-press underline underline-offset-4 ${skin.modeButton}`}
             onClick={() => onModeChange(modeCopy.footerMode)}
             type="button"
           >
             {modeCopy.footerAction}
-          </button>
+          </Button>
         </p>
       </div>
     </div>

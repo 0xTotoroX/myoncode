@@ -1,9 +1,13 @@
 /**
- * [INPUT]: 依赖 react-router-dom 的 Link/useParams，依赖 app-shell 的 V3 壳层与 surfaces，依赖 patient-record-storage 的病历读取（取治疗线）、side-effect-storage 的 CRUD、async-resource 加载基元、copy 字典、locale/theme 与 theme tokens。
+ * [INPUT]: 共享 UI 控件；依赖 react-router-dom 的 Link/useParams，依赖 app-shell 的 V3 壳层与 surfaces，依赖 patient-record-storage 的病历读取（取治疗线）、side-effect-storage 的 CRUD、async-resource 加载基元、copy 字典、locale/theme 与 theme tokens。
  * [OUTPUT]: 对外提供 SideEffectsPage，对应 /record/:id/side-effects。
  * [POS]: 患者症状与复诊摘要；依赖变化时在渲染阶段条件清除摘要，保留日期相交与失败恢复规则。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 import { useDemoSession } from '@/lib/demo-session'
 import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { useRef, useState } from 'react'
@@ -22,13 +26,11 @@ import { useLocale } from '@/lib/locale'
 import { loadFollowUpVisits } from '@/lib/follow-up-storage'
 import { loadPatientRecordById } from '@/lib/records/patient-record-storage'
 import { type SideEffectRecord, type SideEffectSeverity, deleteSideEffect, createSideEffect, loadSideEffects, updateSideEffect } from '@/lib/side-effect-storage'
+import { usePageExitGuard } from '@/lib/workspace/session'
 import { useTheme } from '@/lib/theme'
 import { shellWideContentClass, sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 
 const SEVERITIES: SideEffectSeverity[] = ['mild', 'moderate', 'severe']
-
-const FIELD_CLASS =
-  'min-h-[44px] w-full rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-[var(--ff-accent-text)] sm:text-sm'
 
 const CUSTOM_SYMPTOMS_KEY = 'firefly-custom-symptoms'
 const OVERDUE_DAYS = 7
@@ -139,6 +141,9 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
   const formHeading = useRef<HTMLHeadingElement>(null)
   const loading = recordResource.isLoading || effectsResource.isLoading
   const ready = !loading && !recordResource.error && !effectsResource.error && Boolean(recordResource.data)
+  const original = effectsResource.data?.find((entry) => entry.id === editingId)
+  const dirty = symptom !== (original?.symptom ?? '') || severity !== (original?.severity ?? 'mild') || occurredOn !== (original?.occurredOn ?? localCalendarDate()) || resolvedOn !== (original?.resolvedOn ?? '') || lineId !== (original?.lineId ?? '') || medication !== (original?.medication ?? '') || notes !== (original?.notes ?? '')
+  usePageExitGuard(dirty, saving)
   const summaryReady = ready && !visitsResource.isLoading && !visitsResource.error
 
   const summaryInputs = [summaryFrom, summaryTo, effectsResource.data, visitsResource.data, recordResource.data, locale]
@@ -315,24 +320,18 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
       <ArchiveSideNav analyticsHref={`/analytics/${id}`} recordHref={`/record/${id}`} dark={dark} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} />
       <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
         <div className={`${shellWideContentClass} t-route-reveal mx-auto mt-5 max-w-3xl md:mt-6`}>
-          <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.3em] text-[var(--ff-text-muted)]">{getCopy(copy.sideEffects.eyebrow, locale)}</div>
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-            <p className="w-full text-sm text-[var(--ff-text-muted)]">{recordResource.data?.basicInfo?.name}</p>
-            <h1 className="font-[var(--ff-font-display)] text-3xl font-black tracking-tight">{getCopy(copy.sideEffects.title, locale)}</h1>
-
-          </div>
-          <p className="mt-3 text-sm leading-6 text-[var(--ff-text-secondary)]">{getCopy(copy.sideEffects.description, locale)}</p>
+          <div className="ff-task-heading"><div><h1>{recordResource.data?.basicInfo?.name || (locale === 'zh' ? '症状' : 'Symptoms')}</h1><p className="mt-2 text-[var(--ff-text-secondary)]">{[recordResource.data?.basicInfo?.tumorType, recordResource.data?.basicInfo?.stage].filter(Boolean).join(' · ')}</p></div></div>
 
           {demo ? <DemoModeBanner /> : null}
           <ClinicalRecordNav locale={locale} active="symptoms" patientId={id} />
           {!ready ? <RecordLoadFeedback isLoading={loading} message={getCopy(recordResource.error || !recordResource.data ? copy.clinicalWorkflow.recordUnavailable : copy.sideEffects.loadFailedFeedback, locale)} onRetry={() => { recordResource.reload(); effectsResource.reload() }} /> : <>
-          <form className="mt-6 rounded-[var(--ff-radius-lg)] bg-[var(--ff-surface-panel)] p-4 sm:p-6" noValidate onSubmit={(event) => { event.preventDefault(); void handleSave() }}>
+          <form id="new-entry" className="scroll-mt-24 mt-6 rounded-[var(--ff-radius-lg)] bg-[var(--ff-surface-panel)] p-4 sm:p-6" noValidate onSubmit={(event) => { event.preventDefault(); void handleSave() }}>
             <h2 className="font-[var(--ff-font-display)] text-lg font-black outline-none" ref={formHeading} tabIndex={-1}>{getCopy(editingId ? copy.clinicalWorkflow.editSymptom : copy.sideEffects.formTitle, locale)}</h2>
             <fieldset className="mt-4 grid gap-4 sm:grid-cols-2" disabled={saving}>
               <div className="sm:col-span-2">
                 <label className="text-sm font-semibold text-[var(--ff-text-secondary)]" htmlFor="symptom-symptom">{getCopy(copy.sideEffects.symptomLabel, locale)}</label>
-                <input
-                  className={`${FIELD_CLASS} mt-2`}
+                <Input
+                  className={`mt-2`}
                   aria-describedby={invalidField === 'symptom' ? 'symptom-validation' : undefined}
                   aria-invalid={invalidField === 'symptom' || undefined}
                   data-testid="side-effect-symptom-input"
@@ -352,9 +351,9 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
                         {getCopy(copy.sideEffects.customGroup, locale)}
                       </span>
                       {customSymptoms.map((item) => (
-                        <button className="t-control-press min-h-[32px] rounded-[var(--ff-radius-full)] border border-[var(--ff-accent-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--ff-accent-text)]" key={item} onClick={() => setSymptom(item)} type="button">
+                        <Button variant="outline" className="t-control-press min-h-[32px] rounded-[var(--ff-radius-full)] border border-[var(--ff-accent-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--ff-accent-text)]" key={item} onClick={() => setSymptom(item)} type="button">
                           {item}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   ) : null}
@@ -367,14 +366,14 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
                         const label = getCopy(item, locale)
 
                         return (
-                          <button
+                          <Button variant="outline"
                             className="t-control-press rounded-[var(--ff-radius-full)] border border-[var(--ff-border-default)] px-2.5 py-1 text-xs font-semibold text-[var(--ff-text-secondary)] transition-colors hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)]"
                             key={label}
                             onClick={() => setSymptom(label)}
                             type="button"
                           >
                             {label}
-                          </button>
+                          </Button>
                         )
                       })}
                     </div>
@@ -387,7 +386,7 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
                 <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.3em] text-[var(--ff-text-muted)]">{getCopy(copy.sideEffects.severityLabel, locale)}</div>
                 <div aria-label={getCopy(copy.sideEffects.severityLabel, locale)} className="mt-2 flex gap-2" role="group">
                   {SEVERITIES.map((value) => (
-                    <button
+                    <Button variant="outline"
                       aria-pressed={severity === value}
                       className="t-control-press min-h-[44px] flex-1 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-3 text-sm font-semibold aria-pressed:border-[var(--ff-accent-primary)] aria-pressed:text-[var(--ff-accent-text)]"
                       data-testid={`side-effect-severity-${value}`}
@@ -396,37 +395,37 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
                       type="button"
                     >
                       {severityCopy(value, locale)}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div>
                 <label className="text-sm font-semibold text-[var(--ff-text-secondary)]" htmlFor="symptom-occurredOn">{getCopy(copy.sideEffects.dateLabel, locale)}</label>
-                <input className={`${FIELD_CLASS} mt-2`} aria-describedby={invalidField === 'date' ? 'symptom-validation' : undefined} aria-invalid={invalidField === 'date' || undefined} data-testid="side-effect-date-input" id="symptom-occurredOn" required onChange={(event) => setOccurredOn(event.target.value)} type="date" value={occurredOn} />
+                <Input className={`mt-2`} aria-describedby={invalidField === 'date' ? 'symptom-validation' : undefined} aria-invalid={invalidField === 'date' || undefined} data-testid="side-effect-date-input" id="symptom-occurredOn" required onChange={(event) => setOccurredOn(event.target.value)} type="date" value={occurredOn} />
               </div>
 
               <div>
                 <label className="text-sm font-semibold text-[var(--ff-text-secondary)]" htmlFor="symptom-resolvedOn">{getCopy(copy.sideEffects.resolvedLabel, locale)}</label>
-                <input className={`${FIELD_CLASS} mt-2`} aria-describedby={invalidField === 'date' ? 'symptom-validation' : undefined} aria-invalid={invalidField === 'date' || undefined} id="symptom-resolvedOn" min={occurredOn} onChange={(event) => setResolvedOn(event.target.value)} type="date" value={resolvedOn} />
+                <Input className={`mt-2`} aria-describedby={invalidField === 'date' ? 'symptom-validation' : undefined} aria-invalid={invalidField === 'date' || undefined} id="symptom-resolvedOn" min={occurredOn} onChange={(event) => setResolvedOn(event.target.value)} type="date" value={resolvedOn} />
               </div>
 
               <div>
                 <label className="text-sm font-semibold text-[var(--ff-text-secondary)]" htmlFor="symptom-line">{getCopy(copy.sideEffects.lineLabel, locale)}</label>
-                <select className={`${FIELD_CLASS} mt-2`} id="symptom-line" onChange={(event) => setLineId(event.target.value)} value={lineId}>
+                <NativeSelect className={`mt-2`} id="symptom-line" onChange={(event) => setLineId(event.target.value)} value={lineId}>
                   <option value="">{getCopy(copy.sideEffects.lineNone, locale)}</option>
                   {lines.map((line) => (
                     <option key={line.id} value={line.id}>
                       {`L${line.lineNumber}${line.regimen ? ` · ${line.regimen}` : ''}`}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
 
               <div className="sm:col-span-2">
                 <label className="text-sm font-semibold text-[var(--ff-text-secondary)]" htmlFor="symptom-medication">{getCopy(copy.sideEffects.medicationLabel, locale)}</label>
-                <input
-                  className={`${FIELD_CLASS} mt-2`}
+                <Input
+                  className={`mt-2`}
                   maxLength={120}
                   onChange={(event) => setMedication(event.target.value)}
                   id="symptom-medication"
@@ -437,7 +436,7 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
 
               <div className="sm:col-span-2">
                 <label className="text-sm font-semibold text-[var(--ff-text-secondary)]" htmlFor="symptom-notes">{getCopy(copy.sideEffects.notesLabel, locale)}</label>
-                <textarea className={`${FIELD_CLASS} mt-2 min-h-[72px]`} id="symptom-notes" maxLength={2000} onChange={(event) => setNotes(event.target.value)} value={notes} />
+                <Textarea className={`mt-2 min-h-[72px]`} id="symptom-notes" maxLength={2000} onChange={(event) => setNotes(event.target.value)} value={notes} />
               </div>
             </fieldset>
 
@@ -454,18 +453,18 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
             ) : null}
 
             <div className="mt-4 flex gap-2">
-              <button
+              <Button variant="default"
                 className="t-control-press inline-flex min-h-[46px] items-center justify-center rounded-[14px] bg-[var(--ff-accent-primary)] px-6 text-base font-bold text-[var(--ff-accent-foreground)] disabled:cursor-not-allowed disabled:opacity-60"
                 data-testid="side-effect-save-button"
                 disabled={saving}
                 type="submit"
               >
                 {saving ? getCopy(copy.sideEffects.savingButton, locale) : getCopy(copy.sideEffects.saveButton, locale)}
-              </button>
+              </Button>
               {editingId ? (
-                <button className="t-control-press inline-flex min-h-[46px] items-center rounded-[14px] border border-[var(--ff-border-default)] px-4 text-sm font-semibold text-[var(--ff-text-secondary)]" data-testid="side-effect-cancel-button" disabled={saving} onClick={resetForm} type="button">
+                <Button variant="outline" className="t-control-press inline-flex min-h-[46px] items-center rounded-[14px] border border-[var(--ff-border-default)] px-4 text-sm font-semibold text-[var(--ff-text-secondary)]" data-testid="side-effect-cancel-button" disabled={saving} onClick={resetForm} type="button">
                   {getCopy(copy.sideEffects.cancelButton, locale)}
-                </button>
+                </Button>
               ) : null}
             </div>
           </form>
@@ -478,13 +477,13 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
             <div className="mt-4 flex flex-wrap items-end gap-3">
               <label className="text-xs font-semibold text-[var(--ff-text-secondary)]">
                 {getCopy(copy.sideEffects.summaryFrom, locale)}
-                <input className={`${FIELD_CLASS} mt-1 block`} data-testid="side-effect-summary-from" onChange={(event) => setSummaryFrom(event.target.value)} type="date" value={summaryFrom} />
+                <Input className={`mt-1 block`} data-testid="side-effect-summary-from" onChange={(event) => setSummaryFrom(event.target.value)} type="date" value={summaryFrom} />
               </label>
               <label className="text-xs font-semibold text-[var(--ff-text-secondary)]">
                 {getCopy(copy.sideEffects.summaryTo, locale)}
-                <input className={`${FIELD_CLASS} mt-1 block`} data-testid="side-effect-summary-to" min={summaryFrom} onChange={(event) => setSummaryTo(event.target.value)} type="date" value={summaryTo} />
+                <Input className={`mt-1 block`} data-testid="side-effect-summary-to" min={summaryFrom} onChange={(event) => setSummaryTo(event.target.value)} type="date" value={summaryTo} />
               </label>
-              <button
+              <Button variant="outline"
                 className="t-control-press inline-flex min-h-[44px] items-center rounded-[12px] border border-[var(--ff-border-default)] px-4 text-sm font-semibold text-[var(--ff-text-primary)] transition-colors hover:border-[var(--ff-accent-primary)]"
                 data-testid="side-effect-summary-generate"
                 disabled={!summaryReady || saving}
@@ -492,19 +491,19 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
                 type="button"
               >
                 {getCopy(copy.sideEffects.summaryGenerate, locale)}
-              </button>
+              </Button>
             </div>
             {summaryReady && summaryText ? (
               <div className="mt-4">
-                <textarea className={`${FIELD_CLASS} min-h-[120px] font-[var(--ff-font-mono)] text-xs leading-5`} aria-label={getCopy(copy.sideEffects.summaryTitle, locale)} data-testid="side-effect-summary-output" readOnly value={summaryText} />
-                <button
+                <Textarea className={`min-h-[120px] font-[var(--ff-font-mono)] text-xs leading-5`} aria-label={getCopy(copy.sideEffects.summaryTitle, locale)} data-testid="side-effect-summary-output" readOnly value={summaryText} />
+                <Button variant="outline"
                   className="t-control-press mt-2 inline-flex min-h-[44px] items-center rounded-[12px] border border-[var(--ff-border-default)] px-4 text-sm font-semibold text-[var(--ff-text-primary)] transition-colors hover:border-[var(--ff-accent-primary)]"
                   data-testid="side-effect-summary-copy"
                   onClick={() => void handleCopySummary()}
                   type="button"
                 >
                   {summaryCopied ? getCopy(copy.sideEffects.summaryCopied, locale) : getCopy(copy.sideEffects.summaryCopy, locale)}
-                </button>
+                </Button>
               </div>
             ) : null}
           </section>
@@ -533,9 +532,9 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
                         {entry.lineId ? <span className="font-[var(--ff-font-mono)] text-xs text-[var(--ff-text-muted)]">{lineLabel(entry.lineId)}</span> : null}
                       </div>
                       <div className="flex items-center gap-2">
-                        <button className="t-control-press rounded-[var(--ff-radius-sm)] px-2 py-1 text-xs font-semibold text-[var(--ff-text-secondary)] hover:text-[var(--ff-accent-text)]" data-testid={`side-effect-edit-${entry.id}`} disabled={saving} onClick={() => startEdit(entry)} type="button">
+                        <Button variant="ghost" className="t-control-press rounded-[var(--ff-radius-sm)] px-2 py-1 text-xs font-semibold text-[var(--ff-text-secondary)] hover:text-[var(--ff-accent-text)]" data-testid={`side-effect-edit-${entry.id}`} disabled={saving} onClick={() => startEdit(entry)} type="button">
                           {getCopy(copy.sideEffects.editButton, locale)}
-                        </button>
+                        </Button>
                         <DeleteRecordButton disabled={saving} onDelete={() => handleDelete(entry.id)} testId={`side-effect-delete-${entry.id}`} />
                       </div>
                     </div>

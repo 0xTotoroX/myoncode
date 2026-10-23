@@ -6,13 +6,14 @@
  */
 import { createDemoExtraction } from '@/lib/demo-fixtures'
 import { copy, getCopy } from '@/lib/copy'
-import { extractPatientRecord, getExtractionFailureMessage, getMissingCriticalFields } from '@/lib/extraction'
+import { mergePatientRecord, extractPatientRecord, getExtractionFailureMessage, getMissingCriticalFields } from '@/lib/extraction'
 import { getOnlineRequiredMessage, isOnlineRequiredError } from '@/lib/network-status'
-import { getFollowUpPersistenceFailurePatch, getNextQuestion, type WorkspaceActionContext } from './state'
+import { getNextQuestion, type WorkspaceActionContext } from './state'
+import type { PatientRecord } from '@/types/patient'
 
-export async function runInitialExtraction(context: WorkspaceActionContext, inputOverride?: string) {
-  const { state, setState, locale, demoSession, editQueueRef, operationRef, generationRef, createRequestIdRef, labImportActiveRef, persistField } = context
-  if (editQueueRef.current?.pending || operationRef.current || labImportActiveRef.current) return
+export async function runInitialExtraction(context: WorkspaceActionContext, inputOverride?: string, sourceTarget: PatientRecord | null = context.state.sourceTarget) {
+  const { state, setState, locale, demoSession, editQueueRef, operationRef, generationRef, createRequestIdRef, labImportActiveRef } = context
+  if (state.recordOutdated || state.pendingEdits || editQueueRef.current?.pending || operationRef.current || labImportActiveRef.current) return
   editQueueRef.current = null
   const extractionText = inputOverride ?? state.extractionInput
 
@@ -42,43 +43,37 @@ export async function runInitialExtraction(context: WorkspaceActionContext, inpu
       text: null,
     },
     record: null,
+    sourceTarget,
+    pendingReview: false,
     remainingMissing: [],
     retryAnswer: null,
     retryMode: null,
   }))
 
   try {
-    const record = demoSession ? createDemoExtraction() : await extractPatientRecord(extractionText)
+    const extracted = demoSession ? sourceTarget ? mergePatientRecord(sourceTarget, { clinicalNotes: '固定补充示例：已加入新报告文字，待人工核对。' }) : createDemoExtraction() : await (sourceTarget ? extractPatientRecord(extractionText, sourceTarget) : extractPatientRecord(extractionText))
+    const record = sourceTarget ? { ...extracted, id: sourceTarget.id } : extracted
     if (operationRef.current !== operation) return
     const missingFields = getMissingCriticalFields(record)
-    let persistedRecord = record
-    let persistenceError: string | null = null
-
-    try {
-      persistedRecord = await persistField(record)
-      if (operationRef.current !== operation) return
-    } catch (error) {
-      if (operationRef.current !== operation) return
-      persistenceError = isOnlineRequiredError(error) ? getOnlineRequiredMessage(locale) : getCopy(copy.workspace.errors.savePatient, locale)
-    }
-
     setState((current) => ({
       ...current,
-      currentQuestion: persistenceError ? null : getNextQuestion(missingFields, 0),
+      currentQuestion: getNextQuestion(missingFields, 0),
       editFeedback: null,
-      error: persistenceError,
+      error: null,
       followUpAnswers: [],
       isExtracting: false,
-      record: persistedRecord,
+      record,
+      pendingReview: true,
       remainingMissing: missingFields,
       retryAnswer: null,
-      retryMode: persistenceError ? 'save' : null,
+      retryMode: null,
     }))
   } catch (error) {
     if (operationRef.current !== operation) return
     setState((current) => ({
       ...current,
       error: getExtractionFailureMessage(error, locale, 'initial'),
+      record: sourceTarget,
       isExtracting: false,
       retryAnswer: null,
       retryMode: 'initial',
@@ -90,8 +85,8 @@ export async function runInitialExtraction(context: WorkspaceActionContext, inpu
 
 
 export async function runFollowUpExtraction(context: WorkspaceActionContext, answer: string) {
-  const { state, setState, locale, demoSession, editQueueRef, operationRef, generationRef, labImportActiveRef, persistField } = context
-  if (editQueueRef.current?.pending || operationRef.current || labImportActiveRef.current || state.retryMode === 'save') return
+  const { state, setState, locale, demoSession, editQueueRef, operationRef, generationRef, labImportActiveRef } = context
+  if (state.recordOutdated || state.pendingEdits || editQueueRef.current?.pending || operationRef.current || labImportActiveRef.current || state.retryMode === 'save') return
   editQueueRef.current = null
   if (!answer.trim() || !state.record) {
     return
@@ -115,45 +110,11 @@ export async function runFollowUpExtraction(context: WorkspaceActionContext, ans
     const nextRecord = demoSession ? { ...previousRecord, basicInfo: { ...previousRecord.basicInfo, stage: 'II 期（固定示例）' } } : await extractPatientRecord(answer, previousRecord)
     if (operationRef.current !== operation) return
 
-    try {
-      const persistedRecord = await persistField(nextRecord)
-      if (operationRef.current !== operation) return
-      const nextMissing = getMissingCriticalFields(persistedRecord)
-
-      setState((current) => {
-        const followUpAnswers = [...current.followUpAnswers, answer]
-
-        return {
-          ...current,
-          currentQuestion: getNextQuestion(nextMissing, followUpAnswers.length),
-          editFeedback: null,
-          error: null,
-          followUpAnswers,
-          isExtracting: false,
-          record: persistedRecord,
-          remainingMissing: nextMissing,
-          retryAnswer: null,
-          retryMode: null,
-        }
-      })
-    } catch (error) {
-      if (operationRef.current !== operation) return
-      setState((current) => ({
-        ...current,
-        ...(isOnlineRequiredError(error)
-          ? {
-              currentQuestion: getNextQuestion(getMissingCriticalFields(previousRecord), current.followUpAnswers.length),
-              editFeedback: null,
-              error: getOnlineRequiredMessage(locale),
-              isExtracting: false,
-              record: previousRecord,
-              remainingMissing: getMissingCriticalFields(previousRecord),
-              retryAnswer: answer,
-              retryMode: 'follow-up' as const,
-            }
-          : getFollowUpPersistenceFailurePatch(previousRecord, answer, current.followUpAnswers.length, locale)),
-      }))
-    }
+    const remainingMissing = getMissingCriticalFields(nextRecord)
+    setState((current) => {
+      const followUpAnswers = [...current.followUpAnswers, answer]
+      return { ...current, followUpAnswers, remainingMissing, currentQuestion: getNextQuestion(remainingMissing, followUpAnswers.length), record: { ...nextRecord, id: previousRecord.id }, sourceTarget: current.sourceTarget ?? (previousRecord.id ? previousRecord : null), pendingReview: true, isExtracting: false, error: null, retryAnswer: null, retryMode: null }
+    })
   } catch (error) {
     if (operationRef.current !== operation) return
     setState((current) => ({
@@ -172,8 +133,8 @@ export async function runFollowUpExtraction(context: WorkspaceActionContext, ans
 
 export async function retryPendingSave(context: WorkspaceActionContext) {
   const { state, setState, locale, editQueueRef, operationRef, labImportActiveRef, persistField } = context
-  if (!state.record) return
-  if (operationRef.current || labImportActiveRef.current) return
+  if (state.recordOutdated || !state.record || (!state.pendingReview && state.retryMode !== 'save')) return
+  if (editQueueRef.current?.pending || operationRef.current || labImportActiveRef.current) return
   const operation = Symbol()
   operationRef.current = operation
   setState((current) => ({ ...current, isSaving: true, error: null }))
@@ -182,10 +143,11 @@ export async function retryPendingSave(context: WorkspaceActionContext) {
     if (operationRef.current !== operation) return
     const missing = getMissingCriticalFields(record)
     editQueueRef.current = null
-    setState((current) => ({ ...current, record, isSaving: false, retryMode: null, remainingMissing: missing, currentQuestion: getNextQuestion(missing, current.followUpAnswers.length) }))
+    setState((current) => ({ ...current, record, pendingReview: false, pendingEdits: null, extractionInput: '', sourceTarget: null, sourceDocument: null, ocr: { text: null, error: null, isProcessing: false }, isSaving: false, retryMode: null, remainingMissing: missing, currentQuestion: getNextQuestion(missing, current.followUpAnswers.length) }))
+    return record
   } catch (error) {
     if (operationRef.current !== operation) return
-    setState((current) => ({ ...current, isSaving: false, error: isOnlineRequiredError(error) ? getOnlineRequiredMessage(locale) : getCopy(copy.workspace.errors.savePatient, locale) }))
+    setState((current) => ({ ...current, isSaving: false, retryMode: 'save', error: isOnlineRequiredError(error) ? getOnlineRequiredMessage(locale) : getCopy(copy.workspace.errors.savePatient, locale) }))
   } finally {
     if (operationRef.current === operation) operationRef.current = null
   }

@@ -1,9 +1,10 @@
 /**
- * [INPUT]: 依赖 react 的 RefObject，依赖 @/components/record 的 dossier/AI 分析/分享展示、demo-record 的默认病例、record-copy 的 labels、@/components/timeline 的 TimelineTable/TreatmentGanttView、PatientRecord 字段编辑目标、./record-page.logic 的 RecordLoadState 与 motion.css 的 tab/record view 动效合同。
+ * [INPUT]: 共享 UI 控件；依赖 react 的 RefObject，依赖 @/components/record 的 dossier/AI 分析/分享展示、demo-record 的默认病例、record-copy 的 labels、@/components/timeline 的 TimelineTable/TreatmentGanttView、PatientRecord 字段编辑目标、./record-page.logic 的 RecordLoadState 与 motion.css 的 tab/record view 动效合同。
  * [OUTPUT]: 对外提供 RecordPageContent、RecordViewMode、RecordExportState 与 RecordSaveState，并统一档案/极简表格/Gantt 文字标签切换、轻量编辑入口、次级分享 disclosure、AI 分析入口和字段保存状态展示。
  * [POS]: routes 的档案详情内容组合层，隔离 dossier/table/gantt 视图切换、分享面板、AI 分析面板、轻量编辑工具条、字段提交入口与 crossfade 入场，让 record-page.tsx 保持路由、副作用和 Supabase 持久化编排。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { Button } from '@/components/ui/button'
 import type { RefObject } from 'react'
 import { ClinicalRecordNav } from '@/components/record/clinical-record-nav'
 
@@ -42,6 +43,8 @@ type RecordPageContentProps = {
   isChartEditing: boolean
   locale: Locale
   onChartEditingChange: (isEditing: boolean) => void
+  onRetryLoad?: () => void
+  onRetrySave?: () => void
   onClinicalAnalyze?: () => void
   onCopyShareUrl?: () => void
   onCommitField: (target: PatientFieldTarget, value: string) => Promise<void> | void
@@ -65,9 +68,9 @@ const switchCopy = {
     gantt: 'Gantt view',
   },
   zh: {
-    dossier: '档案视图',
-    table: '极简表格',
-    gantt: '甘特图视图',
+    dossier: '完整病历',
+    table: '表格',
+    gantt: '治疗进程',
   },
 } satisfies Record<Locale, Record<RecordViewMode, string>>
 
@@ -85,11 +88,13 @@ function RecordEditToolbar({
   isChartEditing,
   locale,
   onChartEditingChange,
+  onRetrySave,
   saveState,
 }: {
   isChartEditing: boolean
   locale: Locale
   onChartEditingChange: (isEditing: boolean) => void
+  onRetrySave?: () => void
   saveState: RecordSaveState
 }) {
   const activeLabel = locale === 'zh' ? '完成编辑' : 'Finish editing'
@@ -108,20 +113,17 @@ function RecordEditToolbar({
           {statusText}
         </span>
       ) : null}
-      <button
+      {saveState.status === 'error' && onRetrySave ? <Button variant="outline" onClick={onRetrySave}>{locale === 'zh' ? '重试保存' : 'Retry save'}</Button> : null}
+      <Button variant="outline"
+        disabled={saveState.status === 'saving' || saveState.status === 'error'}
         aria-label={isChartEditing ? activeLabel : inactiveLabel}
         aria-pressed={isChartEditing}
-        className={[
-          't-control-press min-h-11 rounded border px-3 text-sm font-semibold',
-          isChartEditing
-            ? 'border-[var(--ff-accent-primary)] text-[var(--ff-accent-text)]'
-            : 'border-[var(--ff-border-default)] text-[var(--ff-text-secondary)] hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-text-primary)]',
-        ].join(' ')}
+
         onClick={() => onChartEditingChange(!isChartEditing)}
         type="button"
       >
         {isChartEditing ? activeLabel : inactiveLabel}
-      </button>
+      </Button>
     </div>
   )
 }
@@ -141,7 +143,7 @@ function RecordViewSwitch({
   return (
     <div
       aria-label={locale === 'zh' ? '病历详情视图切换' : 'Record detail view switch'}
-      className="t-tab-switch flex w-full border-b border-[var(--ff-border-default)] sm:w-auto"
+      className="ff-segmented text-sm"
       data-active-page={viewMode}
       data-testid="record-view-switch"
       role="tablist"
@@ -150,14 +152,9 @@ function RecordViewSwitch({
         const active = viewMode === mode
 
         return (
-          <button
+          <Button variant="ghost"
             aria-selected={active}
-            className={[
-              't-control-press -mb-px border-b-2 px-3 py-2.5 text-sm font-semibold tracking-normal first:pl-0',
-              active
-                ? 'border-[var(--ff-accent-primary)] text-[var(--ff-text-primary)]'
-                : 'border-transparent text-[var(--ff-text-muted)] hover:text-[var(--ff-text-secondary)]',
-            ].join(' ')}
+            size="content"
             key={mode}
             onClick={() => onViewModeChange(mode)}
             onKeyDown={(event) => {
@@ -173,7 +170,7 @@ function RecordViewSwitch({
             type="button"
           >
             {text[mode]}
-          </button>
+          </Button>
         )
       })}
     </div>
@@ -190,6 +187,8 @@ export function RecordPageContent({
   locale,
   onChartEditingChange,
   onClinicalAnalyze,
+  onRetryLoad,
+  onRetrySave,
   onCopyShareUrl,
   onCommitField,
   onCommitRange,
@@ -211,17 +210,19 @@ export function RecordPageContent({
       isChartEditing={isChartEditing}
       locale={locale}
       onChartEditingChange={onChartEditingChange}
+      onRetrySave={onRetrySave}
       saveState={saveState}
     />
   ) : null
   const controlsNode = ganttRecord ? (
     <>
+    <div className="ff-task-heading"><div><h1>{ganttRecord.basicInfo?.name || (locale === 'zh' ? '病历' : 'Patient record')}</h1><p className="mt-2 text-[var(--ff-text-secondary)]">{[ganttRecord.basicInfo?.tumorType, ganttRecord.basicInfo?.stage].filter(Boolean).join(' · ')}</p></div></div>
     {ganttRecord.id ? <ClinicalRecordNav active="record" locale={locale} patientId={ganttRecord.id} /> : null}
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       {switchNode}
-      <div className="flex items-center gap-3">
-
+      <div className="flex flex-wrap items-center gap-3">
         {toolbarNode}
+        <Button variant="outline" disabled={isChartEditing || saveState.status === 'saving' || saveState.status === 'error' || exportState.isExporting} onClick={() => onExport('pdf')}>{locale === 'zh' ? '导出预览' : 'Export preview'}</Button>
       </div>
     </div>
     </>
@@ -280,7 +281,9 @@ export function RecordPageContent({
             exportError={exportState.error}
             exportFormat={exportState.format}
             isEditable={isChartEditing}
-            isExportDisabled={false}
+            isExportDisabled={isChartEditing || saveState.status === 'saving' || saveState.status === 'error'}
+            hideActions
+            hideHeading
             isExporting={exportState.isExporting}
             locale={locale}
             onCommitField={onCommitField}
@@ -298,12 +301,10 @@ export function RecordPageContent({
   return (
     <div className="t-record-view" data-active-page="dossier">
       <RecordUnavailableDossier
-        exportError={exportState.error}
-        exportFormat={exportState.format}
-        isExporting={exportState.isExporting}
+        isLoading={activeRecordLoadState.isLoading}
+        onRetry={onRetryLoad}
         locale={locale}
         message={activeRecordLoadState.isLoading ? labels[locale].loadingRecord : activeRecordLoadState.error ?? labels[locale].missingRecord}
-        onExport={onExport}
       />
     </div>
   )

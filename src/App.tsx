@@ -4,8 +4,8 @@
  * [POS]: 路由装配入口；Demo 不挂载认证，使用会话内偏好，真实页面保持原认证/隐私/错误护栏。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { lazy, Suspense, type ReactNode, useMemo } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams, Link } from 'react-router-dom'
+import { lazy, Suspense, type ReactNode, useMemo, useState } from 'react'
+import { createBrowserRouter, RouterProvider, Navigate, Route, Routes, useLocation, useParams, Link } from 'react-router-dom'
 
 import { PrivacyGate } from '@/components/privacy-gate'
 import { ErrorBoundary } from '@/components/error-boundary'
@@ -14,13 +14,18 @@ import { AuthProvider, useAuth } from '@/lib/auth'
 import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { DemoSessionProvider, useDemoSession } from '@/lib/demo-session'
 import { DEMO_DEFAULT_PATIENT_ID } from '@/lib/demo-fixtures'
+import { isDemoPath } from '@/lib/demo-routes'
 import { BackgroundAudioProvider } from '@/lib/background-audio'
 import { getCopy, copy } from '@/lib/copy'
 import { LocaleProvider, useLocale } from '@/lib/locale'
 import { PRIVACY_PAGE_HREF } from '@/lib/privacy'
-import { ThemeProvider, useTheme } from '@/lib/theme'
+import { ThemeProvider } from '@/lib/theme'
 import { getOAuthCallbackErrorMessage } from '@/routes/auth-callback-page.logic'
 
+import { PatientContextProvider } from '@/lib/patient-context'
+import { WorkspaceSessionProvider } from '@/lib/workspace/session'
+
+const HomePage = lazy(() => import('@/routes/home-page').then((module) => ({ default: module.HomePage })))
 const DonatePage = lazy(() => import('@/routes/donate-page').then((module) => ({ default: module.DonatePage })))
 const DashboardPage = lazy(() => import('@/routes/dashboard-page').then((module) => ({ default: module.DashboardPage })))
 const ResetPasswordPage = lazy(() => import('@/routes/reset-password-page').then((module) => ({ default: module.ResetPasswordPage })))
@@ -38,27 +43,11 @@ const WorkspacePage = lazy(() => import('@/routes/workspace-page').then((module)
 
 function AppBootScreen() {
   const { locale } = useLocale()
-  const { theme } = useTheme()
+  return <div role="status" className="flex min-h-screen items-center justify-center bg-[var(--ff-surface-base)] text-[var(--ff-text-secondary)]">{locale === 'zh' ? '正在打开…' : 'Opening…'}</div>
+}
 
-  return theme === 'dark' ? (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--ff-surface-base)] px-6 text-[var(--ff-text-primary)]">
-      <div className="border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] px-8 py-6 text-center">
-        <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.4em] text-[var(--ff-accent-text)]">
-          {getCopy(copy.app.boot.status, locale)}
-        </div>
-        <div className="mt-3 font-[var(--ff-font-display)] text-2xl font-black tracking-tight">{getCopy(copy.app.boot.title, locale)}</div>
-      </div>
-    </div>
-  ) : (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--ff-surface-base)] px-6 text-[var(--ff-text-primary)]">
-      <div className="ff-light-ink-shadow border-2 border-[var(--ff-border-default)] bg-[var(--ff-surface-paper)] px-8 py-6 text-center">
-        <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.4em] text-[var(--ff-text-muted)]">
-          {getCopy(copy.app.boot.status, locale)}
-        </div>
-        <div className="mt-3 font-[var(--ff-font-display)] text-3xl font-black tracking-tight">{getCopy(copy.app.boot.title, locale)}</div>
-      </div>
-    </div>
-  )
+function ProductSession({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
+  return enabled ? <PatientContextProvider><WorkspaceSessionProvider><RouteErrorBoundary>{children}</RouteErrorBoundary></WorkspaceSessionProvider></PatientContextProvider> : <RouteErrorBoundary>{children}</RouteErrorBoundary>
 }
 
 function getUserLabel(locale: 'zh' | 'en', isAnonymous: boolean, email?: string | null) {
@@ -84,11 +73,11 @@ function AppProviders({ children, persist = true }: { children: ReactNode; persi
 
 function AppContent() {
   const { pathname } = useLocation()
-  const isDemo = pathname === '/demo' || pathname.startsWith('/demo/') || pathname === '/record/demo' || pathname === '/analytics/demo'
+  const isDemo = isDemoPath(pathname)
   return (
     <AppProviders key={isDemo ? 'demo' : 'account'} persist={!isDemo}>
       {isDemo ? <DemoSessionProvider><DemoRoutes /></DemoSessionProvider> : (
-        <AuthProvider><RouteErrorBoundary><PrivacyGate><AppRoutes /></PrivacyGate></RouteErrorBoundary></AuthProvider>
+        <AuthProvider><PrivacyGate><AppRoutes /></PrivacyGate></AuthProvider>
       )}
     </AppProviders>
   )
@@ -97,10 +86,14 @@ function AppContent() {
 function DemoRoutes() {
   const demo = useDemoSession()!
   const identity = { userLabel: '演示账号', userIsAnonymous: true }
-  return <RouteErrorBoundary key={demo.state.resetVersion}><Suspense fallback={<AppBootScreen />}><Routes>
+  return <ProductSession key={demo.state.resetVersion}><Suspense fallback={<AppBootScreen />}><Routes>
     <Route path="/record/demo" element={<Navigate replace to={`/demo/record/${DEMO_DEFAULT_PATIENT_ID}`} />} />
     <Route path="/analytics/demo" element={<Navigate replace to={`/demo/analytics/${DEMO_DEFAULT_PATIENT_ID}`} />} />
-    <Route path="/demo" element={<Navigate replace to="/demo/dashboard" />} />
+    <Route path="/demo" element={<Navigate replace to={`/demo/home?patient=${DEMO_DEFAULT_PATIENT_ID}`} />} />
+    <Route path="/demo/home" element={<HomePage {...identity} />} />
+    <Route path="/demo/patients" element={<DashboardPage {...identity} />} />
+    <Route path="/demo/follow-up" element={<HomePage {...identity} selectFor="follow-up" />} />
+    <Route path="/demo/add" element={<WorkspacePage {...identity} />} />
     <Route path="/demo/dashboard" element={<DashboardPage {...identity} />} />
     <Route path="/demo/app" element={<WorkspacePage {...identity} />} />
     <Route path="/demo/record" element={<Navigate replace to={`/demo/record/${DEMO_DEFAULT_PATIENT_ID}`} />} />
@@ -111,8 +104,8 @@ function DemoRoutes() {
     <Route path="/demo/record/:id/follow-up" element={<DemoPatientBoundary><FollowUpPage {...identity} /></DemoPatientBoundary>} />
     <Route path="/demo/settings" element={<SettingsPage {...identity} />} />
     <Route path="/demo/models" element={<ModelsPage {...identity} />} />
-    <Route path="/demo/*" element={<Navigate replace to="/demo/dashboard" />} />
-  </Routes></Suspense></RouteErrorBoundary>
+    <Route path="/demo/*" element={<Navigate replace to={`/demo/home?patient=${DEMO_DEFAULT_PATIENT_ID}`} />} />
+  </Routes></Suspense></ProductSession>
 }
 
 function DemoPatientBoundary({ children }: { children: ReactNode }) {
@@ -148,6 +141,7 @@ function AppRoutes() {
   }
 
   return (
+    <ProductSession key={user?.id ?? 'public'} enabled={isAuthenticated}>
     <Suspense fallback={<AppBootScreen />}>
       <Routes>
         <Route
@@ -156,7 +150,7 @@ function AppRoutes() {
             oauthRedirectError ? (
               <LoginPage authError={oauthRedirectError} />
             ) : isAuthenticated ? (
-              <Navigate replace to="/dashboard" />
+              <Navigate replace to="/home" />
             ) : (
               <Navigate replace to="/login" />
             )
@@ -164,8 +158,12 @@ function AppRoutes() {
         />
         <Route
           path="/login"
-          element={oauthRedirectError || new URLSearchParams(location.search).get('mode') === 'password-reset' ? <LoginPage authError={loginError} /> : isAuthenticated ? <Navigate replace to="/dashboard" /> : <LoginPage authError={loginError} />}
+          element={oauthRedirectError || new URLSearchParams(location.search).get('mode') === 'password-reset' ? <LoginPage authError={loginError} /> : isAuthenticated ? <Navigate replace to="/home" /> : <LoginPage authError={loginError} />}
         />
+        <Route path="/home" element={isAuthenticated ? <HomePage isSigningOut={isSigningOut} onSignOut={signOut} userLabel={userLabel} /> : <Navigate replace to="/login" />} />
+        <Route path="/patients" element={isAuthenticated ? <DashboardPage isSigningOut={isSigningOut} onSignOut={signOut} userLabel={userLabel} /> : <Navigate replace to="/login" />} />
+        <Route path="/follow-up" element={isAuthenticated ? <HomePage selectFor="follow-up" isSigningOut={isSigningOut} onSignOut={signOut} userLabel={userLabel} /> : <Navigate replace to="/login" />} />
+        <Route path="/add" element={isAuthenticated ? <WorkspacePage isSigningOut={isSigningOut} onSignOut={signOut} userLabel={userLabel} /> : <Navigate replace to="/login" />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
         <Route
@@ -267,16 +265,18 @@ function AppRoutes() {
             )
           }
         />
-        <Route path="*" element={<Navigate replace to={isAuthenticated ? '/dashboard' : '/login'} />} />
+        <Route path="*" element={<Navigate replace to={isAuthenticated ? '/home' : '/login'} />} />
       </Routes>
     </Suspense>
+    </ProductSession>
   )
 }
 
 function App() {
+  const [router] = useState(() => createBrowserRouter([{ path: '*', element: <ErrorBoundary><AppContent /></ErrorBoundary> }]))
   return (
     <ErrorBoundary>
-      <BrowserRouter><AppContent /></BrowserRouter>
+      <RouterProvider router={router} />
     </ErrorBoundary>
   )
 }

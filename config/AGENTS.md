@@ -11,7 +11,7 @@ edgeone-middleware.test.ts: 同步控制 Response 验证 404/no-store、真实�
 frontend.json: 已审核的公开 VITE_ 构建值；不保存服务端密钥，供腾讯云构建与 CI/CD 共用。
 build-frontend.ts: 读取 frontend.json 公开 VITE_ 变量构建腾讯云前端产物，复制 EdgeOne 配置，不复制私有配置或 Cloudflare 微信运行适配。
 source-distribution.ts: 构建对应源码归档、版本/内容摘要、运行依赖原始文件与许可收录，大包按 20 MiB 分卷并提供整体/分卷校验及公开/source/入口；源码白名单排除凭据、运行数据和历史私密资料，不执行发布。
-source-distribution.test.ts: 合成Git/依赖的真实归档、隐私排除、源版本漂移、元信息冲突及无Git源码再构建回归。
+source-distribution.test.ts: 合成Git/依赖的真实归档、隐私排除、工作区删除/构建中删除、源版本漂移、元信息冲突及无Git源码再构建回归。
 eslint.js: ESLint 规则与忽略范围；根 eslint.config.js 转出，保留编辑器和 CLI 自动发现。
 capacitor.config.ts: 应用标识、显示名、mobile/ 平台路径和 dist 来源；根 capacitor.config.ts 转出供 CLI 发现。
 tsconfig.app.json: 浏览器应用和同目录测试的类型边界，覆盖 ../src。
@@ -24,5 +24,8 @@ tsconfig.supabase-functions.json: Supabase Edge Functions 的本地类型检查�
 - npm scripts 显式选择本目录的 Vite/Vitest 配置；不要用没有 --config 的独立 vite/vitest 命令绕过它。
 - components.json 和 wrangler.jsonc 保留工具默认发现位置；服务端密钥、本机 .env.local/.dev.vars 不迁移到这里；公开构建值以 frontend.json 为准。
 - 相对 include/baseUrl/缓存路径以各配置文件所在目录解释；迁移时核对有效源码范围，避免空检查假通过。
+
+verify-deploy-ci.ts: 发布前只读查询精确 SHA 的可信 main CI 最新尝试及 validate job；失败、缺失、跳过或进行中均不允许部署，不输出 token。
+verify-deploy-ci.test.ts: 精确 SHA、分支、事件、最新尝试、job 结论和网络/API 失败的离线回归。
 
 [PROTOCOL]: 配置职责或入口变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md。

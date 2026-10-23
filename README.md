@@ -26,7 +26,7 @@
 
 当前实现包含 Dashboard、病历/指标/症状/随访、可恢复表单、复诊摘要、模型设置、账户管理与配额。代码已统一到本仓库，旧自托管实验中的有效准备工作已整合；当前公开测试入口已连接腾讯云上海自托管 Supabase。
 
-设计入口为 [DESIGN.md](DESIGN.md)；[current](docs/design/current/README.md) 是给 OpenDesign 的本轮材料，[archive](docs/design/archive/README.md) 保存 A/B 及更早的全部视觉资料。当前 Web 界面、页面标题、PWA 显示名与下载名称已适配“知见 / MyOncode”，共用黑白中性色、八种强调色和可读的文字层级；用户已要求从 AI Native 和极简首页重新提案；[首轮原型](docs/design/PROTOTYPE-REVIEW.md)已通过OpenDesign本机Codex生成并做关键浏览器检查，仍待视觉评审，未接入正式页面。灯塔图标暂时沿用，候选 M 图标未定稿；本地原生壳显示名已同步为知见，Checkout 商品名已同步为 MyOncode donation；真机、支付服务部署与发布另行验收。仓库已更名为 `0xTotoroX/myoncode`，包名为 `myoncode`；存储键、账号导出协议与原生标识保持兼容。`myoncode.com` 已购买并实名，2026-10-08 控制台显示管局审核中；新域名尚未启用，商标与微信名称仍待核验；见 [命名与定位](docs/products/product-naming.md)。Open Design 是项目外工具，本轮仅提供设计任务材料与虚构数据，未提供正式源码、凭据或真实病历。
+设计入口为 [DESIGN.md](DESIGN.md)。2026-10-24 用户要求以原内容和业务能力为依据，重新规划结构与设计；[全产品结构与交互方案](docs/design/PRODUCT-STRUCTURE-PROPOSAL.md)已采纳，正式 Web 本地接入与证据见[迁移记录](docs/design/INTEGRATION.md)，本轮不发布；[旧约束已归档](docs/design/archive/2026-10-24-superseded-constraints/README.md)。v0.6 是已确认的视觉输入；[首轮 OpenDesign 材料](docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/README.md)与[视觉归档](docs/design/archive/README.md)保留作历史依据，不限制新设计。灯塔图标暂时沿用，候选 M 图标未定稿；本地原生壳显示名已同步为知见，Checkout 商品名已同步为 MyOncode donation；真机、支付服务部署与发布另行验收。仓库已更名为 `0xTotoroX/myoncode`，包名为 `myoncode`；存储键、账号导出协议与原生标识保持兼容。`myoncode.com` 已购买并实名，2026-10-08 控制台显示管局审核中；后续服务与备案证据以验收表和上线操作单为准，商标与微信名称仍待核验；见 [命名与定位](docs/products/product-naming.md)。Open Design 是项目外工具，本轮仅提供设计任务材料与虚构数据，未提供正式源码、凭据或真实病历。
 
 当前交付范围和真实缺口见 [17 项功能验收表](docs/products/saas-acceptance.md)，数据关系与逐表权限见 [数据模型](docs/architecture/data-model.md)。本地检查、云端开发和生产可用分别验收。
 

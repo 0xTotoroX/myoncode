@@ -17,8 +17,9 @@ export function ClinicalRecordNav({ active, locale, patientId }: { active: Recor
     { key: 'record', href: `/record/${patientId}` },
     { key: 'labs', href: `/analytics/${patientId}` },
     { key: 'symptoms', href: `/record/${patientId}/side-effects`, testId: 'record-side-effects-link' },
-    { key: 'followUp', href: `/record/${patientId}/follow-up`, testId: 'record-follow-up-link' },
   ] as const
+
+  if (active === 'followUp') return null
 
   return (
     <nav aria-label={getCopy(copy.clinicalWorkflow.navigation, locale)} className="my-5 flex flex-wrap gap-1 border-b border-[var(--ff-border-default)] pb-2">
@@ -30,7 +31,7 @@ export function ClinicalRecordNav({ active, locale, patientId }: { active: Recor
           key={item.key}
           to={productPath(item.href)}
         >
-          {getCopy(copy.clinicalWorkflow[item.key], locale)}
+          {locale === 'zh' ? ({ record: '病程', labs: '检查', symptoms: '症状' }[item.key]) : getCopy(copy.clinicalWorkflow[item.key], locale)}
         </Link>
       ))}
     </nav>

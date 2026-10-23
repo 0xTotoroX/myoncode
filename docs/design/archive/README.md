@@ -1,11 +1,12 @@
 # 历史设计资料
 
-本目录集中保存先前设计稿与来源记录，全部退出本轮默认设计输入。现在要交给 OpenDesign 的材料在 [current](../current/README.md)。归档不表示旧稿从未被采用，也不回退正式界面中的有效实现。
+本目录集中保存先前设计稿与来源记录，全部退出本轮默认设计输入。当前设计决定与待评审方案从根 [DESIGN.md](../../../DESIGN.md) 进入。归档不表示旧稿从未被采用，也不回退正式界面中的有效实现。
 
 ## 查阅入口
 
 | 历史资料 | 位置 | 说明 |
 | --- | --- | --- |
+| 2026-10-24 旧约束清理与归档 | [旧约束总索引](2026-10-24-superseded-constraints/README.md) | 原 current 输入、旧视觉合同、重构阶段与原文快照；当前结构可重新规划 |
 | A v1.1 评审 | [规范](saas-review/DESIGN-SYSTEM.md) · [交互评审板](saas-review/index.html) · [概念页](saas-review/concepts/index.html) | 2026-10-02 新稿及后续修改，属于真实历史候选，本轮不继续强制选 A/B |
 | B 与 A/B 对比 | [评审](ab-review/MyOncode-review.html) · [离线 Demo](ab-review/MyOncode-demo.html) · [B 原稿](ab-review/CLAUDE-DESIGN.md) | 复制四份既有交付作集中查阅，外部原件保持不变；全部为虚构演示 |
 | Image-2 V1—V4 | [批次索引](Image-2/AGENTS.md) | 图片、brief、提示词、历史规范及本地 QA 截图 |
@@ -23,3 +24,6 @@ Image-2/V4 的 25 张 `.qa*.png` 继续留在本机并被 Git 忽略；清单记
 历史文件中的旧品牌、绝对路径、工具命令和规范优先级保持原文，用于追溯；不作为本轮执行指令。子目录 AGENTS.md 只说明该历史批次的成员。运行中的 CSS、主题、品牌、组件和 public 资源不属于本次归档。
 
 原恢复备份仍在根 [archive](../../../archive/README.md)。原恢复清单记录的是恢复当时的路径和校验值，本清单负责其后的路径变化；不改写恢复历史。
+
+
+2026-10-24 正式实施还归档了[旧登录长页面及专用测试/样式](2026-10-24-retired-login/README.md)，原文件 SHA 见该目录 manifest。认证业务继续运行；历史背景资源保留原权利。

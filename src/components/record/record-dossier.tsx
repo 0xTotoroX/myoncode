@@ -1,9 +1,11 @@
 /**
- * [INPUT]: 依赖 react 的 CSSProperties/RefObject/useId 和 record-dossier-sections 的字段/分区组件、react-router-dom 的 Link、PatientRecord、ClinicalAnalysisPanel、LabTrendsTable、record-copy、record-derived、record 展示类型与 motion.css 的 stagger/control/timeline rail 动效合同。
+ * [INPUT]: 共享 UI 控件；依赖 react 的 CSSProperties/RefObject/useId 和 record-dossier-sections 的字段/分区组件、react-router-dom 的 Link、PatientRecord、ClinicalAnalysisPanel、LabTrendsTable、record-copy、record-derived、record 展示类型与 motion.css 的 stagger/control/timeline rail 动效合同。
  * [OUTPUT]: 对外提供 RecordDossier 与 RecordUnavailableDossier 两个病例详情展示组件，以平面文档层级渲染概要证据、实验室趋势、AI 辅助分析、治疗时间线、临床备注、导出和编辑能力，返回录入时保留当前患者。
  * [POS]: components/record 的主阅读层，组合平面病历正文、吸顶章节导航、治疗阶段定位与导出边界；不再用装饰性卡片、系统认证或固定更新时间制造层级。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
 import { useProductPath } from '@/lib/demo-session'
 import { useId, type CSSProperties, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
@@ -32,6 +34,8 @@ export function RecordDossier({
   onExport,
   record,
   recordRef,
+  hideActions = false,
+  hideHeading = false,
 }: {
   clinicalAnalysisState: ClinicalAnalysisPanelState
   exportError: string | null
@@ -46,6 +50,8 @@ export function RecordDossier({
   onExport: (format: ExportFormat) => void
   record?: PatientRecord
   recordRef: RefObject<HTMLDivElement>
+  hideActions?: boolean
+  hideHeading?: boolean
 }) {
   const productPath = useProductPath()
   const text = labels[locale]
@@ -58,8 +64,8 @@ export function RecordDossier({
   const clinicalNotes =
     record?.clinicalNotes ??
     (locale === 'zh'
-      ? '病历按诊断与治疗阶段整理。请结合原始报告和临床记录复核重要信息。'
-      : 'The record is organized by diagnosis and treatment stage. Review important details against the original reports and clinical notes.')
+      ? '未填写'
+      : 'Not recorded')
   const patientSummary = [
     record?.basicInfo?.name,
     record?.basicInfo?.tumorType,
@@ -70,36 +76,35 @@ export function RecordDossier({
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1180px] pb-8 [overflow-wrap:anywhere]" ref={recordRef}>
-      <header className="mb-8 border-b border-[var(--ff-border-default)] pb-7">
+      {!hideHeading ? <header className="mb-8 border-b border-[var(--ff-border-default)] pb-7">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
-            <p className="mb-3 text-sm text-[var(--ff-text-muted)]">{text.access}</p>
             <h1 className="text-3xl font-semibold leading-tight tracking-normal md:text-4xl">{text.pageTitle}</h1>
             {patientSummary ? (
               <p className="mt-3 text-base leading-7 text-[var(--ff-text-secondary)]">{patientSummary}</p>
             ) : null}
           </div>
-          <div className="shrink-0" data-html2canvas-ignore>
+          {!hideActions ? <div className="shrink-0" data-html2canvas-ignore>
             <div className="flex flex-wrap gap-2 md:justify-end">
-              <button
+              <Button variant="outline"
                 className="t-control-press inline-flex min-h-11 items-center rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={isExportDisabled || isExporting}
                 onClick={() => onExport('pdf')}
                 type="button"
               >
                 {isExporting && exportFormat === 'pdf' ? text.exportPdfLoading : text.exportPdf}
-              </button>
-              <button
+              </Button>
+              <Button variant="outline"
                 className="t-control-press inline-flex min-h-11 items-center rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={isExportDisabled || isExporting}
                 onClick={() => onExport('png')}
                 type="button"
               >
                 {isExporting && exportFormat === 'png' ? text.exportPngLoading : text.exportPng}
-              </button>
+              </Button>
               <Link
                 className="t-control-press inline-flex min-h-11 items-center border-b border-[var(--ff-border-default)] px-1 text-sm font-semibold text-[var(--ff-text-secondary)] hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-text-primary)]"
-                to={productPath(record?.id ? `/app?patient=${encodeURIComponent(record.id)}` : '/app')}
+                to={productPath(record?.id ? `/add?patient=${encodeURIComponent(record.id)}` : '/add')}
               >
                 {text.back}
               </Link>
@@ -109,9 +114,9 @@ export function RecordDossier({
                 {exportError}
               </div>
             ) : null}
-          </div>
+          </div> : null}
         </div>
-      </header>
+      </header> : null}
 
       <nav aria-label={locale === 'zh' ? '病历章节' : 'Record sections'} className="sticky top-[var(--ff-topbar-height)] z-20 mb-6 flex gap-5 overflow-x-auto border-b border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] py-1" data-html2canvas-ignore>
         {[
@@ -131,13 +136,13 @@ export function RecordDossier({
           <h2 className="text-2xl font-semibold">{text.timeline}</h2>
           {entries.length > 1 ? <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm" data-html2canvas-ignore>
             {locale === 'zh' ? '跳至阶段' : 'Jump to stage'}
-            <select aria-label={locale === 'zh' ? '跳至治疗阶段' : 'Jump to treatment stage'} className="min-h-11 max-w-full rounded border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] px-3" defaultValue="" onChange={(event) => {
+            <NativeSelect aria-label={locale === 'zh' ? '跳至治疗阶段' : 'Jump to treatment stage'} className="min-h-11 max-w-full rounded border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] px-3" defaultValue="" onChange={(event) => {
               document.getElementById(event.currentTarget.value)?.scrollIntoView({ block: 'start' })
               event.currentTarget.value = ''
             }}>
               <option disabled value="">{locale === 'zh' ? '选择治疗阶段' : 'Choose a stage'}</option>
               {entries.map((entry, index) => <option key={entry.index} value={sectionId(`stage-${index}`)}>{entry.index} · {entry.railDate ?? entry.timeframe}</option>)}
-            </select>
+            </NativeSelect>
           </label> : null}
         </div>
 
@@ -190,69 +195,19 @@ export function RecordDossier({
   )
 }
 
-export function RecordUnavailableDossier({
-  exportError,
-  exportFormat,
-  isExporting,
-  locale,
-  message,
-  onExport,
-}: {
-  exportError: string | null
-  exportFormat: ExportFormat | null
-  isExporting: boolean
+export function RecordUnavailableDossier({ locale, message, isLoading = false, onRetry }: {
   locale: Locale
   message: string
-  onExport: (format: ExportFormat) => void
+  isLoading?: boolean
+  onRetry?: () => void
 }) {
   const productPath = useProductPath()
-  const text = labels[locale]
-
-  return (
-    <div className="mx-auto w-full max-w-[1180px] pb-8">
-      <header className="mb-8 border-b border-[var(--ff-border-default)] pb-7">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="mb-3 text-sm text-[var(--ff-text-muted)]">{text.access}</p>
-            <h1 className="text-3xl font-semibold leading-tight tracking-normal md:text-4xl">{text.pageTitle}</h1>
-            <p className="mt-3 text-base text-[var(--ff-text-secondary)]">
-              {message}
-            </p>
-          </div>
-          <div className="shrink-0">
-            <div className="flex flex-wrap gap-2 md:justify-end">
-              <button
-                className="t-control-press inline-flex min-h-11 items-center rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
-                disabled
-                onClick={() => onExport('pdf')}
-                type="button"
-              >
-                {isExporting && exportFormat === 'pdf' ? text.exportPdfLoading : text.exportPdf}
-              </button>
-              <button
-                className="t-control-press inline-flex min-h-11 items-center rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
-                disabled
-                onClick={() => onExport('png')}
-                type="button"
-              >
-                {isExporting && exportFormat === 'png' ? text.exportPngLoading : text.exportPng}
-              </button>
-              <Link
-                className="t-control-press inline-flex min-h-11 items-center border-b border-[var(--ff-border-default)] px-1 text-sm font-semibold text-[var(--ff-text-secondary)]"
-                to={productPath('/app')}
-              >
-                {text.back}
-              </Link>
-            </div>
-            {exportError ? (
-              <div className="mt-3 border-l-2 border-[var(--ff-accent-primary)] py-1 pl-3 text-sm font-semibold text-[var(--ff-accent-text)]">
-                {exportError}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </header>
-
+  return <section className="py-8">
+    <h1 className="text-3xl font-semibold">{locale === 'zh' ? '病历' : 'Patient record'}</h1>
+    <p role={isLoading ? 'status' : 'alert'} className="mt-6 text-base text-[var(--ff-text-secondary)]">{message}</p>
+    <div className="mt-6 flex flex-wrap gap-3">
+      {!isLoading && onRetry ? <Button variant="outline" onClick={onRetry}>{locale === 'zh' ? '重试读取病历' : 'Retry loading record'}</Button> : null}
+      <Button variant="ghost" asChild><Link to={productPath('/patients')}>{locale === 'zh' ? '全部病历' : 'All records'}</Link></Button>
     </div>
-  )
+  </section>
 }

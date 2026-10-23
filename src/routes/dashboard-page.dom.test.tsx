@@ -7,7 +7,7 @@
  */
 import '@testing-library/jest-dom/vitest'
 
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -45,7 +45,7 @@ vi.stubGlobal('localStorage', localStorageMock)
 Object.defineProperty(window, 'localStorage', { configurable: true, value: localStorageMock })
 
 function renderDashboard() {
-  return render(
+  const view = render(
     <ThemeProvider>
       <LocaleProvider>
         <MemoryRouter>
@@ -56,6 +56,8 @@ function renderDashboard() {
       </LocaleProvider>
     </ThemeProvider>,
   )
+  fireEvent.click(screen.getByText('账号统计'))
+  return view
 }
 
 const fullData = {
@@ -116,7 +118,7 @@ describe('DashboardPage', () => {
     loadDashboardData.mockResolvedValue({ ...fullData, patientCount: 0, abnormalReadings: [], recentSideEffects: [], nextVisit: null })
     renderDashboard()
 
-    expect(await screen.findByRole('link', { name: getCopy(copy.dashboard.emptyAction, 'zh') })).toHaveAttribute('href', '/app')
+    expect(await screen.findByRole('link', { name: getCopy(copy.dashboard.emptyAction, 'zh') })).toHaveAttribute('href', '/add')
   })
 
   it('explains load failures instead of showing a blank page', async () => {
@@ -146,8 +148,9 @@ it.each([[-2, '已逾期 · 2 天'], [0, '今天复查']])('distinguishes the ca
 
 it('keeps navigation available without a selected patient', async () => {
   renderDashboard()
-  expect(await screen.findByRole('link', { name: '病历' })).toHaveAttribute('href', '/dashboard#records')
-  expect(screen.getByRole('link', { name: '统计' })).toHaveAttribute('href', '/dashboard#records')
+  expect(await screen.findByRole('link', { name: '病历' })).toHaveAttribute('href', '/patients')
+  expect(screen.getByRole('link', { name: '近况' })).toHaveAttribute('href', '/home')
+  expect(screen.getByRole('link', { name: '随访' })).toHaveAttribute('href', '/follow-up')
   expect(screen.queryByText('先提取')).not.toBeInTheDocument()
 })
 
@@ -159,7 +162,7 @@ it('loads later records with all links scoped to the selected patient', async ()
   const actions = within(screen.getByRole('navigation', { name: '合成乙' }))
   expect(actions.getByRole('link', { name: '查看病历' })).toHaveAttribute('href', '/record/p2')
   expect(actions.getByRole('link', { name: '查看指标' })).toHaveAttribute('href', '/analytics/p2')
-  expect(actions.getByRole('link', { name: '继续录入' })).toHaveAttribute('href', '/app?patient=p2')
+  expect(actions.getByRole('link', { name: '继续录入' })).toHaveAttribute('href', '/add?patient=p2')
   expect(screen.getByText('合成甲')).toBeVisible()
   expect(screen.queryByRole('button', { name: '加载更多病历' })).not.toBeInTheDocument()
   expect(loadRecords).toHaveBeenNthCalledWith(2, 'owner-a', cursor)

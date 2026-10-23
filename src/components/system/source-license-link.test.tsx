@@ -4,6 +4,7 @@
  * [POS]: system许可入口回归，使用合成页面，不读取用户数据。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { MemoryRouter } from 'react-router-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { SourceLicenseLink } from './source-license-link'
@@ -21,7 +22,7 @@ describe('source/license link', () => {
     expect(markup).not.toContain('github.com')
   })
   it('keeps the entry in the shared topbar used by public shares and account pages', () => {
-    const markup = renderToStaticMarkup(<ThemeProvider persist={false}><LocaleProvider persist={false}><BackgroundAudioProvider persist={false}><ClinicalTopBar theme="dark" /></BackgroundAudioProvider></LocaleProvider></ThemeProvider>)
+    const markup = renderToStaticMarkup(<ThemeProvider persist={false}><LocaleProvider persist={false}><BackgroundAudioProvider persist={false}><MemoryRouter><ClinicalTopBar theme="dark" /></MemoryRouter></BackgroundAudioProvider></LocaleProvider></ThemeProvider>)
     expect(markup).toContain('href="/source/index.html"')
     expect(markup).toContain('源码与许可')
   })

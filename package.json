@@ -26,7 +26,6 @@
     "@capacitor/android": "8.5.2",
     "@capacitor/core": "8.5.2",
     "@capacitor/ios": "8.5.2",
-    "@fontsource-variable/material-symbols-outlined": "^5.3.8",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@supabase/supabase-js": "^2.117.2",
@@ -39,9 +38,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.4",
-    "tailwind-merge": "^3.7.0",
-    "three": "^0.186.1",
-    "threejs-components": "^0.0.30"
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.2",
@@ -53,7 +50,6 @@
     "@types/node": "^24.12.2",
     "@types/react": "^18.3.28",
     "@types/react-dom": "^18.3.7",
-    "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "5.0.3",
     "eslint": "^10.11.0",

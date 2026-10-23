@@ -15,9 +15,10 @@ import { LocaleProvider } from '@/lib/locale'
 import { ThemeProvider } from '@/lib/theme'
 import { FollowUpPage } from './follow-up-page'
 
-const storage = vi.hoisted(() => ({ loadPatientRecordById: vi.fn(), loadFollowUpVisits: vi.fn(), createFollowUpVisit: vi.fn(), updateFollowUpVisit: vi.fn(), deleteFollowUpVisit: vi.fn(), setFollowUpStatus: vi.fn() }))
+const storage = vi.hoisted(() => ({ loadPatientRecordById: vi.fn(), loadFollowUpVisits: vi.fn(), createFollowUpVisit: vi.fn(), updateFollowUpVisit: vi.fn(), deleteFollowUpVisit: vi.fn(), setFollowUpStatus: vi.fn(), loadSideEffects: vi.fn() }))
 vi.mock('@/lib/records/patient-record-storage', () => ({ loadPatientRecordById: storage.loadPatientRecordById }))
 vi.mock('@/lib/follow-up-storage', () => storage)
+vi.mock('@/lib/side-effect-storage', () => ({ loadSideEffects: storage.loadSideEffects }))
 const localState = new Map<string, string>()
 const localStorageMock = { getItem: (key: string) => localState.get(key) ?? null, setItem: (key: string, value: string) => { localState.set(key, value) }, removeItem: (key: string) => { localState.delete(key) }, clear: () => localState.clear() }
 vi.stubGlobal('localStorage', localStorageMock)
@@ -27,6 +28,7 @@ const visit = { id: 'v1', patientId: 'p1', visitedOn: '2026-09-01', nextVisitOn:
 beforeEach(() => {
   vi.resetAllMocks()
   localStorage.clear()
+  storage.loadSideEffects.mockResolvedValue([])
   storage.loadPatientRecordById.mockResolvedValue({ id: 'p1', basicInfo: { name: '测试病历' }, followUpStatus: 'treating', treatmentLines: [] })
   storage.loadFollowUpVisits.mockResolvedValue([visit])
   storage.createFollowUpVisit.mockResolvedValue(visit)
@@ -99,7 +101,7 @@ it('keeps the previous status after failure and updates it after retry', async (
   await userEvent.click(await screen.findByTestId('follow-up-status-completed'))
   expect(await screen.findByRole('alert')).toBeVisible()
   expect(screen.getByTestId('follow-up-status-treating')).toHaveAttribute('aria-pressed', 'true')
-  storage.loadPatientRecordById.mockResolvedValue({ id: 'p1', basicInfo: {}, followUpStatus: 'completed' })
+  storage.loadPatientRecordById.mockResolvedValue({ id: 'p1', basicInfo: {}, followUpStatus: 'completed', treatmentLines: [] })
   await userEvent.click(screen.getByTestId('follow-up-status-completed'))
   await waitFor(() => expect(screen.getByTestId('follow-up-status-completed')).toHaveAttribute('aria-pressed', 'true'))
 })

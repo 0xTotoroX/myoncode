@@ -7,16 +7,15 @@
 ### Requirement: Provider setting entry
 The system SHALL provide a user-facing provider setting that chooses either system default DeepSeek or a user-owned LLM provider.
 
-#### Scenario: Compact provider panel
-- **WHEN** the user opens the authenticated `/models` page
-- **THEN** the provider setting SHALL render as a compact expandable panel
-- **AND** the compact state SHALL show the current provider mode without occupying the full form height
-- **AND** the compact header area SHALL toggle expand/collapse as one click target with an unframed arrow indicator
+#### Scenario: Provider configuration is discoverable
+- **WHEN** the user opens authenticated provider settings
+- **THEN** the current provider mode and available configuration actions SHALL be understandable and keyboard accessible
+- **AND** page placement, expansion controls and arrow styling SHALL follow the new design rather than the historical compact-panel geometry
 
 #### Scenario: Workspace links to model settings
 - **WHEN** the user needs to configure a provider from the `/app` workspace
-- **THEN** the composer SHALL provide a link to `/models`
-- **AND** provider configuration SHALL remain on that standalone page rather than occupying the intake composer
+- **THEN** the product SHALL provide an accessible path to provider settings without losing the current draft or patient context
+- **AND** the existing `/models` deep link SHALL remain usable; configuration need not remain a standalone top-level destination
 
 #### Scenario: System default selection
 - **WHEN** the user selects the system default option

@@ -10,13 +10,14 @@ import { getConfirmedOcrText, getFailedOcrImportPatch, type WorkspaceActionConte
 
 export async function importMedicalDocument(context: WorkspaceActionContext, file: File) {
   const { state, setState, locale, demoSession, editQueueRef, operationRef, generationRef, labImportActiveRef } = context
-  if (editQueueRef.current?.pending || operationRef.current || labImportActiveRef.current || state.retryMode === 'save') return
+  if (state.recordOutdated || state.pendingEdits || editQueueRef.current?.pending || operationRef.current || labImportActiveRef.current || state.retryMode === 'save') return
   const operation = Symbol()
   operationRef.current = operation
   const generation = ++generationRef.current
   setState((current) => ({
     ...current,
     error: null,
+    sourceDocument: file,
     ocr: {
       error: null,
       isProcessing: true,
@@ -74,6 +75,7 @@ export function discardOcrText(context: WorkspaceActionContext) {
   const { setState } = context
   setState((current) => ({
     ...current,
+    sourceDocument: null,
     ocr: {
       error: null,
       isProcessing: false,

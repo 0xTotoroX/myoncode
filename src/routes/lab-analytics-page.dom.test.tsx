@@ -30,7 +30,7 @@ describe('analytics loading and recovery', () => {
     expect(screen.queryByText('最近一次异常指标')).toBeNull()
     await act(async () => resolve({ id: 'patient-a', treatmentLines: [], labResults: [] }))
     expect(await screen.findByText('暂无已保存指标')).toBeTruthy()
-    expect(screen.getByRole('link', { name: '上传化验报告' }).getAttribute('href')).toBe('/app?patient=patient-a')
+    expect(screen.getByRole('link', { name: '上传化验报告' }).getAttribute('href')).toBe('/add?patient=patient-a&task=labs')
   })
 
   it('shows a recoverable failure without claiming no data and reloads the same patient', async () => {
@@ -43,6 +43,6 @@ describe('analytics loading and recovery', () => {
     await waitFor(() => expect(screen.getAllByText('白细胞').length).toBeGreaterThan(0))
     expect(mocks.load.mock.calls).toEqual([['patient-a'], ['patient-a']])
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.getByRole('link', { name: '为当前患者上传化验报告' }).getAttribute('href')).toBe('/app?patient=patient-a')
+    expect(screen.getByRole('link', { name: '为当前患者上传化验报告' }).getAttribute('href')).toBe('/add?patient=patient-a&task=labs')
   })
 })

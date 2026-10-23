@@ -76,7 +76,7 @@ export const copy = {
     passwordSaveFailed: text('未能更新密码，请重试；链接过期时请重新请求邮件。', 'Could not update the password. Retry, or request a new email if the link expired.'),
     resetRequestAgain: text('重新请求重置邮件', 'Request a new reset email'),
     backToLogin: text('返回登录', 'Back to sign-in'),
-    continueToDashboard: text('进入总览', 'Go to dashboard'),
+    continueToDashboard: text('开始整理', 'Start organizing'),
     callbackRestoring: text('正在恢复登录状态', 'Restoring your session'),
   },
   privacyGate: {

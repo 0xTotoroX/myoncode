@@ -1,9 +1,10 @@
 /**
- * [INPUT]: 统计页读数/加载状态、主题和各指标展示模块。
+ * [INPUT]: 共享 UI 控件、Lucide SVG；统计页读数/加载状态、主题和各指标展示模块。
  * [OUTPUT]: LabAnalyticsDashboard，组合加载/错误/空态、摘要、指标选择、趋势和监测。
  * [POS]: components/analytics 的统计页入口，临床计算留在 lib，页面状态与交互下沉到各职责模块。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md。
  */
+import { Button } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, TrendingUp } from 'lucide-react'
 import { PanelSurface } from '@/components/system/surfaces'
@@ -33,13 +34,13 @@ export function LabAnalyticsDashboard({ isLoading = false, labResults, loadError
     return <PanelSurface className="p-5 text-sm" theme={theme}><p role="status">正在读取指标数据…</p></PanelSurface>
   }
   if (loadError) {
-    return <PanelSurface className="p-5 text-sm" theme={theme} tone="warning"><p role="alert">{loadError}</p>{onRetry ? <button className="mt-3 min-h-[44px] rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-4 font-semibold" onClick={onRetry} type="button">重试读取指标</button> : null}</PanelSurface>
+    return <PanelSurface className="p-5 text-sm" theme={theme} tone="warning"><p role="alert">{loadError}</p>{onRetry ? <Button variant="outline" className="mt-3 min-h-[44px] rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-4 font-semibold" onClick={onRetry} type="button">重试读取指标</Button> : null}</PanelSurface>
   }
 
   return (
     <div className="flex min-h-0 flex-col gap-4" data-testid="lab-analytics-dashboard">
       <div className="flex min-h-7 flex-col gap-2 text-sm font-semibold text-[var(--ff-text-secondary)] md:flex-row md:items-center md:justify-between">
-        <h1 className="sr-only">指标管理</h1>
+        <h2 className="sr-only">指标管理</h2>
         <div className="flex flex-wrap items-center gap-2">
           <div aria-label="选择全局状态显示方式" className="inline-flex min-h-11 items-center overflow-hidden rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)]">
             <span className="px-2 text-sm text-[var(--ff-text-muted)]">状态：</span>
@@ -47,7 +48,7 @@ export function LabAnalyticsDashboard({ isLoading = false, labResults, loadError
               { label: '显示', value: true },
               { label: '隐藏', value: false },
             ].map((option) => (
-              <button
+              <Button variant="outline"
                 aria-label={`状态文字显示：${option.label}`}
                 aria-pressed={showStatusText === option.value}
                 className={cn(
@@ -59,7 +60,7 @@ export function LabAnalyticsDashboard({ isLoading = false, labResults, loadError
                 type="button"
               >
                 {option.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

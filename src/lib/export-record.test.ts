@@ -76,6 +76,22 @@ describe('export-record helpers', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:record')
   })
 
+  it.each([['PDF', exportElementAsPdf], ['PNG', exportElementAsPng]] as const)('does not download %s if its account scope changed during rendering', async (_format, exportRecord) => {
+    let current = true
+    vi.mocked(html2canvas).mockImplementationOnce(async () => { current = false; return canvas })
+    await exportRecord(element, () => current)
+    expect(save).not.toHaveBeenCalled()
+    expect(click).not.toHaveBeenCalled()
+  })
+
+  it('checks the scope again when asynchronous PNG encoding finishes', async () => {
+    let current = true
+    toBlob.mockImplementationOnce((resolve) => { current = false; resolve(new Blob(['png'])) })
+    await exportElementAsPng(element, () => current)
+    expect(click).not.toHaveBeenCalled()
+    expect(URL.createObjectURL).not.toHaveBeenCalled()
+  })
+
   it('isolates only the clone from the sidebar and gives it margins without stripping modern colors', async () => {
     await exportElementAsPng(element)
     const { doc, root } = createClone()

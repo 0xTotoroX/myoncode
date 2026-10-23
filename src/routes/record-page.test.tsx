@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 node:fs 的源码合同检查，依赖 react-dom/server 的静态渲染，依赖 react-router-dom 的 MemoryRouter，依赖 vitest 的模块 mock，依赖 BackgroundAudioProvider、./record-page、./record-page.view 与 ./record-page.logic。
- * [OUTPUT]: 对外提供病例详情页平面阅读层、响应式版心、公开 Demo 完整产品预览、Demo 模式提醒、dossier/极简表格/Gantt 文字页签切换、当前病历编辑工具条、字段级保存状态、日期范围 patch、默认病例逐线档案、页头去重、癌种概要、人口学/体格指标/多段检查证据概要、BL/L 标记、时间线 rail 逐线时间段/每线 PFS、编号/标题/补充资料去重、全站动效与导出职责回归测试。
- * [POS]: routes 的病例详情测试文件，约束 /record/:id 与 /demo/record 使用 V3 宽幅 shell 合同而不是旧 980px 固定画布，承接背景音 topbar、Demo banner、TimelineTable/Gantt 备用视图、Demo AI/分享/指标预览、默认病例档案内容、字段级 Supabase 保存边界、页头/时间线不重复摘要、年龄/性别/身高/体重/BMI/基因与免疫组化证据、档案/表格/Gantt 动效、BL/L1/L2 标记与 PDF/PNG 导出入口。
+ * [OUTPUT]: 对外提供病例详情页平面阅读层、响应式版心、公开 Demo 完整产品预览、Demo 模式提醒、dossier/表格/Gantt 文字页签切换、当前病历编辑工具条、字段级保存状态、日期范围 patch、默认病例逐线档案、页头去重、癌种概要、人口学/体格指标/多段检查证据概要、BL/L 标记、时间线 rail 逐线时间段/每线 PFS、编号/标题/补充资料去重、全站动效与导出职责回归测试。
+ * [POS]: routes 的病例详情测试文件，验证 /record/:id 与 /demo/record 的内容和行为，不冻结旧版心与导航形状，承接背景音 topbar、Demo banner、TimelineTable/Gantt 备用视图、Demo AI/分享/指标预览、默认病例档案内容、字段级 Supabase 保存边界、页头/时间线不重复摘要、年龄/性别/身高/体重/BMI/基因与免疫组化证据、档案/表格/Gantt 动效、BL/L1/L2 标记与 PDF/PNG 导出入口。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { readFileSync } from 'node:fs'
@@ -17,7 +17,6 @@ import { getRecordSummaryMetrics } from '@/components/record/record-derived'
 import { DemoSessionProvider } from '@/lib/demo-session'
 import { BackgroundAudioProvider } from '@/lib/background-audio'
 import { LocaleProvider } from '@/lib/locale'
-import { shellWideContentClass } from '@/lib/theme/tokens'
 import type { PatientRecord } from '@/types/patient'
 
 let currentTheme: 'light' | 'dark' = 'light'
@@ -34,7 +33,7 @@ const localStorageMock = {
 }
 
 vi.stubGlobal('localStorage', localStorageMock)
-vi.stubGlobal('window', { localStorage: localStorageMock })
+vi.stubGlobal('window', { localStorage: localStorageMock, location: { search: '' } })
 
 beforeEach(() => {
   localStorageState.clear()
@@ -65,10 +64,6 @@ import type { RecordLoadState } from './record-page.logic'
 
 function readRecordRouteSource() {
   return ['./record-page.tsx', './record-page.logic.ts'].map((file) => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
-}
-
-function readTransitionsSource() {
-  return readFileSync(new URL('../styles/motion.css', import.meta.url), 'utf8')
 }
 
 function renderRecord(theme: 'light' | 'dark', initialEntry = '/demo/record/demo-relapsed') {
@@ -139,34 +134,20 @@ function getMetricValue(metrics: { label: string; value: string }[], label: stri
 }
 
 describe('RecordPage responsive dossier shell', () => {
-  it.each(['light', 'dark'] as const)('uses the shared wide shell contract in %s mode', (theme) => {
+  it.each(['light', 'dark'] as const)('renders the record reading content in %s mode', (theme) => {
     const markup = renderRecord(theme)
 
-    expect(markup).toContain('data-testid="record-responsive-canvas"')
-    expect(markup).toContain(shellWideContentClass)
-    expect(markup).not.toContain('max-w-[980px]')
+    expect(markup).toContain('治疗时间线')
+    expect(markup).toContain('临床备注')
   })
 
-  it('keeps the evidence column responsive instead of locking it to one desktop width', () => {
-    const markup = renderRecord('light')
-
-    expect(markup).toContain('lg:grid-cols-[minmax(0,1fr)_minmax(260px,32%)]')
-    expect(markup).toContain('2xl:grid-cols-[minmax(0,1fr)_minmax(360px,420px)]')
-  })
-
-  it('places PDF and PNG export actions on the record page', () => {
-    const markup = renderRecord('light', '/record/patient-42')
-
-    expect(markup).toContain('导出 PDF')
-    expect(markup).toContain('导出 PNG')
-  })
 
   it('exposes a dossier/table/Gantt view switch on demo records', () => {
     const markup = renderRecord('light')
 
-    expect(markup).toContain('档案视图')
-    expect(markup).toContain('极简表格')
-    expect(markup).toContain('甘特图视图')
+    expect(markup).toContain('完整病历')
+    expect(markup).toContain('表格')
+    expect(markup).toContain('治疗进程')
   })
 
   it('renders public Demo record as a full-product showcase without live LLM or real share writes', () => {
@@ -183,8 +164,7 @@ describe('RecordPage responsive dossier shell', () => {
     expect(markup).toContain('Demo 只展示分享入口形态')
     expect(markup).toContain('实验室趋势')
     expect(markup).toContain('癌胚抗原')
-    expect(markup).toContain('导出 PDF')
-    expect(markup).toContain('导出 PNG')
+    expect(markup).toContain('导出预览')
     expect(markup).toContain('<details')
     expect(markup).not.toContain('<details open=')
     expect(markup).not.toContain('AI VERIFIED')
@@ -206,14 +186,6 @@ describe('RecordPage responsive dossier shell', () => {
     expect(markup).not.toContain('编辑图表')
   })
 
-  it('mounts record pages into the shared route reveal motion layer', () => {
-    const markup = renderRecord('dark')
-
-    expect(markup).toContain('t-route-reveal')
-    expect(markup).not.toContain('t-route-reveal t-stagger')
-    expect(markup).not.toContain('t-stagger t-route-reveal')
-  })
-
   it('uses a tab-switch contract for dossier, table and Gantt view changes', () => {
     const dossierMarkup = renderRecordContent({
       demoRoute: true,
@@ -227,9 +199,7 @@ describe('RecordPage responsive dossier shell', () => {
       demoRoute: true,
       viewMode: 'gantt',
     })
-    const transitionsSource = readTransitionsSource()
 
-    expect(dossierMarkup).toContain('t-tab-switch')
     expect(dossierMarkup).toContain('role="tablist"')
     expect(dossierMarkup).toContain('role="tab"')
     expect(dossierMarkup).toContain('aria-selected="true"')
@@ -237,15 +207,9 @@ describe('RecordPage responsive dossier shell', () => {
     expect(dossierMarkup).toContain('tabindex="0"')
     expect(dossierMarkup).toContain('tabindex="-1"')
     expect(dossierMarkup).not.toContain('aria-pressed="true"')
-    expect(dossierMarkup).toContain('border-b-2')
     expect(dossierMarkup).toContain('data-active-page="dossier"')
     expect(tableMarkup).toContain('data-active-page="table"')
     expect(ganttMarkup).toContain('data-active-page="gantt"')
-    expect(dossierMarkup).not.toContain('t-tab-switch-slider')
-    expect(dossierMarkup).not.toContain('t-tab-switch-thumb')
-    expect(dossierMarkup).not.toContain('--tab-switch-index')
-    expect(transitionsSource).not.toContain('.t-tab-switch-thumb')
-    expect(transitionsSource).not.toContain('@keyframes t-tab-switch-pop')
   })
 
   it('renders the minimal TimelineTable view for real record content without hijacking dossier export', () => {
@@ -693,7 +657,7 @@ describe('RecordPage responsive dossier shell', () => {
     expect(markup).not.toContain('治疗方案：初发治疗方案')
   })
 
-  it('keeps export actions scoped to the dossier view instead of the active Gantt view', () => {
+  it('keeps complete-record export available alongside alternate views', () => {
     const record: PatientRecord = {
       id: 'patient-42',
       treatmentLines: [{ endDate: '2024-02', lineNumber: 1, regimen: 'Real first line', startDate: '2023-05' }],
@@ -701,11 +665,9 @@ describe('RecordPage responsive dossier shell', () => {
     const dossierMarkup = renderRecordContent({ record, viewMode: 'dossier' })
     const ganttMarkup = renderRecordContent({ record, viewMode: 'gantt' })
 
-    expect(dossierMarkup).toContain('导出 PDF')
-    expect(dossierMarkup).toContain('导出 PNG')
+    expect(dossierMarkup).toContain('导出预览')
+    expect(ganttMarkup).toContain('导出预览')
     expect(ganttMarkup).toContain('治疗方案')
-    expect(ganttMarkup).not.toContain('导出 PDF')
-    expect(ganttMarkup).not.toContain('导出 PNG')
   })
 
   it('allows Demo dossier export because Demo is now a showcase surface', () => {
@@ -714,13 +676,9 @@ describe('RecordPage responsive dossier shell', () => {
       record: demoLabAnalyticsRecord,
       viewMode: 'dossier',
     })
-    const pdfPrefix = markup.slice(Math.max(0, markup.indexOf('导出 PDF') - 240), markup.indexOf('导出 PDF'))
-    const pngPrefix = markup.slice(Math.max(0, markup.indexOf('导出 PNG') - 240), markup.indexOf('导出 PNG'))
+    expect(markup).toContain('导出预览')
+    expect(markup).not.toContain('导出 PDF')
 
-    expect(markup).toContain('导出 PDF')
-    expect(markup).toContain('导出 PNG')
-    expect(pdfPrefix).not.toContain('disabled=""')
-    expect(pngPrefix).not.toContain('disabled=""')
   })
 
   it('does not show static demo patient content for arbitrary record ids before loading data', () => {
@@ -729,8 +687,8 @@ describe('RecordPage responsive dossier shell', () => {
     expect(markup).toContain('正在载入病历')
     expect(markup).not.toContain('张三')
     expect(markup).not.toContain('EGFR L858R')
-    expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*导出 PDF/)
-    expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*导出 PNG/)
+    expect(markup).not.toContain('导出预览')
+    expect(markup).not.toContain('导出 PDF')
   })
 
   it('routes real record ids through the Supabase record loader instead of the demo gate', () => {

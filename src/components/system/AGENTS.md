@@ -8,12 +8,14 @@ brand-mark.tsx: 沿用灯塔图标与 favicon 素材，供登录和侧栏复用�
 brand-wordmark.tsx: 从 brand.ts 读取中英文名称，渲染登录和侧栏字标，共用可读 UI 字体。
 demo-mode-banner.tsx: 所有演示页共用的虚构资料说明、会话重置和明确退出入口。
 network-status-banner.tsx: PWA 网络状态提示条，消费全局在线状态与 locale，只在离线时固定于安全区内提示需要重新连接
-surfaces.tsx: 统一 Sidebar、TopBar、Main、Panel、Section 与 Action surface 的 V3 主题化结构基元，固定 1px 边界、8px 主圆角语义与 style passthrough
-origin-story/: 顶栏生命故事图标触发的创作初衷阅读弹层子模块，收敛公开内容源、V3 token 化 DOM dialog、焦点与滚动交互及展示合同测试，不创建第二套材质或 WebGL 上下文
-topbar.tsx: dark/light 共享顶部工具条，包含公开源码许可入口、可截断页面名、音乐开关、创作初衷、邮件联系与复制反馈；共享/账户页面复用，overlay保持互斥
-sidebar-nav.tsx: 响应式侧栏、患者导航、账号出口和偏好控件；支持拖拽/折叠，短视口导航滚动，存储失败保留内存状态，Demo 不读取真实偏好。
-sidebar-nav.test.tsx: 存储异常、折叠恢复与 Demo 隔离的交互回归。
+surfaces.tsx: 当前壳层与表面基元、局部材质和 style passthrough；结构、圆角与视觉值由新设计决定
+origin-story/: 顶栏生命故事图标触发的创作初衷阅读弹层子模块，收敛公开内容源、共享 token 的 DOM dialog、焦点与滚动交互及展示合同测试，不创建第二套材质或 WebGL 上下文
+topbar.tsx: dark/light 共享顶部工具条，包含品牌首页入口、公开源码许可入口、主题切换、音乐开关、创作初衷、邮件联系与复制反馈；共享/账户页面复用，overlay保持互斥
+sidebar-nav.tsx: 沿用导出名的顶部/底部主导航，包含整理、病历、总览及账号菜单；保留患者链接、账号出口和手机源码入口，Demo 不读取真实偏好。
+sidebar-nav.test.tsx: 当前页、账号菜单关闭、账号出口、患者链接和 Demo 偏好隔离回归。
 
-法则: 结构先同构，材质后分化；页面只能组合系统组件，不直接发明壳层语义。
+法则: 共通结构和材质集中维护；系统组件可以随新设计重组，页面不各自制造重复且不一致的主题。
+
+当前任务结构：Dock 近况/病历/随访＋添加；账号菜单承接全部病历、设置、模型、音乐、许可、反馈和退出。患者上下文与草稿由 lib 中的会话 Provider 管理。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。

@@ -60,7 +60,7 @@ export function LoginPage({ authError = null }: { authError?: string | null }) {
   const applyAuthResult = (result: AuthActionResult) => {
     if (result.authenticated) {
       setPassword('')
-      navigate('/dashboard', { replace: true })
+      navigate('/home', { replace: true })
       return
     }
     if (result.clearPassword) {

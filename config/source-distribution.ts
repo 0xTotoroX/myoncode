@@ -1,5 +1,5 @@
 /**
- * [INPUT]: Git公开源码清单、项目许可/锁文件、已安装运行依赖、Node文件/摘要API及系统tar。
+ * [INPUT]: Git公开源码清单与工作区删除、项目许可/锁文件、已安装运行依赖、Node文件/摘要API及系统tar。
  * [OUTPUT]: 构建时生成精确源码快照、运行依赖源文件/通知、版本清单、托管限额内的源码分卷及无需登录的源码许可页。
  * [POS]: config的本地分发装配，不读取.env、凭据、运行数据或历史私密资料，不发布文件。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
@@ -79,7 +79,8 @@ export async function captureProjectSource(root: string): Promise<Snapshot> {
     if (await realpath(git(root, ['rev-parse', '--show-toplevel']).trim()) !== await realpath(root)) throw new Error('Not this checkout')
     revision = git(root, ['rev-parse', 'HEAD']).trim()
     dirty = git(root, ['status', '--porcelain=v1', '--untracked-files=normal']).trim().length > 0
-    names = git(root, ['ls-files', '--cached', '--others', '--exclude-standard', '-z']).split('\0').filter(Boolean)
+    const removed = new Set(git(root, ['ls-files', '--deleted', '-z']).split('\0').filter(Boolean))
+    names = git(root, ['ls-files', '--cached', '--others', '--exclude-standard', '-z']).split('\0').filter((name) => name && !removed.has(name))
   } catch {
     // Archives carry a manifest, but never a .git directory or credentials.
     const previous = JSON.parse(await readFile(path.join(root, 'SOURCE_MANIFEST.json'), 'utf8')) as { revision: string | null }

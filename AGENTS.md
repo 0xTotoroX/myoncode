@@ -8,10 +8,12 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Radix/shadcn + Supabase Auth/Po
 - 面向肿瘤患者与家属的全程治疗信息管理，核心闭环为文字/报告输入 → AI/OCR 提取 → 人工复核 → 病历持久化 → 时间线、指标、症状、随访 → 受控分享与导出。基因变异和信号通路解读仍是未来能力。
 - 17 项功能及实现/验收缺口以 [SaaS 验收表](docs/products/saas-acceptance.md)为准；不通过删功能或降低标准精简代码。本地测试、开发环境、生产服务分别验收。
 - 最新用户指令优先于文档快照。产品名及域名见 [命名记录](docs/products/product-naming.md)，部署与微信入口见 [国内上线评估](docs/products/domestic-launch.md)；不得把候选品牌或未来能力视为已上线。
-- 设计入口为根 [DESIGN.md](DESIGN.md)：[current](docs/design/current/README.md) 是本轮 OpenDesign 输入，[archive](docs/design/archive/README.md) 集中保留全部旧视觉稿及 A/B 交付。用户已要求从 AI Native 与极简首页重新提案，不再以选择 A/B 为前提；首轮已通过OpenDesign本机Codex生成并完成关键原型检查，见[评审记录](docs/design/PROTOTYPE-REVIEW.md)；仍待用户视觉审核，未接入正式页面。已完成的知见 / MyOncode 品牌、共通排版和 Web 行为继续保留；原生、小程序与发布分别验收。
+- 设计入口为根 [DESIGN.md](DESIGN.md)：2026-10-24 用户已采纳从内容和任务出发的[全产品结构](docs/design/PRODUCT-STRUCTURE-PROPOSAL.md)，授权正式 Web 本地实施；唯一执行与验证清单见[迁移记录](docs/design/INTEGRATION.md)。保留 v0.6 中性底色、低饱和玻璃卡片与 Dock，旧视觉限制集中在 [archive](docs/design/archive/README.md)，不覆盖新方案。图标暂停，不发布；原生、小程序与真实服务分别验收。
 - 设计原则：避免不必要的二级标签或说明。让布局来传达说明。
 - 已记录的行为合同在 [openspec/specs/AGENTS.md](openspec/specs/AGENTS.md)，活动变更在 [openspec/changes/AGENTS.md](openspec/changes/AGENTS.md)。规范需与当前实现、验收表交叉核对；旧规范不得覆盖最新用户指令，发现差异先明确待同步项，不按旧文档回退有效功能。archive 只作历史依据，不充当执行清单。根文档迁移前的详细基线与既有约定完整保存在 [repository-context.md](docs/architecture/repository-context.md)。
-- 保留有效业务逻辑、数据与后端，在当前项目逐页迁移前端；成熟版本的独立迁仓与生产切换需要各自验收。不创建第二套长期开发真相，不盲目 checkout/reset 或全局替换。
+- 保留有效业务逻辑、数据与后端；前端的信息架构、页面分工、导航和组件可重新规划，不要求逐页套用原结构；成熟版本的独立迁仓与生产切换需要各自验收。不创建第二套长期开发真相，不盲目 checkout/reset 或全局替换。
+
+本轮设计授权覆盖全局“沿用原有主题”等默认维护偏好。下方目录、组件和技术栈描述用于定位现有实现，不要求复刻其布局或保留其文件结构；复用现有业务能力不等于必须复用原展示组件。
 
 ## L1 目录地图
 
@@ -28,7 +30,7 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Radix/shadcn + Supabase Auth/Po
 | ops/ | 自托管运行模板、备份恢复与切换准备；[地图](ops/AGENTS.md) |
 | mobile/ | 非当前优先目标的 Capacitor iOS/Android 原生壳与合同测试；[地图](mobile/AGENTS.md) |
 | docs/ | [文档入口](docs/README.md)优先展示当前范围、验收、设计与规范；历史导航折叠，原路径保留 |
-| docs/design/ | 当前 OpenDesign 材料、差异依据与历史视觉归档分离；[入口](DESIGN.md)、[地图](docs/design/AGENTS.md) |
+| docs/design/ | 当前设计决定、整体结构提案、实施记录与历史归档；[入口](DESIGN.md)、[地图](docs/design/AGENTS.md) |
 | docs/products/ | 范围、17 项验收、路线、命名与国内上线；[地图](docs/products/AGENTS.md) |
 | docs/architecture/ | 数据模型、架构图和详细基线说明；[地图](docs/architecture/AGENTS.md) |
 | docs/operations/ | 发布、云开发、PWA/原生验证、自托管手册；[地图](docs/operations/AGENTS.md) |
@@ -58,19 +60,19 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Radix/shadcn + Supabase Auth/Po
 ## 核心架构与行为边界
 
 - 前端在 src/ 与 public/；src/lib/ 中的 Supabase、LLM、OCR 模块是浏览器客户端，不是服务端。后端代码分为 supabase/functions/ 的 Deno API、supabase/migrations/ 的数据库权限/事务及 functions/ 的 Cloudflare 微信协议适配；当前没有另一个独立 Node API 服务目录。ops/ 与 .github/ 管部署，mobile/ios/ 与 mobile/android/ 是 Web 原生壳，当前优先完善 Web，不扩展原生产品能力。
-- 运行时 UI 来源以 components.json 和当前源码为准：shadcn 配置为 radix-nova、无自定义 registry；Radix AlertDialog 承担删除确认，壳层与业务组件主要自研；未使用的旧 Button 和独立偏好开关已移除，图标同时使用 Lucide 与本地 Material Symbols。主题实现保留 src/index.css、src/lib/accent.ts、src/lib/theme/ 与 src/components/system/。这些代码不属于归档的设计资料；新方案尚无经用户确认的完整组件映射。
-- PatientRecord 包含 basicInfo、可选 initialOnset、按 lineNumber 排序的 treatmentLines 和独立 labResults。三类患者形态分别决定初发/治疗线渲染；基本信息始终最先显示，缺失 tumorType/stage/regimen 要提示。
+- 运行时 UI 来源以 components.json 和当前源码为准：shadcn 配置为 radix-nova、无自定义 registry；Radix AlertDialog 承担删除确认，壳层与业务组件主要自研；基础控件已收敛到 src/components/ui/ 的 Nova 衍生源码，保留原生属性/ref 并消费现有 ff 主题；功能图标统一 Lucide，品牌图形独立保留，不再加载 Material Symbols。当前主题入口位于 src/index.css、src/lib/accent.ts、src/lib/theme/ 与 src/components/system/，可随新设计重组。组件来源、原生属性/ref、可访问交互与服务行为须保持可追溯；展示组件和主题形状不冻结。
+- PatientRecord 包含 basicInfo、可选 initialOnset、按 lineNumber 排序的 treatmentLines 和独立 labResults。三类患者形态分别决定初发/治疗线渲染；患者身份和关键背景须容易识别，具体位置由新信息架构决定；缺失 tumorType/stage/regimen 要提示。
 - 免疫组化和基因检测绑定各初发/治疗阶段，不移到全局摘要。lab_results 是指标读数真相，lab_report_batches 保留上传/OCR/审核来源事实。
 - 病历/化验写入使用数据库事务。persist_patient_record 验证 expected_owner_id = auth.uid()、保留子记录身份，并支持幂等创建；无逐表旧写入降级。所有 owner 表及 RPC 权限以 [数据模型](docs/architecture/data-model.md)和实际迁移为准。
 - /share/:code 仅通过 get_shared_patient_record 解析 capability 与脱敏数据；base tables 保持 owner-only。分享保存 hash、支持过期与撤销，不返回 raw owner id；不能把授权阅读当匿名化。
 - 认证以 Supabase Auth 为唯一真实会话来源。字段编辑按病历/账号排队；主题/语言切换不重建编辑队列；工作台模型动作互斥并丢弃迟到的跨账号结果。
 - 模型/OCR 经 Edge Function；系统密钥仅在服务端，用户密钥通过加密 llm_provider_settings 保存。consume_usage 串行校验分钟/滚动月额度，拒绝 429、故障 503，获准的失败尝试仍计数；客户端不能调用 unchecked record_usage。套餐/支付配置单独验收。
-- /models 管理目录与 BYOK；/app 负责输入、提取、审核和草稿，/record/:id 负责正式三视图、辅助分析、分享和 PDF/PNG 导出。设置、症状、随访和 Dashboard 保持患者/账号上下文及失败恢复。
-- /demo 仅使用完全虚构资料和跨页内存状态，不挂 AuthProvider、不初始化 Supabase、不读真实偏好/密钥、不调用 OCR/LLM/支付/注销；刷新/重置恢复。演示固定内容要标注；进入/退出完整导航，内部导航保留会话；登录页不加 Demo CTA。
+- 当前导航为 /home 近况、/record/:id 病历、/record/:id/follow-up 随访和独立 /add 添加；/patients 保存全量病历与统计，/models 管理目录与 BYOK。/app、/dashboard 和旧 Demo 深链接兼容。会话草稿跨页保留但不跨刷新；返回添加时检查同患者最新版本，未提交字段、失败编辑和账号/模式切换受退出护栏保护。
+- /demo 仅使用完全虚构资料和跨页内存状态，不挂 AuthProvider、不初始化 Supabase、不读真实偏好/密钥、不调用 OCR/LLM/支付/注销；刷新/重置恢复。演示固定内容要标注；进入/退出完整导航，内部导航保留会话；入口位置由新设计决定，不能把演示当作真实用户数据。
 - 隐私门控与 /privacy 共用 src/lib/privacy.ts。错误上报仅发送诊断字段白名单，不发送路由凭据、表单/患者正文；未配置时 no-op。
 - PWA 缓存静态壳与本地字体，不缓存患者/API 私有响应及带 auth code/share capability/record id 的导航响应 URL。构建更新等待旧标签关闭；不要未经验证移除 SHA 摘要、CSP hash、能力码 hash 或相关完整性机制。
 - 原生壳复用 dist，不复制患者数据真相；分享地址、认证深链、文件导出须分别实机验收。Web 登录尚无微信入口（仅保留服务端适配预研）；小程序需独立实现，不能直接把网页当小程序。
-- 八强调色的填充、黑白按钮前景、可读文字各自派生；临床状态色独立并适配双主题。Stitch 历史源以 screenInstances.label 为页面名称，不能用 project/list title 替代。
+- 默认采用 v0.6 青灰强调色，既有用户选择继续保留；八强调色的填充、黑白按钮前景、可读文字各自派生；临床状态色独立并适配双主题。Stitch 历史源以 screenInstances.label 为页面名称，不能用 project/list title 替代。
 - 当前切换按用户确认的全测试数据处理：不导入旧云数据，以独立 Auth 存储命名重新登录；上海后端已验收，当前网址发布记录见自托管手册。当前后端/自托管/上线证据详见上述验收表和手册。19 份迁移的本地检查不代表生产已执行；Codex Cloud 私有开发环境也不代表产品部署。发布前端前必须协调匹配的迁移/函数版本与回滚。
 
 ## 工作与验证约定
@@ -90,7 +92,7 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Radix/shadcn + Supabase Auth/Po
 ## 依赖升级整合
 
 - 保留 main 的兼容依赖和 GitHub Actions 升级：React Router 7、Vitest/coverage 5、ESLint 10、Capacitor 四包 8.5.2。安装/CI 使用 Node.js 22 与锁文件；正式原生签名、真机和产品发布另验。
-- SaaS 的 html2canvas-pro、Material Symbols 与 Workbox 继续保留；config/vite.config.ts 通过 import.meta.dirname 定位项目根，预缓存摘要和 archive/ 排除同时生效。
+- SaaS 的 html2canvas-pro 与 Workbox 继续保留；Material Symbols 已由 Lucide 替代；config/vite.config.ts 通过 import.meta.dirname 定位项目根，预缓存摘要和 archive/ 排除同时生效。
 
 ## 许可与对应源码
 

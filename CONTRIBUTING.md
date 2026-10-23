@@ -61,8 +61,13 @@ scope, use explicit `npm test -- path/to/file.test.ts` selection instead of
 `--changed` compares uncommitted changes by default; it is not a record of the last
 successful test run, and a clean committed tree needs an explicit comparison base.
 
-CI remains the integration safety net: it runs the full suite with coverage,
-lint, runtime type checks, database checks and a build on its existing triggers.
+CI remains the integration safety net: main push, main PR and manual runs execute
+lint, all runtime type checks, isolated database checks, the full test suite and
+`build:edgeone` (including the source/license bundle). PRs skip coverage collection;
+main/manual runs collect it. Branch push no longer duplicates a PR run.
+CD requires the exact deployment SHA to have a successful full main CI run and
+`validate` job; a PR result or a different SHA cannot authorize deployment.
+Deployment jobs are serialized and never cancelled mid-deploy by a newer run.
 Local full runs use `npm test`; coverage is for CI or investigating gaps, not a
 mandatory local step. Do not run both full test and full coverage consecutively
 without a reason. The same applies to repeating full local checks solely because

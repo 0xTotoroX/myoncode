@@ -1,11 +1,12 @@
 /**
- * [INPUT]: 依赖 React Router、V3 壳层、认证状态、dashboard-data 聚合数据、patient-record-storage 摘要分页与纯展示 PatientRecordList。
+ * [INPUT]: Lucide SVG；依赖 React Router、V3 壳层、认证状态、dashboard-data 聚合数据、patient-record-storage 摘要分页与纯展示 PatientRecordList。
  * [OUTPUT]: 对外提供 DashboardPage 组件，对应 /dashboard。
  * [POS]: 登录后总览；账号 key 隔离分页，请求开始由事件/初始状态表达，回复与失败在异步回调更新。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { CalendarClock as CalendarClockIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 
 import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
 import { PatientRecordList } from '@/components/record/patient-record-list'
@@ -45,7 +46,7 @@ function DashboardSummary({ data, onRetry }: { data: DashboardData; onRetry: () 
           to={productPath(`/record/${data.nextVisit.patientId}/follow-up`)}
         >
           <div className="flex min-w-0 items-center gap-3">
-            <span aria-hidden="true" className="material-symbols-outlined text-[22px] text-[var(--ff-accent-text)]">event_repeat</span>
+            <CalendarClockIcon aria-hidden="true" className="size-[22px] text-[var(--ff-accent-text)]" />
             <span className="text-sm font-bold text-[var(--ff-text-primary)]">{getCopy(copy.followUp.nextVisitPrefix, locale)}</span>
             <span className="font-[var(--ff-font-mono)] text-sm text-[var(--ff-text-secondary)]">{data.nextVisit.nextVisitOn}</span>
           </div>
@@ -167,8 +168,11 @@ function DashboardClinicalSections({ data, onRetry }: { data: DashboardData; onR
   )
 }
 
-function DashboardRecords({ userId }: { userId: string }) {
+export function DashboardRecords({ userId }: { userId: string }) {
   const { locale } = useLocale()
+  const [params] = useSearchParams()
+  const selectedTask = params.get('select')
+  const selectionHref = (id: string) => selectedTask === 'labs' ? `/add?patient=${id}&task=labs` : selectedTask === 'symptoms' ? `/record/${id}/side-effects#new-entry` : selectedTask === 'follow-up' ? `/record/${id}/follow-up` : `/home?patient=${id}`
   const requestRef = useRef(0)
   const loadingRef = useRef(false)
   const [state, setState] = useState<{ records: PatientRecordSummary[]; cursor: PatientRecordCursor | null; isLoading: boolean; hasError: boolean }>({
@@ -214,7 +218,7 @@ function DashboardRecords({ userId }: { userId: string }) {
       locale={locale}
       onLoadMore={() => void loadPage(state.cursor)}
       onRetry={() => void loadPage(state.cursor)}
-      records={state.records.map((record) => ({ ...record, recordHref: `/record/${record.id}`, analyticsHref: `/analytics/${record.id}`, intakeHref: `/app?patient=${encodeURIComponent(record.id)}` }))}
+      records={state.records.map((record) => ({ ...record, recordHref: `/record/${record.id}`, analyticsHref: `/analytics/${record.id}`, intakeHref: `/add?patient=${encodeURIComponent(record.id)}`, overviewHref: selectionHref(record.id) }))}
     />
   )
 }
@@ -228,26 +232,30 @@ function DashboardPageContent({ userId }: { userId: string }) {
   }, [location.key, location.hash, resource.isLoading])
   return (
     <div className="mt-6 space-y-4">
+      <DashboardRecords userId={userId} />
+      <details className="py-5"><summary className="cursor-pointer text-[var(--ff-text-secondary)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary>
+      <div className="mt-5 space-y-5">
       {resource.error ? <RecordLoadFeedback isLoading={false} message={getCopy(copy.dashboard.loadFailed, locale)} onRetry={resource.reload} />
         : resource.data ? <DashboardSummary data={resource.data} onRetry={resource.reload} />
           : <RecordLoadFeedback isLoading message={getCopy(copy.dashboard.title, locale)} onRetry={resource.reload} />}
-      <DashboardRecords userId={userId} />
       {resource.data ? <DashboardClinicalSections data={resource.data} onRetry={resource.reload} /> : null}
+      </div></details>
     </div>
   )
 }
 
 
-function DemoDashboardContent() {
+export function DemoDashboardContent() {
   const demo = useDemoSession()!
   const { locale } = useLocale()
   const productPath = useProductPath()
   const data = getDemoDashboard(demo.state)
+  const [params] = useSearchParams()
+  const selectionHref = (id: string) => params.get('select') === 'labs' ? `/add?patient=${id}&task=labs` : params.get('select') === 'symptoms' ? `/record/${id}/side-effects#new-entry` : params.get('select') === 'follow-up' ? `/record/${id}/follow-up` : `/home?patient=${id}`
   return <div className="mt-6 space-y-4">
     <DemoModeBanner />
-    <DashboardSummary data={data} onRetry={() => {}} />
-    <PatientRecordList locale={locale} isLoading={false} hasError={false} hasMore={false} onRetry={() => {}} onLoadMore={() => {}} emptyActionHref={productPath('/app')} records={demo.state.records.map((record) => ({ id: record.id!, name: record.basicInfo?.name ?? null, tumorType: record.basicInfo?.tumorType ?? null, updatedAt: '2026-10-01T08:00:00Z', recordHref: productPath(`/record/${record.id}`), analyticsHref: productPath(`/analytics/${record.id}`), intakeHref: productPath(`/app?patient=${record.id}`) }))} />
-    <DashboardClinicalSections data={data} onRetry={() => {}} />
+    <PatientRecordList locale={locale} isLoading={false} hasError={false} hasMore={false} onRetry={() => {}} onLoadMore={() => {}} emptyActionHref={productPath('/app')} records={demo.state.records.map((record) => ({ id: record.id!, name: record.basicInfo?.name ?? null, tumorType: record.basicInfo?.tumorType ?? null, updatedAt: '2026-10-01T08:00:00Z', recordHref: productPath(`/record/${record.id}`), analyticsHref: productPath(`/analytics/${record.id}`), intakeHref: productPath(`/add?patient=${record.id}`), overviewHref: productPath(selectionHref(record.id!)) }))} />
+    <details className="py-5"><summary className="cursor-pointer text-[var(--ff-text-secondary)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary><div className="mt-5 space-y-5"><DashboardSummary data={data} onRetry={() => {}} /><DashboardClinicalSections data={data} onRetry={() => {}} /></div></details>
   </div>
 }
 
@@ -277,7 +285,7 @@ export function DashboardPage({ isSigningOut, onSignOut, userIsAnonymous, userLa
       />
       <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
         <div className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}>
-          <h1 className="mt-1 font-[var(--ff-font-display)] text-3xl font-semibold tracking-tight">{getCopy(copy.dashboard.title, locale)}</h1>
+          <div className="ff-task-heading"><h1>{locale === 'zh' ? '全部病历' : 'All records'}</h1><Link className="ff-menu-item text-[var(--ff-accent-text)]" to={demo ? '/demo/add' : '/add'}>{locale === 'zh' ? '建立病历' : 'New record'}</Link></div>
           {demo ? <DemoDashboardContent /> : <DashboardPageContent key={user?.id} userId={user?.id ?? ''} />}
         </div>
       </MainShell>

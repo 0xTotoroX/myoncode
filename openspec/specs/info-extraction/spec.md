@@ -73,3 +73,21 @@ The system SHALL feed confirmed OCR text into the existing natural-language Pati
 - **WHEN** a user confirms recognized OCR text while a PatientRecord already exists
 - **THEN** the system SHALL reuse the existing merge semantics for extracted PatientRecord updates
 - **AND** fields not mentioned in the OCR text SHALL NOT be overwritten
+
+
+### Requirement: Review extracted content before persistence
+The system SHALL keep new extraction, confirmed OCR merges and follow-up results as reviewable drafts until explicit save confirmation.
+
+#### Scenario: Extract into an explicitly selected patient
+- **WHEN** a source is added to a selected patient
+- **THEN** the trusted patient ID SHALL be preserved through review and persistence
+- **AND** model-generated identity SHALL NOT create or select a different patient
+
+#### Scenario: Retry saving a reviewed draft
+- **WHEN** confirmation fails to persist
+- **THEN** the draft, original source and field corrections SHALL remain available
+- **AND** retry SHALL reuse the same creation request identity without re-running extraction
+
+#### Scenario: Follow-up completes a saved record
+- **WHEN** a missing-field follow-up returns updated content for an existing patient
+- **THEN** the system SHALL request explicit review and confirmation before writing the merged record

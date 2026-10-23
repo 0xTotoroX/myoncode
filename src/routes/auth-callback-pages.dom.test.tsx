@@ -28,7 +28,7 @@ function pageTree(path: string) {
   return <StrictMode><MemoryRouter initialEntries={[path]}><Routes>
     <Route path="/auth/callback" element={<AuthCallbackPage />} />
     <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
-    <Route path="/dashboard" element={<p>总览页面</p>} />
+    <Route path="/home" element={<p>整理页面</p>} />
     <Route path="/login" element={<p>登录入口</p>} />
   </Routes></MemoryRouter></StrictMode>
 }
@@ -51,7 +51,7 @@ describe('callback terminal states', () => {
   it('shows query and fragment errors despite an existing login', async () => {
     mount('/auth/callback?code=unused#error_code=expired')
     expect((await screen.findByRole('alert')).textContent).toBe('登录回调已失效，请重新登录。')
-    expect(screen.queryByText('总览页面')).toBeNull()
+    expect(screen.queryByText('整理页面')).toBeNull()
     expect(mock.auth.exchangeCodeForSession).not.toHaveBeenCalled()
   })
   it('shows an exchange error instead of loading forever or accepting the old session', async () => {
@@ -61,9 +61,9 @@ describe('callback terminal states', () => {
     expect(screen.queryByText('正在恢复登录状态')).toBeNull()
     expect(mock.auth.getSession).not.toHaveBeenCalled()
   })
-  it('survives StrictMode without consuming the same code twice and enters dashboard', async () => {
+  it('survives StrictMode without consuming the same code twice and enters workspace', async () => {
     mount(`/auth/callback?code=normal-${++nextCode}`)
-    await screen.findByText('总览页面')
+    await screen.findByText('整理页面')
     expect(mock.auth.exchangeCodeForSession).toHaveBeenCalledTimes(1)
   })
 })
@@ -88,6 +88,7 @@ describe('reset password page', () => {
     expect(screen.getByText('当前邮箱：synthetic@example.com')).toBeTruthy()
     fillPassword()
     await screen.findByText('密码已更新。')
+    expect(screen.getByRole('link', { name: '开始整理' }).getAttribute('href')).toBe('/home')
     expect(mock.updateRecoveredPassword).toHaveBeenCalledWith(expect.objectContaining({ access_token: 'synthetic-access', refresh_token: 'synthetic-refresh', user: mock.user }), 'new-secret')
     expect(screen.queryByLabelText('新密码')).toBeNull()
   })
@@ -103,6 +104,7 @@ describe('reset password page', () => {
     expect((screen.getByLabelText('新密码') as HTMLInputElement).value).toBe('new-secret')
     fireEvent.click(screen.getByRole('button', { name: '保存新密码' }))
     await screen.findByText('密码已更新。')
+    expect(screen.getByRole('link', { name: '开始整理' }).getAttribute('href')).toBe('/home')
     expect(mock.updateRecoveredPassword).toHaveBeenCalledTimes(2)
     expect(mock.auth.exchangeCodeForSession).toHaveBeenCalledTimes(1)
   })

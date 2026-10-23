@@ -6,23 +6,23 @@ demo-flow.dom.test.tsx: 真实 App 装配的演示逐页零 Supabase/网络调�
 lab-analytics-page.dom.test.tsx: 验证指标加载/失败/真实空态互斥、重试读取同患者，以及携带 patient 参数进入化验上传。
 record-saving.test.tsx: 真实 RecordPage 验证连续字段保存、失败后恢复、语言切换和迟到请求隔离。
 workspace-state.test.tsx: 真实 React 生命周期下验证账号/患者隔离、主题语言保持、串行保存、幂等重试、OCR/追问互斥及迟到恢复隔离。
-login-page.tsx: 登录页容器，负责认证表单与展示层接线；本次邮箱/匿名登录或带会话注册成功后 replace 到 Dashboard，避免留在失效回调或重置入口
+login-page.tsx: 登录页容器，负责认证表单与展示层接线；本次邮箱/匿名登录或带会话注册成功后 replace 到 /home 近况，避免留在失效回调或重置入口
 login-page.logic.ts: 登录认证动作层，区分本次认证成功、注册待邮箱确认与 OAuth 跳转；统一 Supabase 调用、反馈和 redirect 参数
 login-page.logic.test.ts: 登录认证动作回归，验证成功标记、注册待确认、重置邮件和 OAuth 分支
 login-success.dom.test.tsx: 登录恢复的路由回归，验证错误回调后的显式成功、重置入口切回登录、历史替换、待确认注册与旧会话错误优先。
-auth-callback-page.tsx: 公开 OAuth 回调路由；等待或交换 Supabase 会话，显式处理 query/hash 错误与失败恢复，成功后进入 /dashboard。
+auth-callback-page.tsx: 公开 OAuth 回调路由；等待或交换 Supabase 会话，显式处理 query/hash 错误与失败恢复，成功后进入 /home。
 auth-callback-page.logic.ts: OAuth 回调动作层，负责 provider 错误归一、code exchange、session restore 与友好失败映射
 auth-callback-page.logic.test.ts: OAuth 回调动作回归测试，约束 provider 错误优先、code exchange 优先于 getSession、已恢复 session 兼容、失败文案与无 session 回落
-privacy-page.tsx: 独立隐私条款页，对应 /privacy，消费 V3 topbar、surface token 与克制 route/stagger 动效，复用共享隐私真相源并提供可访问政策说明
-lab-analytics-page.tsx: 真实病历或 Demo 内存会话的患者指标编排，复用 LabAnalyticsDashboard，区分加载/失败/真实空态并携带患者上下文进入 /app 上传；不读取公开分享码。
+privacy-page.tsx: 独立隐私条款页，对应 /privacy，消费共享 topbar、surface token 与减少动态效果支持，复用共享隐私真相源并提供可访问政策说明
+lab-analytics-page.tsx: 真实病历或 Demo 内存会话的患者指标编排，复用 LabAnalyticsDashboard，区分加载/失败/真实空态并携带 patient 与 task=labs 进入 /add 上传；不读取公开分享码。
 lab-analytics-page.test.tsx: 指标页 Demo route 回归测试，约束 /demo/analytics 显示 Demo 模式提醒、模式内导航与完整血常规/血生化/肿瘤标志物数据
-workspace-page.tsx: /app 页面组合，连接 lib/workspace 控制器与输入、追问、草稿组件；模型/OCR/保存状态和账号隔离放在控制器，不承载正式导出。
+workspace-page.tsx: /add（兼容 /app）页面组合，连接 lib/workspace 控制器与任务选择、输入、折叠追问、草稿核对和显式保存；模型/OCR/保存状态和账号隔离放在控制器，不承载正式导出。
 workspace-page.test.tsx: 工作台输入/预览、真实缺失提示、公共壳层与中英文导航回归。
 workspace-page-metrics.test.tsx: 病历字段、治疗经过和检查证据展示，追问/OCR 失败保持原记录的回归。
 demo-mode.logic.ts: 默认虚构病历的兼容读取入口，不接触 Supabase 或公开分享码。
 demo-mode.logic.test.ts: 默认 fixture 的独立副本读取回归。
 record-page.logic.ts: 病例详情 route 逻辑层，复用 patient-record-storage 的 patients/treatment_lines/lab_results 读取，并保留 active load-state 归一，不导出 React 组件
-record-page.tsx: 真实/演示病历编排，共享字段编辑队列、档案/表格/Gantt、导出与患者导航；Demo 保存到内存，AI 和分享只作预览。
+record-page.tsx: 真实/演示病历编排，共享字段编辑队列、档案/表格/Gantt、保存屏障后的固定快照预览/导出与患者导航；Demo 保存到内存，AI 和分享只作预览。
 record-page.view.tsx: 档案/表格/Gantt 与编辑、分享、失败反馈的组合；真实和 Demo 共用正文装配，仅服务能力分流。
 record-page.test.tsx: 档案/表格/Gantt 三视图、完整字段及逐线资料、Demo 边界、患者导航与导出职责回归。
 shared-record-page.tsx: 公开只读分享页，对应 /share/:code，通过授权码状态加载单份 PatientRecord，复用 RecordDossier 但禁用编辑、导出和 AI 分析动作，页面根节点只消费 route reveal
@@ -51,6 +51,8 @@ settings-page.dom.test.tsx: routes 的账户设置 DOM 测试，验证账户身�
 settings-page.tsx: 账户身份、档案和本地语言/主题/强调色偏好编排，提供完整 JSON 导出与确认词注销；Demo 仅预览，缺可选 profiles 表时明示本地降级。
 
 法则: 路由页负责组合页面块；认证动作可局部抽离为同目录逻辑层，但不能绕过 Supabase Auth 或复制全局 session 状态机；分享页只能消费授权码换回的单份只读记录。
+
+home-page.tsx: /home 当前患者近况与 /follow-up 无患者时的选择入口；独立读取病例/症状/随访，缺失与读取失败不伪装成正常结果。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。
 

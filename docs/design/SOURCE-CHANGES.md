@@ -1,4 +1,6 @@
-# 本轮材料依据与差异追踪
+# 首轮材料依据与差异追踪（历史记录）
+
+2026-10-24：本文记录当时的来源与处理，不是当前设计约束；原 current 已移入[归档](archive/2026-10-24-superseded-constraints/README.md)，当前决定见根 [DESIGN.md](../../DESIGN.md)。
 
 核对日期：2026-10-04（北京时间）。实际仓库为 `/Users/Totoro/Documents/Projects/Firefly-Isle`，在已有 `main` 上准备材料。旧 Desktop 路径已不存在，没有重建旧目录或切换分支。
 
@@ -20,7 +22,7 @@
 
 - 名称、定位、品牌实施边界：[命名记录](../products/product-naming.md)、[README](../../README.md)、[根地图](../../AGENTS.md)。
 - 功能与验收缺口：[17项验收表](../products/saas-acceptance.md)。本轮未重跑其历史产品测试，不将历史成绩写成当前验证。
-- 原型输入：[current](current/README.md)。它提供可携带的设计摘要；仓库业务合同仍为实施依据。
+- 当时的原型输入：[已归档输入](archive/2026-10-24-superseded-constraints/opendesign-input/README.md)。它提供可携带的设计摘要；仓库业务合同仍为实施依据。
 - 历史视觉：[archive](archive/README.md)，包含旧docs/design全目录、产品archive里的视觉说明、A/B交付副本和旧入口快照。
 - 尚未确认：最终布局、字体/色值/组件映射、首页路由关系、自然语言任务调度实现、新图标和成熟版迁仓版本。不能把本轮建议当作已批准实现。
 

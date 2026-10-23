@@ -9,6 +9,7 @@ import type { CSSProperties, PropsWithChildren } from 'react'
 import { themeTransitionClass } from '@/lib/theme/tokens'
 import { cn } from '@/lib/utils'
 import type { Theme } from '@/lib/theme'
+import { surfaceTintStyle, type SurfaceTint } from '@/lib/theme/material'
 
 type SurfaceTone = 'accent' | 'base' | 'inset' | 'panel' | 'soft' | 'warning'
 
@@ -17,6 +18,7 @@ type ThemedProps = PropsWithChildren<{
   style?: CSSProperties
   theme: Theme
 }>
+type CardProps = ThemedProps & { tone?: SurfaceTone; tint?: SurfaceTint }
 
 function sidebarSurface() {
   return cn(
@@ -53,7 +55,7 @@ export function TopBarShell({ children, className }: ThemedProps) {
     <header
       className={cn(
         themeTransitionClass,
-        'bg-[var(--ff-surface-shell)] text-[var(--ff-text-primary)]',
+        'ff-topbar text-[var(--ff-text-primary)]',
         className,
       )}
     >
@@ -62,9 +64,10 @@ export function TopBarShell({ children, className }: ThemedProps) {
   )
 }
 
-export function MainShell({ children, className, theme }: ThemedProps) {
+export function MainShell({ children, className, style, theme }: ThemedProps) {
   return (
     <main
+      style={style}
       className={cn(
         themeTransitionClass,
         theme === 'dark'
@@ -78,25 +81,25 @@ export function MainShell({ children, className, theme }: ThemedProps) {
   )
 }
 
-export function PanelSurface({ children, className, style, theme, tone = 'panel' }: ThemedProps & { tone?: SurfaceTone }) {
+export function PanelSurface({ children, className, style, theme, tone = 'panel', tint }: CardProps) {
   return (
-    <div className={cn(themeTransitionClass, panelSurface(theme, tone), className)} style={style}>
+    <div data-surface={tone} data-tint={tint} className={cn('ff-surface', themeTransitionClass, panelSurface(theme, tone), className)} style={{ ...surfaceTintStyle(tint), ...style }}>
       {children}
     </div>
   )
 }
 
-export function SectionSurface({ children, className, style, theme, tone = 'panel' }: ThemedProps & { tone?: SurfaceTone }) {
+export function SectionSurface({ children, className, style, theme, tone = 'panel', tint }: CardProps) {
   return (
-    <section className={cn(themeTransitionClass, panelSurface(theme, tone), className)} style={style}>
+    <section data-surface={tone} data-tint={tint} className={cn('ff-surface', themeTransitionClass, panelSurface(theme, tone), className)} style={{ ...surfaceTintStyle(tint), ...style }}>
       {children}
     </section>
   )
 }
 
-export function ActionSurface({ children, className, style, theme, tone = 'panel' }: ThemedProps & { tone?: SurfaceTone }) {
+export function ActionSurface({ children, className, style, theme, tone = 'panel', tint }: CardProps) {
   return (
-    <div className={cn(themeTransitionClass, panelSurface(theme, tone), className)} style={style}>
+    <div data-surface={tone} data-tint={tint} className={cn('ff-surface', themeTransitionClass, panelSurface(theme, tone), className)} style={{ ...surfaceTintStyle(tint), ...style }}>
       {children}
     </div>
   )

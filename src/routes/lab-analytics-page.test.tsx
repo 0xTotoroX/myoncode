@@ -28,7 +28,7 @@ const localStorageMock = {
 }
 
 vi.stubGlobal('localStorage', localStorageMock)
-vi.stubGlobal('window', { localStorage: localStorageMock })
+vi.stubGlobal('window', { localStorage: localStorageMock, location: { search: '' } })
 
 beforeEach(() => {
   currentTheme = 'dark'

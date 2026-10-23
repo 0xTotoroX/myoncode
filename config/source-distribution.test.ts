@@ -119,6 +119,20 @@ describe('source distribution boundaries', () => {
     await expect(captureProjectSource(root)).rejects.toThrow('Unsupported source file')
   })
 
+  it('captures working-tree deletions but rejects a deletion made after the build snapshot', async () => {
+    const root = await fixture()
+    const previous = await captureProjectSource(root)
+    await rm(path.join(root, 'src/main.ts'))
+    await expect(writeSourceDistribution(root, path.join(root, 'dist'), previous)).rejects.toThrow(/source changed/i)
+    const current = await captureProjectSource(root)
+    expect(current.dirty).toBe(true)
+    expect(current.digest).not.toBe(previous.digest)
+    expect(current.files.some((file) => file.name === 'src/main.ts')).toBe(false)
+    const manifest = await writeSourceDistribution(root, path.join(root, 'dist'), current)
+    const listing = execFileSync('tar', ['-tzf', path.join(root, 'dist/source', manifest.archive)]).toString()
+    expect(listing).not.toContain('./src/main.ts')
+  })
+
   it('rejects a missing required runtime package or mismatched installed version', async () => {
     const root = await fixture()
     await put(root, 'node_modules/fixture-library/package.json', JSON.stringify({ name: 'fixture-library', version: '2.0.0' }))

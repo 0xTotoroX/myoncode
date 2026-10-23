@@ -18,8 +18,11 @@ import { createInitialExtractionState, getNextQuestion, type WorkspaceActionCont
 import * as extractionActions from './extraction-actions'
 import * as editingActions from './editing-actions'
 import * as ocrActions from './ocr-actions'
+import { sameRecordVersion } from './record-version'
 
 export function useWorkspaceController(patientId: string | null) {
+  const baseRecordRef = useRef<PatientRecord | null>(null)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const editQueueRef = useRef<ReturnType<typeof createRecordEditQueue> | null>(null)
   const user = useOptionalAuth()?.user
   const demoSession = useDemoSession()?.session
@@ -37,14 +40,17 @@ export function useWorkspaceController(patientId: string | null) {
   }, [])
   useEffect(() => { localeRef.current = locale }, [locale])
   const [state, setState] = useState(createInitialExtractionState)
+  const [recentRecord, setRecentRecord] = useState<PatientRecord | null>(null)
   const [scope, setScope] = useState({ userId, patientId, demoSession })
   if (scope.userId !== userId || scope.patientId !== patientId || scope.demoSession !== demoSession) {
     setScope({ userId, patientId, demoSession })
     setState(createInitialExtractionState())
+    setRecentRecord(null)
     setLabImportActive(false)
   }
 
   useEffect(() => {
+    baseRecordRef.current = null
     editQueueRef.current = null
     operationRef.current = null
     createRequestIdRef.current = undefined
@@ -65,6 +71,11 @@ export function useWorkspaceController(patientId: string | null) {
           return
         }
 
+        if (!patientId) {
+          setRecentRecord(record)
+          return
+        }
+        baseRecordRef.current = record
         const missingFields = getMissingCriticalFields(record)
         setState((current) => ({
           ...current,
@@ -96,12 +107,14 @@ export function useWorkspaceController(patientId: string | null) {
   }, [userId, patientId, onLabActiveChange, demoSession])
 
   async function persistField(record: PatientRecord) {
-    if (demoSession) return demoSession.saveRecord(record)
+    if (demoSession) { const saved = await demoSession.saveRecord(record); baseRecordRef.current = saved; return saved }
     if (!user) {
       throw new Error('Missing authenticated user.')
     }
 
-    return persistPatientRecord(record, user.id, record.id ? undefined : createRequestIdRef.current)
+    const saved = await persistPatientRecord(record, user.id, record.id ? undefined : createRequestIdRef.current)
+    baseRecordRef.current = saved
+    return saved
   }
 
   const context: WorkspaceActionContext = {
@@ -121,6 +134,7 @@ export function useWorkspaceController(patientId: string | null) {
   }
 
   async function retryLastAction() {
+    if (state.pendingEdits) return editingActions.confirmConversationalEdit(context)
     if (state.retryMode === 'save') return extractionActions.retryPendingSave(context)
     if (state.retryMode === 'edit' && state.retryAnswer && state.record) {
       return runConversationalEdit(state.retryAnswer)
@@ -149,15 +163,58 @@ export function useWorkspaceController(patientId: string | null) {
     const record = await (demoSession ? demoSession.loadRecord(id) : loadPatientRecordById(id))
     if (generation !== generationRef.current) return
     if (!record) throw new Error('Saved patient record could not be reloaded.')
+    baseRecordRef.current = record
     editQueueRef.current = null
     const remainingMissing = getMissingCriticalFields(record)
     setState((current) => ({ ...current, record, remainingMissing, error: null, currentQuestion: getNextQuestion(remainingMissing, current.followUpAnswers.length) }))
   }
 
+  const refreshRecord = useCallback(async (preserveDraft = false) => {
+    if (!patientId || !userId || operationRef.current || editQueueRef.current?.pending) return
+    const generation = ++generationRef.current
+    const operation = Symbol()
+    operationRef.current = operation
+    editQueueRef.current = null
+    setIsRefreshing(true)
+    if (!preserveDraft) setState(createInitialExtractionState())
+    try {
+      const record = await (demoSession ? demoSession.loadRecord(patientId) : loadPatientRecordById(patientId))
+      if (generationRef.current !== generation) return
+      if (!record) throw new Error('Patient not found')
+      if (preserveDraft) {
+        // A reviewed draft must never overwrite edits made while its page was away.
+        const changed = !sameRecordVersion(baseRecordRef.current, record)
+        setState((current) => ({ ...current, recordOutdated: changed, error: changed ? (localeRef.current === 'zh' ? '这份病历已在其他页面更新。当前草稿仍保留，请先查看最新病历，再重新整理。' : 'This record changed elsewhere. Your draft is retained; review the latest record before restarting.') : current.error }))
+      } else {
+        baseRecordRef.current = record
+        const remainingMissing = getMissingCriticalFields(record)
+        setState((current) => ({ ...current, record, remainingMissing, currentQuestion: getNextQuestion(remainingMissing, 0) }))
+      }
+    } catch {
+      if (generationRef.current === generation) setState((current) => ({ ...current, recordOutdated: preserveDraft, error: localeRef.current === 'zh' ? '读取最新病历失败，请重试。当前内容已保留。' : 'Could not read the latest record. Retry; your information is retained.' }))
+    } finally {
+      if (operationRef.current === operation) { operationRef.current = null; setIsRefreshing(false) }
+    }
+  }, [patientId, userId, demoSession])
+
   return {
     ...state,
+    isRefreshing,
+    isBusy: () => Boolean(operationRef.current || editQueueRef.current?.pending),
+    recentRecord,
+    refreshRecord,
+    confirmRecord: () => extractionActions.retryPendingSave(context),
+    confirmEdits: () => editingActions.confirmConversationalEdit(context),
+    discardEdits: () => setState((current) => ({ ...current, pendingEdits: null, error: null, retryMode: null })),
+    startNew: () => {
+      if (operationRef.current || editQueueRef.current?.pending || labImportActiveRef.current) return
+      editQueueRef.current = null
+      generationRef.current += 1
+      createRequestIdRef.current = undefined
+      setState(createInitialExtractionState())
+    },
     importMedicalDocument: (file: File) => ocrActions.importMedicalDocument(context, file),
-    confirmOcrText: () => ocrActions.confirmOcrText(context, runInitialExtraction),
+    confirmOcrText: () => ocrActions.confirmOcrText(context, (text) => extractionActions.runInitialExtraction(context, text, state.record)),
     discardOcrText: () => ocrActions.discardOcrText(context),
     handleFieldCommit: (target: PatientFieldTarget, value: string) => editingActions.handleFieldCommit(context, target, value),
     retryLastAction,

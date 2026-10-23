@@ -1,0 +1,579 @@
+{
+  "archived_on": "2026-10-24",
+  "source_head": "0fbaf69f65f227915448a759f738e04e1913d648",
+  "meaning": "Historical design prescriptions superseded; not a new implementation, service acceptance, or automatic delta application.",
+  "preservation": "Snapshots are exact bytes with .snapshot suffix. Moved Markdown may only have relative links rebased; original wording, commands, and checklist states are retained.",
+  "files": [
+    {
+      "action": "snapshot",
+      "source": "AGENTS.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/AGENTS.md.snapshot",
+      "source_sha256": "13cef3eb490e604129e2f943289a9086315279de18b3d8029f59641cdd64a78f",
+      "archive_sha256": "13cef3eb490e604129e2f943289a9086315279de18b3d8029f59641cdd64a78f",
+      "bytes": 14644,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "DESIGN.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/DESIGN.md.snapshot",
+      "source_sha256": "ccd462c6683893ed53a029eb607e75d31425ace48d1ce952f5ad7c916a313a74",
+      "archive_sha256": "ccd462c6683893ed53a029eb607e75d31425ace48d1ce952f5ad7c916a313a74",
+      "bytes": 2473,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/theme-system/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/theme-system/spec.md.snapshot",
+      "source_sha256": "1cb345fe5f360f0fa512963c0c6e3f0f9db53ed898bcb7deafbe070e5cbebdde",
+      "archive_sha256": "1cb345fe5f360f0fa512963c0c6e3f0f9db53ed898bcb7deafbe070e5cbebdde",
+      "bytes": 8986,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/app-shell/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/app-shell/spec.md.snapshot",
+      "source_sha256": "c6f077cb0075e6f2fa213458d251e02bdb12c3e370c2872aa1435bb8a836fa33",
+      "archive_sha256": "c6f077cb0075e6f2fa213458d251e02bdb12c3e370c2872aa1435bb8a836fa33",
+      "bytes": 15335,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/clinical-workflow/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/clinical-workflow/spec.md.snapshot",
+      "source_sha256": "788db1f436414c85c3a2ab9cfc9477d3e438f4ff2b7b2e8f6deeab7ef8b057e2",
+      "archive_sha256": "788db1f436414c85c3a2ab9cfc9477d3e438f4ff2b7b2e8f6deeab7ef8b057e2",
+      "bytes": 2883,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/editing/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/editing/spec.md.snapshot",
+      "source_sha256": "586718a9b56ceb022e1e8d34017d440ac6619cd38dc9e0f066895267d375dd4e",
+      "archive_sha256": "586718a9b56ceb022e1e8d34017d440ac6619cd38dc9e0f066895267d375dd4e",
+      "bytes": 4222,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/timeline-table/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/timeline-table/spec.md.snapshot",
+      "source_sha256": "e56e2c266dfbabd8ae3cf40c604ff21dee61ad90d823004224c1603578e28aa0",
+      "archive_sha256": "e56e2c266dfbabd8ae3cf40c604ff21dee61ad90d823004224c1603578e28aa0",
+      "bytes": 3617,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/lab-analytics-page/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/lab-analytics-page/spec.md.snapshot",
+      "source_sha256": "45a84249f2aae67a0197d9e3b2667052934b6f3f261898e6f9c6c587c7cc89c8",
+      "archive_sha256": "45a84249f2aae67a0197d9e3b2667052934b6f3f261898e6f9c6c587c7cc89c8",
+      "bytes": 4872,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/export/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/export/spec.md.snapshot",
+      "source_sha256": "db2654969d276e5042592e92fb519657db01eb8a52c40b12951d4e586779c67e",
+      "archive_sha256": "db2654969d276e5042592e92fb519657db01eb8a52c40b12951d4e586779c67e",
+      "bytes": 3630,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/record-treatment-gantt/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/record-treatment-gantt/spec.md.snapshot",
+      "source_sha256": "bc16f0edc3a637518ac347c2eba1e8316a8a9230803c39e46d31bc57227fde1d",
+      "archive_sha256": "bc16f0edc3a637518ac347c2eba1e8316a8a9230803c39e46d31bc57227fde1d",
+      "bytes": 4207,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/specs/llm-provider-settings/spec.md",
+      "source_revision": "0fbaf69f65f227915448a759f738e04e1913d648",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/committed-baseline/openspec/specs/llm-provider-settings/spec.md.snapshot",
+      "source_sha256": "acd20558bc3095cd249562873b11a77402d199410311747fda3c2abb64b1ec6a",
+      "archive_sha256": "acd20558bc3095cd249562873b11a77402d199410311747fda3c2abb64b1ec6a",
+      "bytes": 4496,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "docs/products/core-scope.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/docs/products/core-scope.md.snapshot",
+      "source_sha256": "f0deec2c1ac8104d7153aa477e442ce4deaa0af9525fcc9cb43ffe033824e770",
+      "archive_sha256": "f0deec2c1ac8104d7153aa477e442ce4deaa0af9525fcc9cb43ffe033824e770",
+      "bytes": 6559,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "docs/design/INTEGRATION.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/docs/design/INTEGRATION.md.snapshot",
+      "source_sha256": "74049a2cd9690d15bf6847b00219364867c065374dbed1fa52baeee7497c2534",
+      "archive_sha256": "74049a2cd9690d15bf6847b00219364867c065374dbed1fa52baeee7497c2534",
+      "bytes": 3050,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/changes/integrate-ai-native-workspace/proposal.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/openspec/changes/integrate-ai-native-workspace/proposal.md.snapshot",
+      "source_sha256": "436b829fbedb4d80fe97cd50272b70641b2131009d8ef309cbcde5a8166adc0d",
+      "archive_sha256": "436b829fbedb4d80fe97cd50272b70641b2131009d8ef309cbcde5a8166adc0d",
+      "bytes": 680,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/changes/integrate-ai-native-workspace/design.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/openspec/changes/integrate-ai-native-workspace/design.md.snapshot",
+      "source_sha256": "a3754c93ae85c3f140d07e5f989cbe82043dae4abe8c52bbf2be8b1e7658acd9",
+      "archive_sha256": "a3754c93ae85c3f140d07e5f989cbe82043dae4abe8c52bbf2be8b1e7658acd9",
+      "bytes": 824,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/changes/integrate-ai-native-workspace/tasks.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/openspec/changes/integrate-ai-native-workspace/tasks.md.snapshot",
+      "source_sha256": "639799713edfae4c51c2cc6c3022246ebe2ef984290443bdc824c8ffbdddac9d",
+      "archive_sha256": "639799713edfae4c51c2cc6c3022246ebe2ef984290443bdc824c8ffbdddac9d",
+      "bytes": 1062,
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "docs/design/current/FLOWS.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/FLOWS.md",
+      "source_sha256": "a83099f26182766f53b9bb8640df1f7e4cae50f0023072555654d06137ea2976",
+      "bytes": 4208,
+      "archive_sha256": "254d9daf25fdf440692cca340621ac98596c3147b820a333e234cb21c7e08b5a",
+      "links_rebased": true
+    },
+    {
+      "action": "move",
+      "source": "docs/design/current/README.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/README.md",
+      "source_sha256": "37d316dc9cf92a3f87aeea03c4500d2703680c96bbf7b94847c40e3083bc0e57",
+      "bytes": 3477,
+      "archive_sha256": "802102a3fdf57b491e163dac8d92d4c3c067a3d99f5603b41ba58ee7ccd9505f",
+      "links_rebased": true
+    },
+    {
+      "action": "move",
+      "source": "docs/design/current/REFERENCES.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/REFERENCES.md",
+      "source_sha256": "d20b7657912e3cb3c989dc8f9c82f3f97f18d7802aace905567ca36068e2f4b3",
+      "bytes": 2494,
+      "archive_sha256": "7af31e1c7ebe4ca635dfd542c89fc6aa63a0c132b572a91f50d8ec3263b69239",
+      "links_rebased": true
+    },
+    {
+      "action": "move",
+      "source": "docs/design/current/FIXTURES.json",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/FIXTURES.json",
+      "source_sha256": "fe937a7bb5d07bd80a9bce8b137b3affa74cfe5fe309460a94d56ce1a6aa6a70",
+      "bytes": 5531,
+      "archive_sha256": "fe937a7bb5d07bd80a9bce8b137b3affa74cfe5fe309460a94d56ce1a6aa6a70",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "docs/design/current/BRIEF.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/BRIEF.md",
+      "source_sha256": "0409fe95aaa5a76a870c71989d580d712a789cc2d703d0106e621180f0ca4f8e",
+      "bytes": 8156,
+      "archive_sha256": "0a3f019231187e9dea72d4e39790e4b4eb9ab9e4f6725dac2d6653f6ce94316e",
+      "links_rebased": true
+    },
+    {
+      "action": "move",
+      "source": "docs/design/current/AGENTS.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/AGENTS.md",
+      "source_sha256": "f7e9cb5a26e56fc9e71646c7b04805c3eb816ab1671cbacc6d2dc2205880923e",
+      "bytes": 1230,
+      "archive_sha256": "9ffa54e4feceb00c870fab54c3d809c3963c85be2c6c99bcde0ac2190f88a055",
+      "links_rebased": true
+    },
+    {
+      "action": "move",
+      "source": "docs/products/saas-refactoring-plan.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/saas-refactoring-plan.md",
+      "source_sha256": "39b77f47270f53a3fcf764a2a90a16fb8ada29567def67d9765f74b72c955bc9",
+      "bytes": 15886,
+      "archive_sha256": "e10c121d273ebc3744562ff1a841163d19d0ef5081ea5e60c1bc3179c843927a",
+      "links_rebased": true
+    },
+    {
+      "action": "move",
+      "source": "docs/design/CONSTRAINT-AUDIT.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/CONSTRAINT-AUDIT.md",
+      "source_sha256": "4903792d4a2ef891c2abb9e0ec9fbb7f6b0fe7ca216f2be68b8267a653563b45",
+      "bytes": 5759,
+      "archive_sha256": "2c8085ed8174847145b8fb365364770f06150a7b9b94253474f77ee60499b40c",
+      "links_rebased": true
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/.openspec.yaml",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/.openspec.yaml",
+      "source_sha256": "9357bfc976ad88909257cc067cd03eee328d124cbd6609be68c31ca286bfee50",
+      "bytes": 40,
+      "archive_sha256": "9357bfc976ad88909257cc067cd03eee328d124cbd6609be68c31ca286bfee50",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/README.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/README.md",
+      "source_sha256": "68209f126604e611c3aeb7af135dd39ddd0a13e94f4b08c80456074f81981452",
+      "bytes": 604,
+      "archive_sha256": "68209f126604e611c3aeb7af135dd39ddd0a13e94f4b08c80456074f81981452",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/tasks.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/tasks.md",
+      "source_sha256": "9903e53ba2bbd256923629d5e1b872e1c63b23fe0e521a5924094c1da9729a20",
+      "bytes": 4014,
+      "archive_sha256": "9903e53ba2bbd256923629d5e1b872e1c63b23fe0e521a5924094c1da9729a20",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/design.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/design.md",
+      "source_sha256": "630e4a3cc841768d880812e2b4c918676c89d48461920cbd07342fa731cb8352",
+      "bytes": 10420,
+      "archive_sha256": "630e4a3cc841768d880812e2b4c918676c89d48461920cbd07342fa731cb8352",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/AGENTS.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/AGENTS.md",
+      "source_sha256": "cae35d1ecfae3f12e17026650f039f4907e4c98e6dbce4ef551ced0b7186daab",
+      "bytes": 1228,
+      "archive_sha256": "09af59c11efcfe358992e3018d19834b4d91609c92be144e71df81e421e67443",
+      "links_rebased": true
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/proposal.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/proposal.md",
+      "source_sha256": "6886b0e11a25523e2dbcccd4c79d318061e748d0f860a8b3a39d36c8f30fdec4",
+      "bytes": 5223,
+      "archive_sha256": "6886b0e11a25523e2dbcccd4c79d318061e748d0f860a8b3a39d36c8f30fdec4",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/specs/AGENTS.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/specs/AGENTS.md",
+      "source_sha256": "b8b8958b4bc67215e7a71c3ce2abf4d45856f1e74940f1775c7896e0a743dd1f",
+      "bytes": 907,
+      "archive_sha256": "b8b8958b4bc67215e7a71c3ce2abf4d45856f1e74940f1775c7896e0a743dd1f",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/specs/demo-mode/spec.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/specs/demo-mode/spec.md",
+      "source_sha256": "e3f0d75715f61db5e28a0336badebbed5386d665d215ecde9f32b5af63a3a806",
+      "bytes": 1148,
+      "archive_sha256": "e3f0d75715f61db5e28a0336badebbed5386d665d215ecde9f32b5af63a3a806",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/specs/app-shell/spec.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/specs/app-shell/spec.md",
+      "source_sha256": "3a36d5ab14c100f22ef71a3fcaba5fbb9ff572fbebd945418e4c4a70daca382e",
+      "bytes": 2920,
+      "archive_sha256": "3a36d5ab14c100f22ef71a3fcaba5fbb9ff572fbebd945418e4c4a70daca382e",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/specs/theme-system/spec.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/specs/theme-system/spec.md",
+      "source_sha256": "73d5e5392c0b490e7bed6031653d6a965295cc848f5c7b5281517039a26cddd5",
+      "bytes": 907,
+      "archive_sha256": "73d5e5392c0b490e7bed6031653d6a965295cc848f5c7b5281517039a26cddd5",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/add-scroll-story-landing/specs/scroll-story-landing/spec.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/specs/scroll-story-landing/spec.md",
+      "source_sha256": "345885a451e3a1e98e1a620ddde11081e7faf813f98d0f5326839b142661d504",
+      "bytes": 4736,
+      "archive_sha256": "345885a451e3a1e98e1a620ddde11081e7faf813f98d0f5326839b142661d504",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/calm-record-reading-surface/.openspec.yaml",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-calm-record-reading-surface/.openspec.yaml",
+      "source_sha256": "aaab1efc65ce3b56fbc0b9d37a5389df7eca4b46c3ac11725c22c732283a16d9",
+      "bytes": 40,
+      "archive_sha256": "aaab1efc65ce3b56fbc0b9d37a5389df7eca4b46c3ac11725c22c732283a16d9",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/calm-record-reading-surface/tasks.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-calm-record-reading-surface/tasks.md",
+      "source_sha256": "7440f708d56e6488004629135318f2d00cb9fa84ecca40af53e7c6a7dd1522f3",
+      "bytes": 1960,
+      "archive_sha256": "7440f708d56e6488004629135318f2d00cb9fa84ecca40af53e7c6a7dd1522f3",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/calm-record-reading-surface/design.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-calm-record-reading-surface/design.md",
+      "source_sha256": "8ac0ead49bc7ee94d6f3ffaef0e4e3681f2f1af0808c850641e1e64078dac259",
+      "bytes": 6057,
+      "archive_sha256": "8ac0ead49bc7ee94d6f3ffaef0e4e3681f2f1af0808c850641e1e64078dac259",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/calm-record-reading-surface/proposal.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-calm-record-reading-surface/proposal.md",
+      "source_sha256": "7f805e69b185fcbb80427733f747b742788b979f91a103df739cab1ccc0de575",
+      "bytes": 2903,
+      "archive_sha256": "7f805e69b185fcbb80427733f747b742788b979f91a103df739cab1ccc0de575",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/calm-record-reading-surface/specs/record-reading-surface/spec.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-calm-record-reading-surface/specs/record-reading-surface/spec.md",
+      "source_sha256": "27d654e77928949793fcc2482e89a5448f5749d75f3fd29aff8bf68d5ffd1c1a",
+      "bytes": 4687,
+      "archive_sha256": "27d654e77928949793fcc2482e89a5448f5749d75f3fd29aff8bf68d5ffd1c1a",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/refine-product-motion-feedback/.openspec.yaml",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-refine-product-motion-feedback/.openspec.yaml",
+      "source_sha256": "aaab1efc65ce3b56fbc0b9d37a5389df7eca4b46c3ac11725c22c732283a16d9",
+      "bytes": 40,
+      "archive_sha256": "aaab1efc65ce3b56fbc0b9d37a5389df7eca4b46c3ac11725c22c732283a16d9",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/refine-product-motion-feedback/tasks.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-refine-product-motion-feedback/tasks.md",
+      "source_sha256": "bc5272eb46098d72e91742ea4a8ff726bed546a3d58dde8a5f29b450eb17ea74",
+      "bytes": 1477,
+      "archive_sha256": "bc5272eb46098d72e91742ea4a8ff726bed546a3d58dde8a5f29b450eb17ea74",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/refine-product-motion-feedback/design.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-refine-product-motion-feedback/design.md",
+      "source_sha256": "31807c6fd9ef616276de943a4e2a5e925afde89d9cd504ccdf74439bdc1ad779",
+      "bytes": 6305,
+      "archive_sha256": "31807c6fd9ef616276de943a4e2a5e925afde89d9cd504ccdf74439bdc1ad779",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/refine-product-motion-feedback/proposal.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-refine-product-motion-feedback/proposal.md",
+      "source_sha256": "581e669cb8b9e5b36ecb6efb45cc2b9a03fd7064a1e444d48f785666862b9108",
+      "bytes": 2481,
+      "archive_sha256": "581e669cb8b9e5b36ecb6efb45cc2b9a03fd7064a1e444d48f785666862b9108",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/refine-product-motion-feedback/specs/product-motion-feedback/spec.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-refine-product-motion-feedback/specs/product-motion-feedback/spec.md",
+      "source_sha256": "f7223ba1342fe5c16abedd6862377b81001fbcc48efed84a92ac0fa596870ea9",
+      "bytes": 4460,
+      "archive_sha256": "f7223ba1342fe5c16abedd6862377b81001fbcc48efed84a92ac0fa596870ea9",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/remove-private-origin-story-content/.openspec.yaml",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-remove-private-origin-story-content/.openspec.yaml",
+      "source_sha256": "2976103ed6b60190e61a51c305fd25386db116adc384fffd02652f6b68266be6",
+      "bytes": 40,
+      "archive_sha256": "2976103ed6b60190e61a51c305fd25386db116adc384fffd02652f6b68266be6",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/remove-private-origin-story-content/tasks.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-remove-private-origin-story-content/tasks.md",
+      "source_sha256": "d14faba0f5874540de083c4be566577c9d6b77752002ed8fbb5fe5e7754a3bd7",
+      "bytes": 1592,
+      "archive_sha256": "d14faba0f5874540de083c4be566577c9d6b77752002ed8fbb5fe5e7754a3bd7",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/remove-private-origin-story-content/design.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-remove-private-origin-story-content/design.md",
+      "source_sha256": "623898045c774c029cbe5af2ce177763823edbeb78ec9417872595c5d687a365",
+      "bytes": 6189,
+      "archive_sha256": "623898045c774c029cbe5af2ce177763823edbeb78ec9417872595c5d687a365",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/remove-private-origin-story-content/proposal.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-remove-private-origin-story-content/proposal.md",
+      "source_sha256": "ae88c1dbb5f132e22b9950eb2d0b418c374c5e383fe4869247dfcfeb95462255",
+      "bytes": 2191,
+      "archive_sha256": "ae88c1dbb5f132e22b9950eb2d0b418c374c5e383fe4869247dfcfeb95462255",
+      "links_rebased": false
+    },
+    {
+      "action": "move",
+      "source": "openspec/changes/remove-private-origin-story-content/specs/origin-story-content/spec.md",
+      "source_revision": "working-tree-before-archive",
+      "destination": "openspec/changes/archive/2026-10-24-superseded-remove-private-origin-story-content/specs/origin-story-content/spec.md",
+      "source_sha256": "007cf8d945034bdeab9335031b563169bcae3491a6b7a8d44a3cb895008b314f",
+      "bytes": 3408,
+      "archive_sha256": "007cf8d945034bdeab9335031b563169bcae3491a6b7a8d44a3cb895008b314f",
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/changes/integrate-ai-native-workspace/specs/task-workspace/spec.md",
+      "source_revision": "working-tree-before-constraint-removal",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/openspec/changes/integrate-ai-native-workspace/specs/task-workspace/spec.md.snapshot",
+      "source_sha256": "5ce9eea209dafbd50fc2c5fec3f8561069154d06164234543e45a64109ac9c0c",
+      "archive_sha256": "5ce9eea209dafbd50fc2c5fec3f8561069154d06164234543e45a64109ac9c0c",
+      "bytes": 1213,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/changes/fix-authenticated-empty-navigation/specs/app-shell/spec.md",
+      "source_revision": "working-tree-before-constraint-removal",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/openspec/changes/fix-authenticated-empty-navigation/specs/app-shell/spec.md.snapshot",
+      "source_sha256": "08d900915f55c95d79390e872ee460334fc27b2af5a281a5f2a7987932d7e3e4",
+      "archive_sha256": "08d900915f55c95d79390e872ee460334fc27b2af5a281a5f2a7987932d7e3e4",
+      "bytes": 2500,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/changes/fix-authenticated-empty-navigation/design.md",
+      "source_revision": "working-tree-before-constraint-removal",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/openspec/changes/fix-authenticated-empty-navigation/design.md.snapshot",
+      "source_sha256": "694377252cf6e418b3567c46d1e934fa85004e5d773a036fa7957f07769f5852",
+      "archive_sha256": "694377252cf6e418b3567c46d1e934fa85004e5d773a036fa7957f07769f5852",
+      "bytes": 2792,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/changes/fix-authenticated-empty-navigation/proposal.md",
+      "source_revision": "working-tree-before-constraint-removal",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/openspec/changes/fix-authenticated-empty-navigation/proposal.md.snapshot",
+      "source_sha256": "d9096398829c6de3964fcafc73da53b71647f58ba0924781e65338ee739b944f",
+      "archive_sha256": "d9096398829c6de3964fcafc73da53b71647f58ba0924781e65338ee739b944f",
+      "bytes": 1315,
+      "links_rebased": false
+    },
+    {
+      "action": "snapshot",
+      "source": "openspec/changes/fix-authenticated-empty-navigation/tasks.md",
+      "source_revision": "working-tree-before-constraint-removal",
+      "destination": "docs/design/archive/2026-10-24-superseded-constraints/previous-working-documents/openspec/changes/fix-authenticated-empty-navigation/tasks.md.snapshot",
+      "source_sha256": "d4ad3fca2898ed076dbe0a1e272445621a7b02cf6a9ce202a69ea78bbe808737",
+      "archive_sha256": "d4ad3fca2898ed076dbe0a1e272445621a7b02cf6a9ce202a69ea78bbe808737",
+      "bytes": 717,
+      "links_rebased": false
+    }
+  ],
+  "link_rebased_documents": [
+    "AGENTS.md",
+    "DESIGN.md",
+    "README.en.md",
+    "README.md",
+    "archive/README.md",
+    "docs/README.md",
+    "docs/architecture/repository-context.md",
+    "docs/design/PROTOTYPE-REVIEW.md",
+    "docs/design/SOURCE-CHANGES.md",
+    "docs/design/archive/2026-10-24-superseded-constraints/CONSTRAINT-AUDIT.md",
+    "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/AGENTS.md",
+    "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/BRIEF.md",
+    "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/FLOWS.md",
+    "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/README.md",
+    "docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/REFERENCES.md",
+    "docs/design/archive/2026-10-24-superseded-constraints/saas-refactoring-plan.md",
+    "docs/design/archive/README.md",
+    "openspec/README.md",
+    "openspec/changes/archive/2026-10-24-superseded-add-scroll-story-landing/AGENTS.md"
+  ]
+}

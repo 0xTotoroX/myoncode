@@ -27,15 +27,16 @@ extraction-prompt.ts: 紧凑的 PatientRecord 输出字段合同。
 medical-document-ocr.ts: 图片/PDF 校验、账号绑定的单次 OCR 请求和本地化错误映射。
 pdf-report-images.ts: PDF.js 同源渲染、按页排序转图、整份报告载荷限制和资源释放。
 clinical-analysis.ts: 非诊断辅助分析 prompt、响应校验与调用入口。
-export-record.ts: 隔离浅色正文副本，按内容块/文字行分页生成 PDF/PNG。
+export-record.ts: 隔离浅色正文副本，按内容块/文字行分页生成 PDF/PNG；下载前复核账号/页面作用域。
 model-catalog.ts: 声明式模型目录与文字/图像默认模型。
 
 共享状态与浏览器能力
 demo-fixtures.ts: 完全虚构的患者、化验、症状、随访和固定提取示例。
 demo-session.tsx: Demo 跨页内存 CRUD、派生统计与重置，不访问真实服务或本机持久化。
+demo-routes.ts: Demo 与账户模式分类，兼容旧 Demo 路径；Provider 与退出护栏共用。
 theme.tsx: 主题、强调色和 DOM 同步；persist=false 时仅保留会话偏好。
 locale.tsx: 语言、页面标题与文档语义同步；lang=en/zh 指定首次进入语言并在账户模式保存，persist=false 时仅在会话内生效且不读写本机偏好。
-accent.ts: 八色预设、可读强调文字和独立临床语义色。
+accent.ts: v0.6 默认青灰、八色预设、实际阅读底色上的可读强调文字及独立临床语义色。
 brand.ts: 知见 / MyOncode 名称、简介、页面标题和下载前缀；不修改持久化技术标识。
 brand.test.ts: 跨格式展示、PWA identity、存储/导出兼容及 CSP 引导脚本 hash 回归。
 copy.ts: 页面、壳层与操作反馈的中英文文案。
@@ -62,5 +63,7 @@ security-headers.test.ts: 腾讯云/Cloudflare 两平台 CSP、主题引导 hash
 file-size-contract.test.ts: src、functions、supabase 中源码文件的 800 行上限。
 
 边界: 页面组合数据和动作，不重复实现存储/权限协议。Demo、账户会话与真实服务保持隔离。
+
+patient-context.tsx: 同一账号/演示会话的当前患者记忆，深链接优先；不写浏览器存储，跨账号卸载。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md。

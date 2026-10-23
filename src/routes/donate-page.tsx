@@ -1,9 +1,11 @@
 /**
- * [INPUT]: 依赖 app-shell、copy 字典、auth session 与 billing-checkout Edge Function。
+ * [INPUT]: 共享 UI 控件；依赖 app-shell、copy 字典、auth session 与 billing-checkout Edge Function。
  * [OUTPUT]: 对外提供 DonatePage，对应 /donate。
  * [POS]: routes 的一次性捐赠页。功能全免费，这里只发起 Stripe payment checkout；未配置密钥时展示说明而不假装可支付。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { useState } from 'react'
 
 import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
@@ -88,15 +90,15 @@ export function DonatePage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
       <ArchiveSideNav dark={dark} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} />
       <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
         <div className={`${shellWideContentClass} t-route-reveal mt-5 max-w-2xl md:mt-6`}>
-          <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.3em] text-[var(--ff-text-muted)]">{getCopy(copy.donate.eyebrow, locale)}</div>
-          <h1 className="mt-1 font-[var(--ff-font-display)] text-3xl font-black tracking-tight">{getCopy(copy.donate.title, locale)}</h1>
+          <div className="text-sm font-medium text-[var(--ff-text-muted)]">{getCopy(copy.donate.eyebrow, locale)}</div>
+          <h1 className="mt-1 font-[var(--ff-font-display)] text-3xl font-semibold tracking-tight">{getCopy(copy.donate.title, locale)}</h1>
           <p className="mt-4 text-sm leading-6 text-[var(--ff-text-secondary)]">{getCopy(copy.donate.description, locale)}</p>
 
           <section className="mt-6 rounded-[var(--ff-radius-lg)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-6">
-            <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.3em] text-[var(--ff-text-muted)]">{getCopy(copy.donate.amountLabel, locale)}</div>
+            <div className="text-sm font-medium text-[var(--ff-text-muted)]">{getCopy(copy.donate.amountLabel, locale)}</div>
             <div className="mt-3 flex flex-wrap gap-2">
               {PRESET_AMOUNTS.map((value) => (
-                <button
+                <Button variant="outline"
                   aria-pressed={!custom && amount === value}
                   className="t-control-press min-h-[38px] rounded-[var(--ff-radius-md)] border px-4 text-sm font-semibold aria-pressed:border-[var(--ff-accent-primary)] aria-pressed:text-[var(--ff-accent-text)]"
                   key={value}
@@ -107,12 +109,12 @@ export function DonatePage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
                   type="button"
                 >
                   ${value}
-                </button>
+                </Button>
               ))}
             </div>
             <label className="mt-4 block text-sm font-semibold text-[var(--ff-text-secondary)]">
               {getCopy(copy.donate.customLabel, locale)}
-              <input
+              <Input
                 className="mt-2 w-full rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] px-3 py-2 text-sm font-semibold outline-none focus-visible:border-[var(--ff-accent-primary)]"
                 inputMode="decimal"
                 onChange={(event) => setCustom(event.target.value)}
@@ -126,14 +128,14 @@ export function DonatePage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
                 {error}
               </p>
             ) : null}
-            <button
+            <Button variant="default"
               className="t-control-press mt-5 inline-flex min-h-[46px] items-center justify-center rounded-[14px] bg-[var(--ff-accent-primary)] px-6 text-base font-bold text-[var(--ff-accent-foreground)] disabled:cursor-not-allowed disabled:opacity-60"
               disabled={submitting}
               onClick={() => void handleDonate()}
               type="button"
             >
               {submitting ? getCopy(copy.donate.submitting, locale) : getCopy(copy.donate.action, locale)}
-            </button>
+            </Button>
             <p className="mt-4 text-xs leading-5 text-[var(--ff-text-muted)]">{getCopy(copy.donate.note, locale)}</p>
           </section>
         </div>

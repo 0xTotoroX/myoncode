@@ -12,11 +12,16 @@ on:
         default: main
         type: string
 
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       deployments: write
     steps:
       - name: Checkout repository
@@ -59,14 +64,10 @@ jobs:
             exit 1
           fi
 
-      - name: Run lint
-        run: npm run lint
-
-      - name: Run type check
-        run: npm run type-check
-
-      - name: Run tests
-        run: npm run test
+      - name: Require successful full CI for the exact deployment commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types config/verify-deploy-ci.ts
 
       - name: Build app
         run: npm run build:edgeone

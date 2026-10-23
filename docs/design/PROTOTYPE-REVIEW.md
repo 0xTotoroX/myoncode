@@ -1,5 +1,9 @@
 # AI Native 首轮原型记录
 
+2026-10-24：首轮输入已归档，[整体结构方案](PRODUCT-STRUCTURE-PROPOSAL.md)已采纳，后续正式 Web 本地实现见 [INTEGRATION.md](INTEGRATION.md)；下面保留首轮证据，不与新一轮验收混用。
+
+> 状态更新（2026-10-15）：用户已明确要求接入并推进，正式前端开始采用此原型方向，详见[接入记录](INTEGRATION.md)。下文保留 10 月 4 日的原型证据与当时边界。
+
 2026-10-04，用户明确选择通过OpenDesign采用本机Codex生成首轮原型。结果目前供用户评审，未选定最终视觉，也未集成正式前端。
 
 ## 产物与执行
@@ -34,4 +38,4 @@
 
 用户还需评审首页是否足够简洁、视觉气质是否合适、任务展开是否自然。认可后再形成正式设计规范和React组件映射；本次运行成功与浏览器检查不构成选型批准。
 
-当前输入正文仍在[current](current/README.md)，生成时的不可变快照与校验记录在本机MyOncode-Design/input/及input-manifest.json；后续需求变化统一更新正文再导出，不能在多个位置分别维护。
+当时的输入正文现归档于[历史输入包](archive/2026-10-24-superseded-constraints/opendesign-input/README.md)，生成时的不可变快照与校验记录在本机MyOncode-Design/input/及input-manifest.json；本轮不继续改写该历史输入包，后续设计决定从根 DESIGN.md 进入。

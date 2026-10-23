@@ -25,4 +25,8 @@ record-load-feedback.tsx: 共享加载和读取失败重试提示，避免把请
 
 法则: route 只给数据和动作，record 展示层只渲染 dossier/分析/分享表现；Supabase row 映射留在 lib/records/patient-record-storage.ts，LLM 与分享调用留在 route/lib 边界。
 
+visit-preparation.tsx: 按日期组合已保存的检查、症状和随访事实；显示计划、复制摘要和完整病历导出入口，不生成治疗建议或保存第二份事实。
+
+visit-preparation.dom.test.tsx: 日期范围内治疗、检查、症状摘要的来源和失败重试回归。
+
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。

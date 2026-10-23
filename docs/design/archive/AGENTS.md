@@ -1,11 +1,12 @@
 # design/archive/
 > L2 | 父级: [AGENTS.md](../AGENTS.md)
 
-仅在需要追溯时读取本目录；历史稿中的“必须”“当前真源”和旧工作流不约束 current 材料或新实现。不得为了阅读历史稿自动调用模型、同步Figma、恢复旧路由或改回旧品牌。
+仅在需要追溯时读取本目录；历史稿中的“必须”“当前真源”和旧工作流不约束新提案或实现。不得为了阅读历史稿自动调用模型、同步Figma、恢复旧路由或改回旧品牌。
 
 成员清单
 README.md: 全部历史视觉资料的分类入口、原件保留与校验边界。
 relocation-manifest.json: 移动、快照和外部复制的路径/大小/SHA-256记录，保留归档来源提交。
+2026-10-24-superseded-constraints/: 已失效的视觉/页面约束、原current输入、旧重构阶段与清理原文；独立manifest记录本轮移动和快照，链接退出活动目录的OpenSpec方案。
 saas-review/: A v1.1规范、tokens、HTML评审板、概念稿和截图。
 Image-2/: V1—V4历史图像批次与提示词，含保持忽略的本地QA图片。
 stitch/: Stitch明暗原稿与运行态截图，保持原内部目录。

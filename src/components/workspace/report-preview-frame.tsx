@@ -1,9 +1,10 @@
 /**
- * [INPUT]: 依赖 react-router-dom 的 Link，依赖 report-preview-field 的字段编辑组件，依赖 @/lib/copy、locale 与 patient-metrics 文案/指标工具，依赖 PatientRecord 与 PatientFieldTarget 维持 inline edit / export 边界，依赖 motion.css 的 .t-digit-group、.t-missing-pulse 与 .t-edit-flip 动效合同。
+ * [INPUT]: Lucide SVG；依赖 react-router-dom 的 Link，依赖 report-preview-field 的字段编辑组件，依赖 @/lib/copy、locale 与 patient-metrics 文案/指标工具，依赖 PatientRecord 与 PatientFieldTarget 维持 inline edit / export 边界，依赖 motion.css 的 .t-digit-group、.t-missing-pulse 与 .t-edit-flip 动效合同。
  * [OUTPUT]: 对外提供 ReportPreviewFrame 组件，渲染 平面分区的工作台病历预览、身高体重、诊断日期前置、治疗方案与最新基因/免疫组化摘要、含干净等待空态的完整可换行的病程节点、正式档案入口、按需追问进度提示、可编辑临床备注、既往检测历史与真实缺失字段提示。
  * [POS]: components/workspace 的报告预览区块，被 workspace-page 组合，是 /app 中病史输入之后的 V3 主表面，把 PatientRecord basicInfo 与 treatmentLines 投影为低噪声临床台账，同时保留 setReportRef 导出捕获点。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { CalendarDays as CalendarDaysIcon, ExternalLink as ExternalLinkIcon, MessageSquare as MessageSquareIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { EditableCell } from './report-preview-field'
@@ -329,7 +330,7 @@ export function ReportPreviewFrame({
       <div ref={setReportRef}>
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined text-[28px]">calendar_month</span>
+            <CalendarDaysIcon className="size-[28px]" aria-hidden="true" />
             <h2 className="font-[var(--ff-font-display)] text-2xl font-black leading-tight tracking-normal">
               {getCopy(copy.timeline.tableTitle, locale)}
             </h2>
@@ -337,7 +338,7 @@ export function ReportPreviewFrame({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             {shouldShowFollowUpStatus ? (
               <div className="t-missing-pulse inline-flex min-h-9 items-center gap-2 rounded-[var(--ff-radius-sm)] border border-[var(--ff-accent-primary)] bg-[color:color-mix(in_srgb,var(--ff-accent-primary)_8%,transparent)] px-3 py-1.5 text-sm font-semibold text-[var(--ff-accent-text)]">
-                <span className="material-symbols-outlined text-xl">chat_bubble</span>
+                <MessageSquareIcon className="size-5" aria-hidden="true" />
                 <span>
                   {locale === 'zh' ? (
                     <>
@@ -356,7 +357,7 @@ export function ReportPreviewFrame({
                 className="t-control-press inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--ff-radius-sm)] bg-[var(--ff-accent-primary)] px-3 py-1.5 text-sm font-bold text-[var(--ff-accent-foreground)] transition-colors hover:bg-[var(--ff-accent-strong)]"
                 to={recordDetailsHref}
               >
-                <span className="material-symbols-outlined text-xl">open_in_new</span>
+                <ExternalLinkIcon className="size-5" aria-hidden="true" />
                 {locale === 'zh' ? '打开病历详情' : 'Open record detail'}
               </Link>
             ) : null}
@@ -475,11 +476,7 @@ export function ReportPreviewFrame({
         </div>
         <EvidenceHistoryList entries={evidenceHistory} locale={locale} />
 
-        {missingLabels.length > 0 ? (
-          <p className="mt-6 border-t border-[var(--ff-border-default)] pt-4 text-sm leading-relaxed text-[var(--ff-text-secondary)]">
-            {locale === 'zh' ? '待补充：' : 'Missing information: '}{missingLabels.join(locale === 'zh' ? '、' : ', ')}
-          </p>
-        ) : null}
+
       </div>
     </section>
   )

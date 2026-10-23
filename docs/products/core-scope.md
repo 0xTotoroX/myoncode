@@ -17,13 +17,13 @@
 | 延后 | 微信正式登录、小程序、商业套餐、团队协作、跨设备协同编辑、新视觉上线。明确需求和验收再实施。 |
 | 已移除 | `/design-preview`、`/brand-lockup-preview` 及只供它们使用的组件、CSS、测试；统计页无法落库的临时编辑；逐表删除重建式保存；重复的深浅主题工作台入口；进程内额度计数及先查询后记账路径。 |
 
-设计入口为根 [DESIGN.md](../../DESIGN.md)。用户要求从AI Native与极简首页重新提案；current只放本轮输入，archive保留全部历史视觉，A/B不再作为必选路线。已实现的品牌、主题偏好、可读控件和连续长病历继续保留。新布局、最终图标、原生实机与小程序另验；基因/通路/靶点知识解读仍为未来规划，域名尚未购买。
+设计入口为根 [DESIGN.md](../../DESIGN.md)。2026-10-24 按用户要求从产品内容与用户任务重规划全产品页面和交互；[整体方案](../design/PRODUCT-STRUCTURE-PROPOSAL.md)待评审，已授权正式 Web 本地实施，状态见设计接入记录。原 current 输入与旧视觉约束已[归档](../design/archive/2026-10-24-superseded-constraints/README.md)。v0.6 提供已确认的视觉基调，不固定页面结构。保留产品身份、主题偏好、可读性与完整内容；图标继续暂停，原生与小程序分别验收。域名和上线事实以[命名记录](product-naming.md)及最新运维证据为准。
 
 ## 复用与结构
 
-继续用现有 React、Radix/shadcn、Tailwind 和 Supabase。当前只固定了部分基础组件来源：components.json 使用 radix-nova、无自定义 registry，Radix AlertDialog 用于删除确认；壳层和业务组件主要自研，未使用的旧 Button 与独立偏好开关已清除。A/B 新方案尚无确认的完整组件清单和映射，不将已有依赖视为已经覆盖全部新交互，也不为换肤直接引入另一套完整 UI 框架。Carbon 曾用于研究语义颜色、状态与层级，并非已接入的运行组件库。数据事务使用 PostgreSQL RPC，前端队列只处理当前页面按顺序提交，不宣称支持跨设备冲突合并。
+现有 React、Radix/shadcn、Tailwind 和 Supabase 是实现基线。components.json 使用 radix-nova、无自定义 registry；壳层和业务组件主要自研。这些事实不要求新结构复刻原组件树，也不构成禁止选择适配库的规则。先明确用户任务，再按成熟度、源码可控、设计统一与避免重复依赖选择复用或替换范围。数据事务使用 PostgreSQL RPC，前端队列只处理当前页面按顺序提交，不宣称支持跨设备冲突合并。
 
-2026-10-02 复核了两个仍维护的医疗时间线实现。[Medplum PatientTimeline](https://github.com/medplum/medplum/blob/main/packages/react/src/PatientTimeline/PatientTimeline.tsx) 可参考事件分组和临床日期处理，但直接接入依赖 FHIR、MedplumClient 与 Mantine，需要转换现有 PatientRecord/Supabase 边界。[cBioPortal 独立时间线包](https://github.com/cBioPortal/cbioportal-frontend/blob/master/packages/cbioportal-clinical-timeline/package.json) 支持 React 18，但当前包标识为 AGPL-3.0-or-later，另引入 MobX 等依赖。现有三视图已覆盖本产品需求，暂保留它们，不为了复用之名增加模型迁移和许可证决策。
+2026-10-02 的时间线库研究和当时的选型结论保存在[归档前范围快照](../design/archive/2026-10-24-superseded-constraints/previous-working-documents/docs/products/core-scope.md.snapshot)。研究日期不代表上游当前状态，也不约束本轮信息架构。档案、表格、治疗时间轴三种已有查看能力继续保留，其入口、默认视图和布局可重新组织。
 
 清理按可证明的职责和引用关系进行；保留原有数据、有效功能和回退记录。文件超过某个行数是审查信号，不替代行为、接口与复杂度判断。
 

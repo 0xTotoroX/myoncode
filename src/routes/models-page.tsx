@@ -21,7 +21,7 @@ const DEFAULT_SLUGS = new Set(['deepseek-v4-flash', 'deepseek-flash'])
 
 function ModalityBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-1.5 py-0.5 font-[var(--ff-font-mono)] text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ff-text-muted)]">
+    <span className="inline-flex items-center rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-1.5 py-0.5 text-sm font-medium text-[var(--ff-text-muted)]">
       {label}
     </span>
   )
@@ -54,14 +54,14 @@ export function ModelsPage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
       />
       <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
         <div className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}>
-          <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.3em] text-[var(--ff-text-muted)]">
+          <div className="text-sm font-medium text-[var(--ff-text-muted)]">
             {getCopy(copy.models.eyebrow, locale)}
           </div>
           {demo ? <DemoModeBanner /> : null}
-          <h1 className="mt-1 font-[var(--ff-font-display)] text-3xl font-black tracking-tight">{getCopy(copy.models.title, locale)}</h1>
+          <h1 className="mt-1 font-[var(--ff-font-display)] text-3xl font-semibold tracking-tight">{getCopy(copy.models.title, locale)}</h1>
 
           <section className="mt-6 rounded-[var(--ff-radius-lg)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-6">
-            <h2 className="font-[var(--ff-font-display)] text-xl font-black tracking-normal">{getCopy(copy.models.catalogTitle, locale)}</h2>
+            <h2 className="font-[var(--ff-font-display)] text-xl font-semibold">{getCopy(copy.models.catalogTitle, locale)}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ff-text-secondary)]">
               {getCopy(copy.models.catalogDescription, locale)}
             </p>
@@ -76,12 +76,11 @@ export function ModelsPage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-[var(--ff-font-display)] text-base font-bold">{entry.displayName}</span>
                       {DEFAULT_SLUGS.has(entry.slug) ? (
-                        <span className="inline-flex items-center rounded-[var(--ff-radius-full)] border border-[color-mix(in_srgb,var(--ff-accent-primary)_46%,transparent)] px-2 py-0.5 font-[var(--ff-font-mono)] text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--ff-accent-text)]">
-                          default
+                        <span className="inline-flex items-center rounded-[var(--ff-radius-full)] border border-[color-mix(in_srgb,var(--ff-accent-primary)_46%,transparent)] px-2 py-0.5 text-sm font-medium text-[var(--ff-accent-text)]">
+                          {locale === 'zh' ? '默认' : 'Default'}
                         </span>
                       ) : null}
                     </div>
-                    <div className="mt-0.5 truncate font-[var(--ff-font-mono)] text-[11px] text-[var(--ff-text-muted)]">{entry.slug}</div>
                     <p className="mt-1 text-sm leading-5 text-[var(--ff-text-secondary)]">{entry.description}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -98,7 +97,7 @@ export function ModelsPage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
           </section>
 
           <section className="mt-6 rounded-[var(--ff-radius-lg)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-6">
-            <h2 className="font-[var(--ff-font-display)] text-xl font-black tracking-normal">{getCopy(copy.models.providerTitle, locale)}</h2>
+            <h2 className="font-[var(--ff-font-display)] text-xl font-semibold">{getCopy(copy.models.providerTitle, locale)}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ff-text-secondary)]">
               {getCopy(copy.models.providerDescription, locale)}
             </p>

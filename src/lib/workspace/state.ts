@@ -10,6 +10,7 @@ import { buildFollowUpQuestion, getMissingCriticalFields, MAX_FOLLOW_UP_ROUNDS }
 import { getMedicalDocumentOcrMessage } from '@/lib/medical-document-ocr'
 import type { DemoSession } from '@/lib/demo-session'
 import type { createRecordEditQueue } from '@/lib/records/record-edit-queue'
+import type { PatientRecordEdit } from '@/lib/records/record-editing'
 import type { PatientFieldTarget, PatientRecord } from '@/types/patient'
 
 export type ExtractionState = {
@@ -20,6 +21,11 @@ export type ExtractionState = {
   followUpAnswers: string[]
   isExtracting: boolean
   isSaving: boolean
+  recordOutdated: boolean
+  pendingReview: boolean
+  pendingEdits: PatientRecordEdit[] | null
+  sourceDocument: File | null
+  sourceTarget: PatientRecord | null
   ocr: OcrState
   record: PatientRecord | null
   remainingMissing: string[]
@@ -111,6 +117,11 @@ export function createInitialExtractionState(): ExtractionState {
     followUpAnswers: [],
     isExtracting: false,
     isSaving: false,
+    recordOutdated: false,
+    pendingReview: false,
+    pendingEdits: null,
+    sourceDocument: null,
+    sourceTarget: null,
     ocr: {
       error: null,
       isProcessing: false,

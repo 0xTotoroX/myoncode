@@ -47,7 +47,7 @@ function mount(path: string) {
     <Routes>
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/dashboard" element={<p>总览页面</p>} />
+      <Route path="/home" element={<p>整理页面</p>} />
       <Route path="/previous" element={<p>上一个页面</p>} />
     </Routes>
   </MemoryRouter>)
@@ -73,9 +73,9 @@ describe('explicit authentication success navigation', () => {
     await screen.findByRole('alert')
     fillCredentials()
     fireEvent.click(screen.getByRole('button', { name: '提交' }))
-    await screen.findByText('总览页面')
+    await screen.findByText('整理页面')
     expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'synthetic@example.com', password: 'synthetic-password' })
-    expect(screen.getByTestId('location').textContent).toBe('/dashboard')
+    expect(screen.getByTestId('location').textContent).toBe('/home')
     fireEvent.click(screen.getByRole('button', { name: '后退' }))
     await screen.findByText('上一个页面')
   })
@@ -88,14 +88,14 @@ describe('explicit authentication success navigation', () => {
     expect(screen.getByTestId('location').textContent).toBe('/login?mode=password-reset')
     fireEvent.click(screen.getByRole('button', { name: '切回登录' }))
     fireEvent.click(screen.getByRole('button', { name: '提交' }))
-    await screen.findByText('总览页面')
+    await screen.findByText('整理页面')
     expect(auth.signInWithPassword).toHaveBeenCalledTimes(1)
   })
   it('leaves a failed callback after this anonymous sign-in succeeds', async () => {
     mount('/auth/callback?error=access_denied')
     await screen.findByRole('alert')
     fireEvent.click(screen.getByRole('button', { name: '匿名进入' }))
-    await screen.findByText('总览页面')
+    await screen.findByText('整理页面')
     expect(auth.signInAnonymously).toHaveBeenCalledTimes(1)
   })
   it('keeps pending signup on the login surface, clears the password and shows confirmation guidance', async () => {
@@ -105,29 +105,29 @@ describe('explicit authentication success navigation', () => {
     fillCredentials()
     fireEvent.click(screen.getByRole('button', { name: '提交' }))
     await screen.findByText('注册请求已提交，请查收确认邮件后登录。')
-    expect(screen.queryByText('总览页面')).toBeNull()
+    expect(screen.queryByText('整理页面')).toBeNull()
     expect(screen.getByTestId('mode').textContent).toBe('login')
     expect((screen.getByLabelText('密码') as HTMLInputElement).value).toBe('')
   })
-  it('enters Dashboard when signup returns its own active session', async () => {
+  it('enters workspace when signup returns its own active session', async () => {
     auth.signUp.mockResolvedValue({ data: { user: { id: 'new-owner' }, session: { user: { id: 'new-owner' } } }, error: null })
     mount('/auth/callback?error=access_denied')
     await screen.findByRole('alert')
     fireEvent.click(screen.getByRole('button', { name: '注册' }))
     fillCredentials()
     fireEvent.click(screen.getByRole('button', { name: '提交' }))
-    await screen.findByText('总览页面')
+    await screen.findByText('整理页面')
   })
   it('keeps initial callback errors visible despite a retained session and failed login attempts', async () => {
     auth.signInWithPassword.mockResolvedValue({ error: new Error('wrong password') })
     mount('/auth/callback?error=access_denied')
     await screen.findByText('登录回调已失效，请重新登录。')
     expect(auth.getSession).not.toHaveBeenCalled()
-    expect(screen.queryByText('总览页面')).toBeNull()
+    expect(screen.queryByText('整理页面')).toBeNull()
     fillCredentials()
     fireEvent.click(screen.getByRole('button', { name: '提交' }))
     await screen.findByText('邮箱或密码错误，请重新确认后再试。')
     expect(screen.getByTestId('location').textContent).toBe('/auth/callback?error=access_denied')
-    expect(screen.queryByText('总览页面')).toBeNull()
+    expect(screen.queryByText('整理页面')).toBeNull()
   })
 })

@@ -1,0 +1,73 @@
+/**
+ * [INPUT]: ff 主题、局部 tint 和指针反光位置。
+ * [OUTPUT]: v0.6 的薄玻璃按钮、安静卡片与不透明阅读面；无障碍模式有实色回退。
+ * [POS]: 正式组件共用材质，不包含页面业务或演示版本选择器。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+ */
+:root {
+  --ff-glass: #ffffff70;
+  --ff-glass-heavy: #f9fbfcd9;
+  --ff-glass-rim: #ffffffa3;
+  --ff-glass-edge: #ffffffb8;
+  --ff-glass-face: linear-gradient(145deg,#ffffff65 0%,#ffffff0a 55%,#ffffff22 100%);
+  --ff-glass-shadow: 0 4px 18px #192d3a0a;
+  --ff-card-shadow: 0 6px 20px #23384506;
+  --ff-lens-shadow: 0 1px 2px #172a3906,0 4px 12px #172a390b;
+  --ff-reflection: #ffffff96;
+  --ff-page-space: clamp(20px,4vw,48px);
+}
+html.dark {
+  --ff-glass: #282c3070;
+  --ff-glass-heavy: #262a2edb;
+  --ff-glass-rim: #dcebf51c;
+  --ff-glass-edge: #eff9ff36;
+  --ff-glass-face: linear-gradient(145deg,#d5edff0d 0%,#ffffff02 55%,#c9ddeb06 100%);
+  --ff-glass-shadow: 0 5px 20px #00000017;
+  --ff-card-shadow: 0 6px 20px #00000010;
+  --ff-lens-shadow: 0 2px 8px #00000024;
+  --ff-reflection: #deefff19;
+}
+[data-tint] { --ff-tint: var(--ff-tint-light); --ff-tint-solid: var(--ff-tint-solid-light); }
+html.dark [data-tint] { --ff-tint: var(--ff-tint-dark); --ff-tint-solid: var(--ff-tint-solid-dark); }
+.ff-topbar { background: var(--ff-glass-heavy); border-color: var(--ff-border-muted); backdrop-filter: blur(18px) saturate(120%); -webkit-backdrop-filter: blur(18px) saturate(120%); }
+.ff-surface:not([data-surface=base]) { border-radius: var(--ff-radius-card); box-shadow: var(--ff-card-shadow); }
+.ff-surface[data-tint] { background: var(--ff-tint-solid); border: 1px solid var(--ff-glass-rim); color: var(--ff-text-primary); }
+.ff-button-glass:not([data-size=content]) {
+  position: relative; isolation: isolate; border: 1px solid var(--ff-glass-rim); border-radius: var(--ff-radius-full);
+  background: var(--ff-glass-face),var(--ff-surface-panel); color: var(--ff-text-primary); box-shadow: var(--ff-lens-shadow);
+  transition: transform 150ms ease-out,box-shadow 180ms ease-out,background 180ms ease-out;
+}
+.ff-button-primary:not([data-size=content]) { min-height: var(--ff-action-height); background: var(--ff-glass-face),color-mix(in srgb,var(--ff-accent) 12%,var(--ff-surface-panel)); }
+.ff-button-glass[data-tint]:not([data-size=content]) { background: var(--ff-glass-face),var(--ff-tint-solid); }
+.ff-button-glass:not([data-size=content])::before {
+  content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse at var(--ff-light-x,25%) var(--ff-light-y,0%),var(--ff-reflection),transparent 70%);
+  opacity: .45; transition: opacity 180ms ease-out;
+}
+.ff-button-glass:not([data-size=content]):active:not(:disabled) { transform: scale(.98); }
+.ff-button-glass:not([data-size=content]):disabled { box-shadow: none; opacity: .4; }
+.ff-button-glass:not([data-size=content]):disabled::before { display: none; }
+@media (hover:hover) and (pointer:fine) {
+  .ff-button-glass:not([data-size=content]):hover:not(:disabled)::before { opacity: .8; }
+  .ff-button-glass:not([data-size=content]):hover:not(:disabled) { box-shadow: var(--ff-glass-shadow); }
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .ff-button-glass:not([data-size=content]) { background: var(--ff-glass-face),var(--ff-glass); backdrop-filter: blur(14px) saturate(115%); -webkit-backdrop-filter: blur(14px) saturate(115%); }
+  .ff-button-primary:not([data-size=content]) { background: var(--ff-glass-face),color-mix(in srgb,var(--ff-accent) 13%,var(--ff-glass-heavy)); }
+  .ff-button-glass[data-tint]:not([data-size=content]),.ff-surface[data-tint] { background: var(--ff-glass-face),var(--ff-tint); }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  .ff-topbar,.ff-button-glass:not([data-size=content]) { background: var(--ff-surface-panel); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .ff-surface[data-tint],.ff-button-glass[data-tint]:not([data-size=content]) { background: var(--ff-tint-solid); }
+  .ff-button-glass:not([data-size=content]) { border-color: var(--ff-text-muted); }
+  .ff-button-glass::before { display: none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ff-button-glass:not([data-size=content]) { transition: none; }
+  .ff-button-glass:not([data-size=content]):active:not(:disabled) { transform: none; }
+}
+@media (forced-colors:active) {
+  .ff-topbar,.ff-surface[data-tint] { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .ff-button-glass:not([data-size=content]) { background: ButtonFace; color: ButtonText; border-color: ButtonText; box-shadow: none; }
+  .ff-button-glass::before { display: none; }
+}

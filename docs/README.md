@@ -8,7 +8,7 @@
 | --- | --- |
 | 项目结构与前后端位置 | [项目说明](../README.md#项目结构) · [模块地图](../AGENTS.md) |
 | 本轮范围与验收缺口 | [核心范围](products/core-scope.md) · [17 项功能验收](products/saas-acceptance.md) |
-| 当前设计方向与 OpenDesign 材料 | [设计入口](../DESIGN.md) → [当前交接材料](design/current/README.md) · [首轮原型评审](design/PROTOTYPE-REVIEW.md)；原型不等于正式界面已落地 |
+| 当前设计方向与整体结构提案 | [设计入口](../DESIGN.md) → [全产品页面与交互方案](design/PRODUCT-STRUCTURE-PROPOSAL.md)；方案已采纳；[本地接入与验收](design/INTEGRATION.md)，[取舍与待定事项](design/DECISIONS-2026-10-24.md) |
 | 品牌和名称 | [命名与定位](products/product-naming.md) |
 | 腾讯云迁移与国内上线准备 | [第一阶段盘点](products/tencent-cloud-phase-one.md) · [发布与回退操作单](operations/tencent-cloud-cutover.md) |
 | 当前行为合同与未归档清单 | [OpenSpec 入口](../openspec/README.md) |
@@ -21,9 +21,11 @@
 <details>
 <summary>历史与追溯资料（按需展开）</summary>
 
+- [旧设计约束归档](design/archive/2026-10-24-superseded-constraints/README.md)：旧规范、原 current 输入、清理原文与来源清单。
+- [首轮原型评审](design/PROTOTYPE-REVIEW.md)：当时的原型与浏览器证据，不代表本轮方案已经通过。
 - [历史视觉索引](design/archive/README.md)：A/B、Image-2、Stitch 等旧稿；不作为当前设计的默认输入。
 - [历史产品快照](products/archive/AGENTS.md)：原 PRD、目标和范围记录。
-- [历史重构阶段](products/saas-refactoring-plan.md)：旧阶段记录，不是当前任务队列。
+- [历史重构阶段](design/archive/2026-10-24-superseded-constraints/saas-refactoring-plan.md)：旧阶段记录，不是当前任务队列。
 - [提交与专题日志](log/index.md)：追溯历史决策，最新事实仍以代码和验收表为准。
 - [原详细架构说明](architecture/repository-context.md)：保留的文档快照，当前结构先看根地图。
 - [已归档技术变更](../openspec/changes/archive/)：旧方案、任务与决策依据。

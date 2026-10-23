@@ -104,12 +104,15 @@ async function renderRecordCanvas(element: HTMLElement) {
   return { canvas, regions }
 }
 
-export async function exportElementAsPng(element: HTMLElement) {
+export async function exportElementAsPng(element: HTMLElement, isCurrent: () => boolean = () => true) {
+  if (!isCurrent()) return
   const { canvas } = await renderRecordCanvas(element)
+  if (!isCurrent()) return
   const blob = await new Promise<Blob | null>((resolve) => {
     canvas.toBlob(resolve, 'image/png')
   })
 
+  if (!isCurrent()) return
   if (!blob) {
     throw new Error('Failed to create PNG blob.')
   }
@@ -139,8 +142,10 @@ function getCanvasContentBottom(canvas: HTMLCanvasElement): number {
   }
 }
 
-export async function exportElementAsPdf(element: HTMLElement) {
+export async function exportElementAsPdf(element: HTMLElement, isCurrent: () => boolean = () => true) {
+  if (!isCurrent()) return
   const { canvas, regions } = await renderRecordCanvas(element)
+  if (!isCurrent()) return
   const contentBottom = getCanvasContentBottom(canvas)
   const pdf = new jsPDF({ compress: true, format: 'a4', orientation: 'portrait', unit: 'mm' })
   const pageWidth = pdf.internal.pageSize.getWidth() - PDF_MARGIN * 2
@@ -168,5 +173,5 @@ export async function exportElementAsPdf(element: HTMLElement) {
     start = end
   }
 
-  pdf.save(`${getExportFileBase()}.pdf`)
+  if (isCurrent()) pdf.save(`${getExportFileBase()}.pdf`)
 }

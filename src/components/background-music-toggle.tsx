@@ -1,9 +1,11 @@
 /**
- * [INPUT]: 依赖 @/lib/background-audio 的全局歌单状态，依赖 @/lib/locale 与 @/lib/copy 的双语文案，依赖 @/lib/utils 的类名合并，依赖 motion.css 的 control/popover 动效合同。
+ * [INPUT]: 共享 UI 控件、Lucide SVG；依赖 @/lib/background-audio 的全局歌单状态，依赖 @/lib/locale 与 @/lib/copy 的双语文案，依赖 @/lib/utils 的类名合并，依赖 motion.css 的 control/popover 动效合同。
  * [OUTPUT]: 对外提供 BackgroundMusicToggle 组件，包含紧凑播放开关、悬停播放器桥接层、当前曲目、上一首、下一首与点击压入反馈。
  * [POS]: components 的共享背景音乐控件，被登录页工具区和 authenticated top bar 复用，只表达播放、暂停与拦截状态，不拥有 audio 实例。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { Button } from '@/components/ui/button'
+import { LoaderCircle as LoaderCircleIcon, VolumeX as VolumeXIcon, Pause as PauseIcon, Play as PlayIcon, SkipBack as SkipBackIcon, SkipForward as SkipForwardIcon, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { getCopy, copy } from '@/lib/copy'
@@ -18,13 +20,13 @@ type BackgroundMusicToggleProps = {
   showLabel?: boolean
 }
 
-const iconByStatus: Record<BackgroundAudioStatus, string> = {
-  blocked: 'play_arrow',
-  idle: 'pause',
-  loading: 'progress_activity',
-  paused: 'play_arrow',
-  playing: 'pause',
-  unavailable: 'music_off',
+const iconByStatus: Record<BackgroundAudioStatus, LucideIcon> = {
+  blocked: PlayIcon,
+  idle: PauseIcon,
+  loading: LoaderCircleIcon,
+  paused: PlayIcon,
+  playing: PauseIcon,
+  unavailable: VolumeXIcon,
 }
 
 function isAudioPressed(status: BackgroundAudioStatus) {
@@ -60,10 +62,9 @@ export function BackgroundMusicToggle({
   const trackLabel = getCopy(copy.backgroundAudio.track, locale)
   const unavailable = status === 'unavailable'
   const trackControlsDisabled = tracks.length < 2
+  const StatusIcon = iconByStatus[status]
   const icon = (
-    <span className={cn('material-symbols-outlined shrink-0 text-[24px]', iconClassName)}>
-      {iconByStatus[status]}
-    </span>
+    <StatusIcon className={cn('shrink-0 size-[24px]', iconClassName)} aria-hidden="true" />
   )
 
   useEffect(() => {
@@ -103,7 +104,7 @@ export function BackgroundMusicToggle({
         onPointerEnter={() => setIsPlayerOpen(true)}
         ref={rootRef}
       >
-        <button
+        <Button variant="ghost" size="content"
           aria-controls={playerId}
           aria-disabled={unavailable}
           aria-expanded={isPlayerOpen}
@@ -122,7 +123,7 @@ export function BackgroundMusicToggle({
         >
           {icon}
           <span className="sr-only">{ariaLabel}</span>
-        </button>
+        </Button>
         {isPlayerOpen ? (
           <>
             <div
@@ -152,7 +153,7 @@ export function BackgroundMusicToggle({
                 {currentTrack.title}
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <button
+                <Button variant="outline" size="content"
                   aria-label={previousLabel}
                   className="t-control-press inline-flex h-12 items-center justify-center border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] text-current transition-colors hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)] disabled:cursor-not-allowed disabled:opacity-35"
                   disabled={trackControlsDisabled}
@@ -160,9 +161,9 @@ export function BackgroundMusicToggle({
                   title={previousLabel}
                   type="button"
                 >
-                  <span className="material-symbols-outlined text-[21px]">skip_previous</span>
-                </button>
-                <button
+                  <SkipBackIcon className="size-[21px]" aria-hidden="true" />
+                </Button>
+                <Button variant="outline" size="content"
                   aria-label={nextLabel}
                   className="t-control-press inline-flex h-12 items-center justify-center border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] text-current transition-colors hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)] disabled:cursor-not-allowed disabled:opacity-35"
                   disabled={trackControlsDisabled}
@@ -170,8 +171,8 @@ export function BackgroundMusicToggle({
                   title={nextLabel}
                   type="button"
                 >
-                  <span className="material-symbols-outlined text-[21px]">skip_next</span>
-                </button>
+                  <SkipForwardIcon className="size-[21px]" aria-hidden="true" />
+                </Button>
               </div>
             </div>
           </>
@@ -182,7 +183,7 @@ export function BackgroundMusicToggle({
 
   return (
     <div className="inline-flex min-w-0 shrink-0 items-center gap-1" data-testid="background-music-control">
-      <button
+      <Button variant="ghost" size="content"
         aria-disabled={unavailable}
         aria-label={ariaLabel}
         aria-pressed={isAudioPressed(status)}
@@ -199,7 +200,7 @@ export function BackgroundMusicToggle({
       >
         {icon}
         {showLabel ? <span className="whitespace-nowrap">{label}</span> : <span className="sr-only">{ariaLabel}</span>}
-      </button>
+      </Button>
       <span
         aria-label={`${trackLabel}: ${currentTrack.title}`}
         className="max-w-[10rem] truncate whitespace-nowrap px-1 text-xs font-semibold leading-none text-current opacity-80"
@@ -208,7 +209,7 @@ export function BackgroundMusicToggle({
       >
         {currentTrack.title}
       </span>
-      <button
+      <Button variant="outline" size="content"
         aria-label={previousLabel}
         className="t-control-press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--ff-radius-sm)] border border-current text-current opacity-75 transition-opacity hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-35"
         disabled={trackControlsDisabled}
@@ -216,9 +217,9 @@ export function BackgroundMusicToggle({
         title={previousLabel}
         type="button"
       >
-        <span className="material-symbols-outlined text-[20px]">skip_previous</span>
-      </button>
-      <button
+        <SkipBackIcon className="size-[20px]" aria-hidden="true" />
+      </Button>
+      <Button variant="outline" size="content"
         aria-label={nextLabel}
         className="t-control-press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--ff-radius-sm)] border border-current text-current opacity-75 transition-opacity hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-35"
         disabled={trackControlsDisabled}
@@ -226,8 +227,8 @@ export function BackgroundMusicToggle({
         title={nextLabel}
         type="button"
       >
-        <span className="material-symbols-outlined text-[20px]">skip_next</span>
-      </button>
+        <SkipForwardIcon className="size-[20px]" aria-hidden="true" />
+      </Button>
     </div>
   )
 }

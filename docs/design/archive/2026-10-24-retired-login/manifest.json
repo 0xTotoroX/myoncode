@@ -1,0 +1,62 @@
+[
+  {
+    "path": "src/components/login/auth-overlay.tsx",
+    "sha256": "eaefd021be428593f0083f4830ad44635f875037580c8f3d1729e576a23f543e",
+    "action": "retired"
+  },
+  {
+    "path": "src/components/login/login-story-sections.tsx",
+    "sha256": "e5704cab20ab7a3188088c2c5d9027791d135a4bd7ff0aa94051bb2e196c06a8",
+    "action": "retired"
+  },
+  {
+    "path": "src/components/login/login-trace-map.tsx",
+    "sha256": "3cd28e0eb4ecfb07d3edb569e654a4d118fadec6f8dec5fc97a3b0ab6aead595",
+    "action": "retired"
+  },
+  {
+    "path": "src/components/login/scroll-story-motion.ts",
+    "sha256": "6ceb496e570b1a585cdd69caf45cd51cfa917a1a5b004578effb2374a7b3c762",
+    "action": "retired"
+  },
+  {
+    "path": "src/components/login/scroll-story-motion.dom.test.tsx",
+    "sha256": "a58f6937a42bb8664ea4adf18ab48ab773c07479302269f3f4af9fe0434f0f7e",
+    "action": "retired"
+  },
+  {
+    "path": "src/components/ui/liquid-effect-animation.tsx",
+    "sha256": "3c42341db5747960c64f9f97610fe7032b7fa36b9a198040caf34e653a2135da",
+    "action": "retired"
+  },
+  {
+    "path": "src/types/threejs-components.d.ts",
+    "sha256": "315b795a6754463e3aef3942cd766e8ddb0c8975da49865136d5228a0ebe1b8e",
+    "action": "retired"
+  },
+  {
+    "path": "src/components/login-page-view.test.tsx",
+    "sha256": "927ecf57cf323c86b03d55e572551733e39983288df97f4b2300ebf07695c9a5",
+    "action": "snapshot"
+  },
+  {
+    "path": "src/components/background-music-toggle.test.tsx",
+    "sha256": "e78e3d404cf50514efa8355edfa35353add90e761629b4cb01003afdd2db3288",
+    "action": "snapshot"
+  },
+  {
+    "path": "src/App.test.ts",
+    "sha256": "8bc72381c942d8fccf9c3b2af2f0ebcdd7169de5e07f59191d75b0e714c7239e",
+    "action": "snapshot"
+  },
+  {
+    "path": "src/styles/motion.css",
+    "sha256": "51ba199ad5c2c25aa5fb27e0f99e67653572e9d0f317571e2d7059b40ebdcf1a",
+    "action": "snapshot"
+  },
+  {
+    "path": "src/components/login/skins.ts",
+    "sha256": "5e3027cfa075882acdc395b2c7b8c377c0c9016cfa43a17900d3bc6356ddade3",
+    "action": "snapshot"
+  }
+]

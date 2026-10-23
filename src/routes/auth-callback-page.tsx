@@ -46,7 +46,7 @@ export function AuthCallbackPage() {
   }
 
   if (resource.data?.status === 'error') return <LoginPage authError={resource.data.message} />
-  if (resource.data?.status === 'authenticated') return <Navigate replace to="/dashboard" />
+  if (resource.data?.status === 'authenticated') return <Navigate replace to="/home" />
 
   if (resource.data?.status === 'anonymous') {
     return <Navigate replace to="/login" />

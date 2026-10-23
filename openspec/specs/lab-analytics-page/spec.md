@@ -3,17 +3,17 @@
 ## Purpose
 TBD - created by archiving change add-lab-analytics-page. Update Purpose after archive.
 ## Requirements
-### Requirement: 统计页提供独立指标管理路由
-系统 SHALL 为当前或选中的患者记录提供独立的 `指标管理` 网页页面。
+### Requirement: 指标管理可以直接到达
+系统 SHALL 为当前或选中的患者记录提供可直接到达的指标管理内容，保留现有指标深链接的可达性；不要求单独的一级页面、旧侧栏或固定布局。
 
 #### Scenario: 用户打开统计入口
-- **WHEN** 已认证用户点击侧栏 `统计` 入口
-- **THEN** 系统 SHALL 导航到真实记录的 `/analytics/:id` 或无输入时的 `/analytics/demo`
-- **AND** 页面 SHALL 使用共享应用壳层、侧栏、顶部状态区、主题 token 和语言行为
+- **WHEN** 已认证用户打开已有病历的指标入口
+- **THEN** 系统 SHALL 展示该真实记录的指标内容，并承接 `/analytics/:id` 等已有深链接
+- **AND** 页面 SHALL 使用统一的产品导航、当前主题和语言行为；不固定旧侧栏或顶部布局
 
 #### Scenario: 用户直接打开统计根路径
 - **WHEN** 已认证用户访问 `/analytics`
-- **THEN** 系统 SHALL 跳转到 `/analytics/demo`
+- **THEN** 系统 SHALL 进入真实用户的选择或空状态；不得将未选择患者解释为请求演示数据
 - **AND** 系统 SHALL NOT 停留在空白统计根路径
 
 #### Scenario: 用户打开演示统计页
@@ -25,8 +25,8 @@ TBD - created by archiving change add-lab-analytics-page. Update Purpose after a
 #### Scenario: 统计页没有已保存指标读数
 - **WHEN** 选中患者没有已保存的指标读数
 - **THEN** 页面 SHALL 展示空态，说明当前暂无已保存指标
-- **AND** 页面 SHALL 指向 `/app` 输入区作为病历 / 指标资料上传入口
-- **AND** 页面 SHALL 提供 `/analytics/demo` 作为显式演示入口
+- **AND** 页面 SHALL 提供当前患者的资料添加入口
+- **AND** 若提供演示入口，系统 SHALL 明确区分演示与真实资料
 - **AND** 页面 SHALL NOT 伪造 demo 读数
 
 ### Requirement: 统计页按分类组织指标

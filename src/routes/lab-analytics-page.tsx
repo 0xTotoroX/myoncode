@@ -4,6 +4,7 @@
  * [POS]: 指标页路由编排；演示与正式页面使用同一展示组件，文件录入归工作区。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { Button } from '@/components/ui/button'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 
@@ -84,14 +85,15 @@ export function LabAnalyticsPage({ isSigningOut, onSignOut, userIsAnonymous, use
       <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
         <div className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}>
           {demoRoute ? <DemoModeBanner /> : null}
+          <div className="ff-task-heading"><div><h1>{record?.basicInfo?.name || (locale === 'zh' ? '检查' : 'Results')}</h1><p className="mt-2 text-[var(--ff-text-secondary)]">{[record?.basicInfo?.tumorType, record?.basicInfo?.stage].filter(Boolean).join(' · ')}</p></div></div>
           <ClinicalRecordNav active="labs" locale={locale} patientId={id} />
-          {record ? <Link className="my-3 inline-flex min-h-[44px] items-center rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-4 text-sm font-semibold" to={productPath(`/app?patient=${encodeURIComponent(id)}`)}>{locale === 'zh' ? '为当前患者上传化验报告' : 'Upload this patient’s lab report'}</Link> : null}
+          {record ? <Button variant="outline" asChild className="my-3"><Link to={productPath(`/add?patient=${encodeURIComponent(id)}&task=labs`)}>{locale === 'zh' ? '为当前患者上传化验报告' : 'Upload this patient’s lab report'}</Link></Button> : null}
           <LabAnalyticsDashboard
             isLoading={resource.isLoading}
             labResults={labResults}
             loadError={loadError}
             onRetry={resource.reload}
-            uploadHref={productPath(`/app?patient=${encodeURIComponent(id)}`)}
+            uploadHref={productPath(`/add?patient=${encodeURIComponent(id)}&task=labs`)}
             theme={theme}
           />
         </div>

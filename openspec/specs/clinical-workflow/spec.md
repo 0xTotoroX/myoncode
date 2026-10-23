@@ -27,7 +27,7 @@ The system SHALL select the latest dated reading per patient and indicator befor
 - **THEN** the earlier plan no longer appears as the current reminder
 
 ### Requirement: Keep clinical forms recoverable and readable
-The system SHALL provide labelled controls, calendar-date validation, retryable loading errors, preserved inputs after failed saves, explicit deletion confirmation and patient-scoped navigation. V3 primary action text SHALL remain readable across all preset colors and hover states.
+The system SHALL provide labelled controls, calendar-date validation, retryable loading errors, preserved inputs after failed saves, explicit deletion confirmation and patient-scoped navigation. Primary action text SHALL remain readable across all preset colors and hover states.
 
 #### Scenario: Local morning entry
 - **WHEN** a user creates a visit before 08:00 in Asia/Shanghai
@@ -39,12 +39,26 @@ The system SHALL provide labelled controls, calendar-date validation, retryable 
 
 #### Scenario: Review a long record
 - **WHEN** a record includes many lab indicators
-- **THEN** the treatment timeline precedes the full lab table and AI analysis in the dossier
+- **THEN** the patient context, treatment history and relevant readings remain easy to find and read; section order follows the current information architecture
 
 #### Scenario: Open sharing when needed
 - **WHEN** the user opens a real or demo dossier
-- **THEN** sharing controls are initially collapsed, with a short label and an explicit expansion action above the clinical content
+- **THEN** sharing remains discoverable and requires explicit user action; its placement and presentation follow the current design
 
 #### Scenario: Enter a symptom on a narrow screen
 - **WHEN** the user opens the symptom form
-- **THEN** the full preset list is available through an expandable control, leaving core fields directly accessible
+- **THEN** the full preset list and core fields remain available without obscuring patient context or required actions
+
+
+### Requirement: Visit preparation uses saved facts
+The system SHALL provide a patient-scoped date range for preparing a visit from saved lab results, intersecting symptom episodes and prior follow-up records.
+
+#### Scenario: Prepare visit material
+- **WHEN** saved sources load successfully for the selected patient and range
+- **THEN** the system SHALL show dates, recorded values, units and available reference ranges, symptom details and visit conclusions
+- **AND** the user SHALL be able to copy the summary or open the complete record export preview
+- **AND** the summary SHALL NOT invent medical interpretations or silently become a separately persisted clinical fact
+
+#### Scenario: A source fails
+- **WHEN** a required source cannot load
+- **THEN** the system SHALL provide retry and SHALL NOT label incomplete data as an empty or normal result

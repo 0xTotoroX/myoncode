@@ -1,24 +1,26 @@
 # changes/
 > L2 | 父级: [AGENTS.md](../../AGENTS.md)
 
-先读 [阅读入口](../README.md) 区分清单进度；未归档不等于仍在实施，已勾选不等于产品已发布。本文保留各合同的职责定位。
+先读 [阅读入口](../README.md) 区分清单进度；未归档不等于仍在实施，已勾选不等于产品已发布。本文保留各合同的职责定位。2026-10-24 已撤销历史视觉方案对新设计的约束；登录叙事、平面阅读、V3 动效与旧创作说明弹层四份方案已移入 archive，固定外观条款不再作为活动合同。
 
 成员清单
-complete-saas-user-workflows/: 十部分任务书下的化验审核、失败恢复、完整导出、诊断脱敏、捐赠原子状态、Demo 与云端验收合同；正式布局等待用户选择。
+integrate-ai-native-workspace/: 首轮接入的未完成能力清单，保留显式患者选择与人工确认后事务保存；旧首页规定已归档，整体结构已采纳，实施证据统一见 docs/design/INTEGRATION.md。
+complete-saas-user-workflows/: 十部分任务书下的化验审核、失败恢复、完整导出、诊断脱敏、捐赠原子状态、Demo 与云端验收合同；正式布局以已采纳任务结构为准，云端/真实服务待办继续保留。
 self-host-supabase/: 自建后端准备已整合；SMTP/OAuth、当前 schema/functions 验收与正式切换仍待完成。
-add-scroll-story-landing/: 未归档变更合同，定义 /login 纵向滚动叙事落地页、自有原生滚动进度绑定（历史 GSAP 取证保留）、非 pin 分层推进、登录页 Demo CTA 移除与 reduced-motion 降级边界
-fix-authenticated-empty-navigation/: 未归档变更合同，定义已登录/匿名空工作区不得把病历或统计入口降级到公开 `/demo/*`、需禁用入口并显示“先提取”说明、公开 Demo 壳层闭环保持不变的边界
-calm-record-reading-surface/: 未归档变更合同，定义 `/record/:id` 与 `/demo/record` 的安静临床档案阅读层级、文字页签、次级分享 disclosure、真实能力保留与装饰性 AI/system 认证清理边界
-refine-product-motion-feedback/: 未归档的正式产品动效合同，保持 V3 视觉不变，收敛 route/stagger、control press、tab switch 与 icon swap 的时长、组合、性能和 reduced-motion 边界
+fix-authenticated-empty-navigation/: 未归档变更合同，定义已登录/匿名空工作区不得把病历或统计入口降级到公开 `/demo/*`、真实空态/选择且不得默认写入未指定患者、公开 Demo 壳层闭环保持不变的边界
 default-background-audio-paused/: 未归档的背景音乐默认静音合同，定义首次打开保持暂停、已保存播放意图恢复与历史偏好兼容边界
 
 add-account-profiles/: 未归档的账户档案合同，定义 profiles schema（007 迁移 + 自动建档触发器）、profile-settings 客户端读写、/settings 账户设置页与缺表降级边界
 
-remove-private-origin-story-content/: 未归档的隐私清理合同，定义创作初衷只保留公开正文与末尾纯文本来源、使用 V3 临床档案阅读弹层、清除旧 WebGL 羊皮纸路径、历史净化与原生壳静态资源刷新
 upgrade-dependencies-and-ci-tools/: main 已合入的依赖/CI 升级合同与验收记录；整合保留升级成果，同时维护 SaaS 的新增依赖和 AGENTS.md 单入口。
 
 <details>
 <summary>历史变更地图（按需展开）</summary>
+
+archive/2026-10-24-superseded-add-scroll-story-landing/: 原方案和历史验收原文；已被整体重规划取代，未重新应用旧视觉delta。
+archive/2026-10-24-superseded-calm-record-reading-surface/: 原方案和历史验收原文；已被整体重规划取代，未重新应用旧视觉delta。
+archive/2026-10-24-superseded-refine-product-motion-feedback/: 原方案和历史验收原文；已被整体重规划取代，未重新应用旧视觉delta。
+archive/2026-10-24-superseded-remove-private-origin-story-content/: 原方案和历史验收原文；已被整体重规划取代，未重新应用旧视觉delta。
 
 archive/2026-10-02-harden-record-integrity-and-simplify/: 已完成并归档的病历/报告事务、授权码分享、配额、状态修复、代码精简及独立设计交付；当前行为见 record-integrity baseline，新视觉仍待确认。
 archive/2026-10-02-superseded-refresh-product-visual-system-v4/: 废弃 V4 候选的历史证据；未应用其 delta，预览代码已移除。

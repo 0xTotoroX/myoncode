@@ -89,3 +89,12 @@
 - **WHEN** 用户位于 Demo 统计页
 - **THEN** 侧栏病历入口 SHALL 指向 Demo 病历页
 - **AND** 侧栏统计入口 SHALL 指向 Demo 统计页
+
+
+### Requirement: Demo follows the adopted task structure
+The system SHALL expose `/demo/home`, `/demo/patients`, `/demo/add` and patient-scoped record/check/symptom/follow-up routes while preserving existing Demo aliases.
+
+#### Scenario: Initial page boot
+- **WHEN** a Demo route or its legacy alias first loads
+- **THEN** both the HTML theme bootstrap and application providers SHALL avoid reading or writing real preference storage
+- **AND** fixtures and drafts SHALL stay in the Demo memory session

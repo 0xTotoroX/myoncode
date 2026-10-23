@@ -1,9 +1,11 @@
 /**
- * [INPUT]: 选中指标、图表范围/日期状态、主题及选择回调。
+ * [INPUT]: 共享 UI 控件、Lucide SVG；选中指标、图表范围/日期状态、主题及选择回调。
  * [OUTPUT]: LabTrendPanel：趋势工具栏、可拖动 SVG 与等价读数表。
  * [POS]: components/analytics 的趋势展示层，图表交互和 SVG 导出通过独立边界实现。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md。
  */
+import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
 import { Download } from 'lucide-react'
 import { SectionSurface } from '@/components/system/surfaces'
 import type { Theme } from '@/lib/theme'
@@ -66,7 +68,7 @@ export function LabTrendPanel({ theme, ...state }: Props) {
               <div aria-label="选择时间点显示方式" className="inline-flex min-h-11 items-center overflow-hidden rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)]">
                 <span className="px-3 text-[var(--ff-text-muted)]">时间点：</span>
                 {timeLabelDisplayOptions.map((option) => (
-                  <button
+                  <Button variant="outline"
                     aria-label={`时间点显示：${option.label}`}
                     aria-pressed={timeLabelDisplay === option.value}
                     className={cn(
@@ -78,13 +80,13 @@ export function LabTrendPanel({ theme, ...state }: Props) {
                     type="button"
                   >
                     {option.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <div aria-label="选择趋势数据范围" className="inline-flex min-h-11 items-center overflow-hidden rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)]">
                 <label className="inline-flex min-h-11 items-center gap-2 px-3">
                   <span>最近</span>
-                  <select
+                  <NativeSelect
                     aria-label="选择趋势数据范围"
                     className="bg-transparent font-[var(--ff-font-mono)] text-[var(--ff-text-primary)] outline-none"
                     onChange={(event) => setSelectedPointLimit(Number(event.target.value))}
@@ -93,29 +95,29 @@ export function LabTrendPanel({ theme, ...state }: Props) {
                     {Array.from({ length: maxPointLimit }, (_, index) => index + 1).map((option) => (
                       <option key={option} value={option}>{option}</option>
                     ))}
-                  </select>
+                  </NativeSelect>
                   <span>次数据</span>
                 </label>
-                <button
+                <Button variant="outline"
                   className="min-h-11 border-l border-[var(--ff-border-default)] px-3 font-bold text-[var(--ff-text-secondary)] hover:text-[var(--ff-accent-text)]"
                   disabled={!latestSeriesYear}
                   onClick={() => setSelectedPointLimit(latestYearPointLimit)}
                   type="button"
                 >
                   {latestSeriesYear ? `${latestSeriesYear} 年` : '无日期'}
-                </button>
-                <button
+                </Button>
+                <Button variant="outline"
                   className="min-h-11 border-l border-[var(--ff-border-default)] px-3 font-bold text-[var(--ff-text-secondary)] hover:text-[var(--ff-accent-text)]"
                   onClick={() => setSelectedPointLimit(maxPointLimit)}
                   type="button"
                 >
                   全部
-                </button>
+                </Button>
               </div>
-              <button className="inline-flex min-h-11 items-center gap-1 rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-[var(--ff-text-secondary)] hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)] disabled:cursor-not-allowed disabled:opacity-50" disabled={visibleSeriesPoints.length < 2} onClick={() => exportLabChart(chartScrollRef.current?.querySelector<SVGSVGElement>('svg[aria-label="选中指标趋势折线图"]'), selectedRow.itemName)} type="button">
-                <Download aria-hidden="true" className="h-4 w-4" strokeWidth={2.2} />
+              <Button variant="outline" className="inline-flex min-h-11 items-center gap-1 rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-[var(--ff-text-secondary)] hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)] disabled:cursor-not-allowed disabled:opacity-50" disabled={visibleSeriesPoints.length < 2} onClick={() => exportLabChart(chartScrollRef.current?.querySelector<SVGSVGElement>('svg[aria-label="选中指标趋势折线图"]'), selectedRow.itemName)} type="button">
+                <Download aria-hidden="true" className="h-4 w-4" />
                 导出图表
-              </button>
+              </Button>
             </div>
           </div>
           <div className="relative shrink-0">

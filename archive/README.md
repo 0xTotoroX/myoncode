@@ -11,7 +11,7 @@
 - [历史设计系统](../docs/design/archive/product-reference/design-system.md)
 - [历史 Stitch 页面映射](../docs/design/archive/product-reference/stitch-screen-mapping.md)
 
-这些是先前恢复后的资料；本轮已统一分类到 [docs/design/archive](../docs/design/archive/README.md)，当前交接材料单独位于 [current](../docs/design/current/README.md)。恢复时的旧路径/哈希保留在本目录清单，本轮移动映射见 [relocation-manifest.json](../docs/design/archive/relocation-manifest.json)。25 份原本未跟踪的 .qa 图片也已恢复本地并保持 Git 忽略。所有 121 份资料内容均按归档清单核对 SHA-256；旧 CLAUDE.md 不恢复为活动指令，继续使用 AGENTS.md。另一 session 的 B 方案和 A/B 对比 Demo 原件保持原位置，四份交付已复制到设计历史区供集中查阅；Open Design 仍为本地独立工具。
+这些是先前恢复后的资料；本轮已统一分类到 [docs/design/archive](../docs/design/archive/README.md)，首轮交接材料现归档于 [历史输入包](../docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/README.md)。恢复时的旧路径/哈希保留在本目录清单，本轮移动映射见 [relocation-manifest.json](../docs/design/archive/relocation-manifest.json)。25 份原本未跟踪的 .qa 图片也已恢复本地并保持 Git 忽略。所有 121 份资料内容均按归档清单核对 SHA-256；旧 CLAUDE.md 不恢复为活动指令，继续使用 AGENTS.md。另一 session 的 B 方案和 A/B 对比 Demo 原件保持原位置，四份交付已复制到设计历史区供集中查阅；Open Design 仍为本地独立工具。
 
 ## 保留的本地恢复备份
 

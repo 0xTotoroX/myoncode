@@ -17,8 +17,11 @@ vi.mock('@/lib/auth', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
   useAuth: () => ({ isAuthenticated: account.signedIn, isAuthReady: true, isSigningOut: false, authError: null, signOut: vi.fn(), user: account.signedIn ? { id: 'synthetic-owner', email: 'owner@example.test' } : null }),
 }))
+vi.mock('@/lib/workspace/session', () => ({ WorkspaceSessionProvider: ({ children }: { children: ReactNode }) => children }))
+vi.mock('@/routes/home-page', () => ({ HomePage: () => <><p>Home probe</p><Link to="/dashboard">Open overview</Link></> }))
 vi.mock('@/components/privacy-gate', () => ({ PrivacyGate: ({ children }: { children: ReactNode }) => children }))
 vi.mock('@/routes/login-page', () => ({ LoginPage: () => <p>Login probe</p> }))
+vi.mock('@/routes/workspace-page', () => ({ WorkspacePage: () => <><p>Workspace probe</p><Link to="/dashboard">Open overview</Link></> }))
 vi.mock('@/routes/dashboard-page', () => ({ DashboardPage: () => <Link to="/record/synthetic-patient">Open patient</Link> }))
 vi.mock('@/routes/record-page', () => ({ RecordPage: () => <PatientProbe /> }))
 vi.mock('@/routes/lab-analytics-page', () => ({ LabAnalyticsPage: () => <p>Analytics {useParams().id}</p> }))
@@ -48,12 +51,23 @@ describe('Router 7 application boundaries', () => {
   it('keeps the authenticated landing and patient-scoped links connected', async () => {
     account.signedIn = true
     open('/')
+    await screen.findByText('Home probe')
+    expect(window.location.pathname).toBe('/home')
+    await userEvent.click(screen.getByText('Open overview'))
+    expect(window.location.pathname).toBe('/dashboard')
     await userEvent.click(await screen.findByText('Open patient'))
     await screen.findByText('Patient synthetic-patient')
     expect(window.location.pathname).toBe('/record/synthetic-patient')
     await userEvent.click(screen.getByText('Open analytics'))
     await screen.findByText('Analytics synthetic-patient')
     expect(window.location.pathname).toBe('/analytics/synthetic-patient')
+  })
+
+  it('redirects an authenticated login entry to the workspace', async () => {
+    account.signedIn = true
+    open('/login')
+    await screen.findByText('Home probe')
+    expect(window.location.pathname).toBe('/home')
   })
 
   it('keeps capability sharing public without an account', async () => {

@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - 'codex/**'
   workflow_dispatch:
   pull_request:
     branches:
@@ -14,6 +13,10 @@ on:
       - edited
       - synchronize
       - reopened
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate-pr-title:
@@ -78,26 +81,24 @@ jobs:
       - name: Run isolated database behavior checks
         run: npm run test:database
 
+      - name: Run complete tests
+        if: github.event_name == 'pull_request'
+        run: npm test
+
       - name: Run tests with coverage
+        if: github.event_name != 'pull_request'
         run: npm run test:coverage
 
       - name: Upload coverage artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: coverage/
           retention-days: 14
 
-      - name: Build app
-        run: npm run build
-
-      - name: Setup Supabase CLI without deployment
-        uses: supabase/setup-cli@v3
-        with:
-          version: latest
-
-      - name: Verify Supabase CLI
-        run: supabase --version
+      - name: Build release-shaped frontend without deployment
+        run: npm run build:edgeone
 
       - name: Verify Wrangler and compile Pages Functions without deployment
         uses: cloudflare/wrangler-action@v4

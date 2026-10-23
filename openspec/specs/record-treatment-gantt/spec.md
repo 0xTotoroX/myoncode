@@ -3,26 +3,22 @@
 ## Purpose
 Define the record-page Gantt view that turns a PatientRecord's initial onset and treatment lines into a readable treatment-plan timeline without changing the persistence schema.
 ## Requirements
-### Requirement: Record page Gantt view toggle
-The system SHALL provide a `/record/:id` view switch that lets users choose between the existing dossier view and a treatment-line Gantt view.
+### Requirement: Treatment timeline remains available
+The system SHALL let users inspect a patient's treatment-line timeline alongside the other supported record views. Existing record deep links SHALL remain usable; the new information architecture may change the view entry and page composition.
 
 #### Scenario: Switch to Gantt view
 - **WHEN** a user opens `/record/:id` for a demo or real record
-- **THEN** the page SHALL expose a "档案视图 / 甘特图视图" view switch
-- **AND** selecting the Gantt option SHALL render the treatment-line Gantt view
+- **THEN** the user SHALL be able to reach the treatment-line timeline for that same record
+- **AND** selecting the timeline SHALL preserve the current patient and record data
 
-#### Scenario: Workspace does not show Gantt view
-- **WHEN** a user opens `/app`
-- **THEN** the workspace SHALL NOT render the record Gantt view switch
-
-### Requirement: Treatment plan renders as fixed-side, scrollable timeline
-The system SHALL render the Gantt view as a treatment-plan layout with left-side time/regimen/PFS rows, an independently scrollable horizontal timeline, and right-side supplemental information.
+### Requirement: Treatment plan keeps stage context readable
+The system SHALL show time, regimen, recorded PFS information and supplemental information with their treatment-stage context. Fixed left/right columns are a historical layout, not a requirement of the new design.
 
 #### Scenario: Initial onset and treatment lines
 - **WHEN** a record contains `initialOnset` and multiple `treatmentLines`
-- **THEN** the Gantt view SHALL render the initial onset as baseline row `00`
+- **THEN** the Gantt view SHALL distinguish initial onset from subsequent treatment lines
 - **AND** it SHALL render one row per treatment line in ascending `lineNumber`
-- **AND** each row SHALL keep the left and right clinical information visible while the timeline area scrolls horizontally
+- **AND** the relationship between stage information and duration bars SHALL remain understandable on narrow screens
 
 #### Scenario: Scrollable timeline interaction
 - **WHEN** a user focuses or drags the timeline area

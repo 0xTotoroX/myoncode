@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖共享 transitions.dev CSS 与正式路由源码。
- * [OUTPUT]: 对外提供共享产品动效合同的静态回归测试，约束 V3 保持、进入/按压/tab/icon 动效预算、reduced-motion 与路由组合边界。
+ * [OUTPUT]: 对外提供共享产品动效合同的静态回归测试，检查共享动效性能、reduced-motion 与路由组合边界。
  * [POS]: styles 的共享动效测试文件，避免把跨模块 motion contract 挤进单个页面测试文件。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
@@ -12,37 +12,9 @@ function readSource(relativePath: string) {
 }
 
 describe('shared product motion contract', () => {
-  it('keeps the V3 motion budget quiet, composable, and reduced-motion safe', () => {
+  it('supports reduced-motion without conflicting or persistent layer effects', () => {
     const source = readSource('./motion.css')
 
-    for (const motionClass of [
-      '.t-route-reveal',
-      '.t-stagger',
-      '.t-control-press',
-      '.t-accordion',
-      '.t-tab-switch',
-      '.t-gantt-grow',
-      '.t-popover',
-    ]) {
-      expect(source).toContain(motionClass)
-    }
-
-    expect(source).toContain('--route-reveal-dur: 340ms')
-    expect(source).toContain('--route-reveal-y: 10px')
-    expect(source).toContain('--stagger-dur: 320ms')
-    expect(source).toContain('--stagger-y: 8px')
-    expect(source).toContain('--stagger-step: 50ms')
-    expect(source).toContain('--control-press-dur: 140ms')
-    expect(source).toContain('--tab-switch-dur: 160ms')
-    expect(source).toContain('--icon-swap-dur: 170ms')
-    expect(source).toContain('--icon-swap-start-scale: 0.94')
-    expect(source).not.toContain('@keyframes t-tab-switch-pop')
-    expect(source).not.toContain('animation: t-tab-switch-pop')
-    expect(source).toContain('transform: scale(0.97)')
-    expect(source).toContain('border-color var(--tab-switch-dur) var(--tab-switch-ease)')
-    expect(source).not.toContain('.t-tab-switch-thumb')
-    expect(source).not.toContain('--tab-switch-slide-dur')
-    expect(source).toContain('transform: scale(var(--icon-swap-start-scale))')
     expect(source).toContain('@media (hover: hover) and (pointer: fine)')
 
     const routeKeyframeStart = source.indexOf('@keyframes t-route-reveal-in')
