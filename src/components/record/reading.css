@@ -59,3 +59,10 @@
 .record-share-actions { display:flex; flex-wrap:wrap; gap:10px; }
 .record-share-row { display:flex; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--border); padding-top:16px; font-size:14px; }
 .record-share-row span { display:block; color:var(--muted); margin-top:6px; }
+
+.record-export-dialog.modal { width:min(1120px,100%); padding:0; background:var(--surface-content); }
+.record-export-dialog .modal-head { position:sticky; top:0; z-index:24; flex-wrap:wrap; margin:0; padding:20px 28px; background:var(--surface-content); border-bottom:1px solid var(--border); }
+.record-export-dialog .modal-head h2 { flex:1; }
+.record-export-paper { padding:32px; background:var(--paper); color:var(--text); --text:#292d2f; --muted:#657078; --bg:#fff; --surface-content:#fff; --surface-reading:#fff; --surface-input:#f6f7f7; --border:#e1e5e6; }
+.record-export-paper [data-html2canvas-ignore] { display:none; }
+@media(max-width:600px) { .record-export-dialog .modal-head { padding:16px; gap:8px; } .record-export-paper { padding:24px 16px; } }

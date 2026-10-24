@@ -37,7 +37,7 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
     return () => observer.disconnect()
   }, [points.length])
   if (points.length < 2) {
-    return <div className="flex h-full items-center justify-center rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] text-sm font-semibold text-[var(--ff-text-secondary)]">需要更多读数才能形成趋势线</div>
+    return <div className="flex h-full items-center justify-center rounded-[var(--radius-note)] border border-[var(--border)] bg-[var(--surface-input)] text-sm font-semibold text-[var(--muted)]">需要更多读数才能形成趋势线</div>
   }
 
   const values = points.flatMap((point) => [point.value, point.referenceHigh, point.referenceLow].filter((value): value is number => value !== undefined))
@@ -118,21 +118,21 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
         style={{ height: svgHeight, marginBottom: -svgHeight, width: axisWidth }}
         viewBox={`0 0 ${axisWidth} ${svgHeight}`}
       >
-        <rect fill="var(--ff-surface-inset)" height={svgHeight} width={axisWidth} x="0" y="0" />
+        <rect fill="var(--surface-input)" height={svgHeight} width={axisWidth} x="0" y="0" />
         {ticks.map((tick) => {
           const y = yForValue(tick)
 
           return (
-            <text fill="var(--ff-text-muted)" fontSize="13" key={tick} textAnchor="end" x={axisWidth - 6} y={y + 4}>
+            <text fill="var(--muted)" fontSize="13" key={tick} textAnchor="end" x={axisWidth - 6} y={y + 4}>
               {formatNumber(tick)}
             </text>
           )
         })}
-        <line stroke="var(--ff-border-default)" x1={axisWidth - 1} x2={axisWidth - 1} y1={chartTop} y2={chartBottom} />
+        <line stroke="var(--border)" x1={axisWidth - 1} x2={axisWidth - 1} y1={chartTop} y2={chartBottom} />
       </svg>
       <svg
         aria-label="选中指标趋势折线图"
-        className="block rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)]"
+        className="block rounded-[var(--radius-note)] border border-[var(--border)] bg-[var(--surface-input)]"
         onClick={handleChartPointClick}
         role="img"
         style={{ height: svgHeight, width: '100%' }}
@@ -141,15 +141,15 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
         {referenceLow !== undefined && referenceHigh !== undefined ? (
           <g>
             <rect
-              fill="color-mix(in srgb, var(--ff-accent-success) 18%, transparent)"
+              fill="color-mix(in srgb, var(--clinical-success) 18%, transparent)"
               height={Math.max(4, yForValue(referenceLow) - yForValue(referenceHigh))}
               opacity="0.72"
               width={chartWidth}
               x={chartLeft}
               y={yForValue(referenceHigh)}
             />
-            <line stroke="var(--ff-text-muted)" strokeDasharray="6 6" strokeOpacity="0.62" x1={chartLeft} x2={chartRight} y1={yForValue(referenceHigh)} y2={yForValue(referenceHigh)} />
-            <line stroke="var(--ff-text-muted)" strokeDasharray="6 6" strokeOpacity="0.62" x1={chartLeft} x2={chartRight} y1={yForValue(referenceLow)} y2={yForValue(referenceLow)} />
+            <line stroke="var(--muted)" strokeDasharray="6 6" strokeOpacity="0.62" x1={chartLeft} x2={chartRight} y1={yForValue(referenceHigh)} y2={yForValue(referenceHigh)} />
+            <line stroke="var(--muted)" strokeDasharray="6 6" strokeOpacity="0.62" x1={chartLeft} x2={chartRight} y1={yForValue(referenceLow)} y2={yForValue(referenceLow)} />
           </g>
         ) : null}
         {ticks.map((tick) => {
@@ -157,27 +157,27 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
 
           return (
             <g key={tick}>
-              <line stroke="var(--ff-border-default)" strokeOpacity="0.55" x1={chartLeft} x2={chartRight} y1={y} y2={y} />
-              <text data-export-axis-label="true" display="none" fill="var(--ff-text-muted)" fontSize="13" textAnchor="end" x={axisWidth - 6} y={y + 4}>
+              <line stroke="var(--border)" strokeOpacity="0.55" x1={chartLeft} x2={chartRight} y1={y} y2={y} />
+              <text data-export-axis-label="true" display="none" fill="var(--muted)" fontSize="13" textAnchor="end" x={axisWidth - 6} y={y + 4}>
                 {formatNumber(tick)}
               </text>
             </g>
           )
         })}
-        <line stroke="var(--ff-border-default)" x1={chartLeft} x2={chartRight} y1={chartBottom} y2={chartBottom} />
-        <polyline fill="none" points={chartPoints} stroke="var(--ff-accent-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" />
+        <line stroke="var(--border)" x1={chartLeft} x2={chartRight} y1={chartBottom} y2={chartBottom} />
+        <polyline fill="none" points={chartPoints} stroke="var(--accent)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" />
         {highlightedCoordinates.length >= 2 ? (
           <g aria-label="连续上涨检查结果区间" data-rise-highlight="true" pointerEvents="none">
-            <polyline fill="none" points={highlightedPoints} stroke="var(--ff-critical)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.22" strokeWidth="12" />
-            <polyline fill="none" points={highlightedPoints} stroke="var(--ff-critical)" strokeDasharray="8 6" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" />
-            <rect fill="color-mix(in srgb, var(--ff-critical) 16%, var(--ff-surface-inset))" height="22" rx="11" stroke="color-mix(in srgb, var(--ff-critical) 62%, transparent)" width="86" x={highlightedLabelX - 43} y={highlightedLabelY - 16} />
-            <text fill="var(--ff-critical)" fontSize="13" fontWeight="800" textAnchor="middle" x={highlightedLabelX} y={highlightedLabelY - 1}>
+            <polyline fill="none" points={highlightedPoints} stroke="var(--danger)" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.22" strokeWidth="12" />
+            <polyline fill="none" points={highlightedPoints} stroke="var(--danger)" strokeDasharray="8 6" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" />
+            <rect fill="color-mix(in srgb, var(--danger) 16%, var(--surface-input))" height="22" rx="11" stroke="color-mix(in srgb, var(--danger) 62%, transparent)" width="86" x={highlightedLabelX - 43} y={highlightedLabelY - 16} />
+            <text fill="var(--danger)" fontSize="13" fontWeight="800" textAnchor="middle" x={highlightedLabelX} y={highlightedLabelY - 1}>
               连续上涨段
             </text>
             {highlightedCoordinates.map(({ point, x, y }) => (
               <g data-rise-highlight-date={point.date} key={`rise-${point.date}`}>
-                <circle cx={x} cy={y} fill="var(--ff-surface-inset)" r="9" stroke="var(--ff-critical)" strokeWidth="2.5" />
-                <circle cx={x} cy={y} fill="var(--ff-critical)" r="3.5" />
+                <circle cx={x} cy={y} fill="var(--surface-input)" r="9" stroke="var(--danger)" strokeWidth="2.5" />
+                <circle cx={x} cy={y} fill="var(--danger)" r="3.5" />
               </g>
             ))}
           </g>
@@ -198,14 +198,14 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
               tabIndex={0}
             >
               <rect fill="transparent" height="46" rx="8" width="68" x={x - 34} y={Math.max(chartTop, valueLabelY - 24)} />
-              <circle aria-label={`${point.date} ${formatValue(point.value, point.unit)} ${formatStatusLabel(point.status)}`} cx={x} cy={y} fill="var(--ff-accent-primary)" r="5" />
+              <circle aria-label={`${point.date} ${formatValue(point.value, point.unit)} ${formatStatusLabel(point.status)}`} cx={x} cy={y} fill="var(--accent)" r="5" />
               {!isSelected ? (
-                <text fill="var(--ff-accent-primary)" fontSize="13" fontWeight="700" textAnchor="middle" x={x} y={valueLabelY}>
+                <text fill="var(--accent)" fontSize="13" fontWeight="700" textAnchor="middle" x={x} y={valueLabelY}>
                   {formatNumber(point.value)}
                 </text>
               ) : null}
               {shouldShowDateLabel() ? (
-                <text fill="var(--ff-text-muted)" fontSize="12" pointerEvents="none" textAnchor="middle" x={x} y={dateLabelY}>
+                <text fill="var(--muted)" fontSize="12" pointerEvents="none" textAnchor="middle" x={x} y={dateLabelY}>
                   {point.date.slice(5)}
                 </text>
               ) : null}
@@ -222,13 +222,13 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
           tabIndex={0}
         >
           <rect fill="transparent" height="62" rx="10" width="72" x={selectedX - 36} y={selectedY - 40} />
-          <circle aria-label={`${selectedPoint.date} 当前定位点`} cx={selectedX} cy={selectedY} fill="none" r="10" stroke="var(--ff-accent-primary)" strokeWidth="2" />
-          <text fill="var(--ff-accent-primary)" fontSize="14" fontWeight="700" textAnchor="middle" x={selectedX} y={selectedY - 20}>
+          <circle aria-label={`${selectedPoint.date} 当前定位点`} cx={selectedX} cy={selectedY} fill="none" r="10" stroke="var(--accent)" strokeWidth="2" />
+          <text fill="var(--accent)" fontSize="14" fontWeight="700" textAnchor="middle" x={selectedX} y={selectedY - 20}>
             {formatNumber(selectedPoint.value)}
           </text>
         </g>
         {referenceLow !== undefined && referenceHigh !== undefined ? (
-          <text fill="var(--ff-text-secondary)" fontSize="12" textAnchor="end" x={chartRight} y={svgHeight - 12}>
+          <text fill="var(--muted)" fontSize="12" textAnchor="end" x={chartRight} y={svgHeight - 12}>
             参考范围 {formatNumber(referenceLow)}–{formatNumber(referenceHigh)} {latestPoint.unit}
           </text>
         ) : null}

@@ -2,15 +2,17 @@
 
 本文件是唯一当前设计合同。两个独立 Demo 的 DESIGN.md 只指向这里；组件 API、依赖规则和归档均从下表进入，不各自定义另一套“当前设计”。最新用户决定优先于本文与历史规范。
 
-2026-10-24 当前授权：在正式项目本地连续完成 Pearl 全产品改造与统一验收，不逐页请求批准，不推送、不发布。六阶段任务、17项能力映射与实际验证仅维护在 [INTEGRATION.md](docs/design/INTEGRATION.md)。公共源码、壳层和品牌已接入正式项目，页面内容正在按该清单重组，完成状态以证据为准。
+2026-10-24 当前授权：在正式项目本地连续完成 Pearl 全产品改造与统一验收，不逐页请求批准，不推送、不发布。六阶段任务、17项能力映射与实际验证仅维护在 [INTEGRATION.md](docs/design/INTEGRATION.md)。公共源码、壳层、品牌与全部任务页面已接入正式项目；旧运行 UI/CSS 已退出，六阶段本地实施与统一验证已完成，等待用户体验验收。
 
 | 内容 | 入口 |
 | --- | --- |
 | 公共源码 | [Pearl index.ts](src/design-system/index.ts) |
 | 组件和布局 API | [COMPONENTS.md](docs/design/COMPONENTS.md) |
 | 依赖职责、准入和替换规则 | [DEPENDENCIES.md](docs/design/DEPENDENCIES.md) |
-| 组件、布局、产品预览 | [组件](http://127.0.0.1:5188/?view=components) · [公共布局](http://127.0.0.1:5188/?view=layouts) · [产品预览](http://127.0.0.1:5190/) |
-| 本轮源码与参考归档 | [归档索引](../myoncode-interactive-demo/archive/README.md) |
+| 组件、布局、探索预览 | [组件](http://127.0.0.1:5188/?view=components) · [公共布局](http://127.0.0.1:5188/?view=layouts) · [产品预览](http://127.0.0.1:5190/) |
+| 正式 Web 本地验收 | [固定构建](http://127.0.0.1:4173/demo/home?patient=demo-relapsed) · [开发入口](http://127.0.0.1:5173/demo/home?patient=demo-relapsed) |
+| 退役正式源码与素材 | [归档与 SHA 清单](archive/retired-web-ui-20261024/README.md) |
+| 独立预览源码与参考归档 | [归档索引](../myoncode-interactive-demo/archive/README.md) |
 | 早期视觉与约束归档 | [历史索引](docs/design/archive/README.md) |
 | 正式产品结构、任务与接入状态 | [完整方案与唯一执行清单](docs/design/INTEGRATION.md) · [此前记录原文](docs/design/archive/2026-10-24-pearl-product-migration/README.md) |
 | RSI 与旧约束核对证据 | [本次清理记录及原文快照](docs/design/archive/2026-10-24-rsi-rule-cleanup/README.md) |
@@ -23,7 +25,7 @@
 
 按产品任务选择成熟、可维护的实现；Pearl 的组件封装和样式源码由项目掌控，第三方基础能力通过包依赖复用，不要求复制所有上游源码。统一设计语言，避免同一职责重复引入库。用户曾贴出的 shadcn/Nova、Lucide、Motion、分栏、拖拽和状态库清单只是选型例子，不是本项目的指定栈。
 
-**Pearl 决定视觉与布局，库承担具体能力。** 当前采用 React Aria 作为新设计的交互底座，Lucide 作为功能图标；表单、数据查询、图表等放在应用层。原正式项目的 Nova/Radix 是待适配现状，不是必须保留的设计约束。完整采用理由、当前落地位置、按需引入条件及替换规则只维护在[依赖表](docs/design/DEPENDENCIES.md)，这些都是可修订的工程决定，不是永久库名禁令。
+**Pearl 决定视觉与布局，库承担具体能力。** 当前采用 React Aria 作为新设计的交互底座，Lucide 作为功能图标；表单、数据查询、图表等放在应用层。原正式项目的 Nova/Radix 已完成交互替换并退出运行依赖，源码与许可保存在退役归档。完整采用理由、当前落地位置、按需引入条件及替换规则只维护在[依赖表](docs/design/DEPENDENCIES.md)，这些都是可修订的工程决定，不是永久库名禁令。
 
 当前基线可以演进。下文的颜色、几何、布局和库选型是已采纳的设计决定；业务含义、隐私、内容完整性和可访问性另有行为合同，不能因调整外观而丢失。
 

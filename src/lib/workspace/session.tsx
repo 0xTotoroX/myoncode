@@ -6,8 +6,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useBlocker, useLocation } from 'react-router-dom'
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
+import { Button, ConfirmationDialog } from '@/design-system'
 import { useLocale } from '@/lib/locale'
 import { isDemoPath } from '@/lib/demo-routes'
 import { useWorkspaceController } from './use-workspace-controller'
@@ -70,16 +69,13 @@ export function WorkspaceSessionProvider({ children }: { children: ReactNode }) 
   const taskHref = `/add${patientId ? `?patient=${encodeURIComponent(patientId)}` : ''}`
   return <WorkspaceSession.Provider value={{ ...controller, taskPatientId: patientId, taskHref, hasDraft, hasUnsaved, hasUncommittedFields: dirtyFields.size > 0, busy, setPageGuard, setFieldDirty }}>
     {children}
-    <AlertDialog open={blocker.state === 'blocked'}>
-      <AlertDialogContent>
-        <AlertDialogTitle>{locale === 'zh' ? busy ? '正在处理资料' : '还有未保存的资料' : busy ? 'Processing your information' : 'Unsaved information'}</AlertDialogTitle>
-        <AlertDialogDescription>{locale === 'zh' ? busy ? '请等待当前操作完成，再切换任务。' : '继续会丢弃当前任务的未保存内容。你可以先返回完成核对。' : busy ? 'Wait for the current operation before switching tasks.' : 'Continuing discards unsaved information in this task. Return to finish the review.'}</AlertDialogDescription>
+    <ConfirmationDialog isOpen={blocker.state === 'blocked'} onCancel={() => blocker.reset?.()} title={locale === 'zh' ? busy ? '正在处理资料' : '还有未保存的资料' : busy ? 'Processing your information' : 'Unsaved information'}>
+        <p>{locale === 'zh' ? busy ? '请等待当前操作完成，再切换任务。' : '继续会丢弃当前任务的未保存内容。你可以先返回完成核对。' : busy ? 'Wait for the current operation before switching tasks.' : 'Continuing discards unsaved information in this task. Return to finish the review.'}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <AlertDialogCancel asChild><Button variant="outline" onClick={() => blocker.reset?.()}>{locale === 'zh' ? '返回任务' : 'Return to task'}</Button></AlertDialogCancel>
-          {!busy ? <Button variant="destructive" onClick={() => { if (!pageDirty) controller.startNew(); blocker.proceed?.() }}>{locale === 'zh' ? '放弃并继续' : 'Discard and continue'}</Button> : null}
+          <Button autoFocus onPress={() => blocker.reset?.()}>{locale === 'zh' ? '返回任务' : 'Return to task'}</Button>
+          {!busy ? <Button kind="danger" onPress={() => { if (!pageDirty) controller.startNew(); blocker.proceed?.() }}>{locale === 'zh' ? '放弃并继续' : 'Discard and continue'}</Button> : null}
         </div>
-      </AlertDialogContent>
-    </AlertDialog>
+    </ConfirmationDialog>
   </WorkspaceSession.Provider>
 }
 

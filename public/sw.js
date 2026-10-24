@@ -8,27 +8,25 @@ const CORE_ASSETS = [...new Set([
   ...BUILD_ASSETS.map((entry) => `/${entry.url}`),
   APP_SHELL_URL,
   '/manifest.webmanifest',
-  '/icons/firefly-pwa-192.png',
-  '/icons/firefly-pwa-512.png',
-  '/icons/firefly-maskable-512.png',
+  '/icons/unicorn-192.png',
+  '/icons/unicorn-512.png',
+  '/icons/unicorn-maskable-512.png',
   '/icons/apple-touch-icon.png',
-  '/logo-island-lighthouse.ico',
+  '/favicon.svg',
+  '/brand/unicorn-sign.svg',
 ])]
 
 const STATIC_PATH_PREFIXES = [
   '/assets/',
   '/icons/',
-  '/login/',
 ]
 
 const STATIC_EXACT_PATHS = new Set([
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/logo-island-lighthouse.ico',
-  '/logo-island-lighthouse.png',
-  '/logo-island-lighthouse.svg',
-  '/logo-island-lighthouse.webp',
+  '/favicon.svg',
+  '/brand/unicorn-sign.svg',
 ])
 
 const SENSITIVE_SAME_ORIGIN_PREFIXES = [

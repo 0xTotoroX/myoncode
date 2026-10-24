@@ -12,7 +12,7 @@ export function RecordLoadFeedback({ isLoading, message, onRetry }: { isLoading:
   const { locale } = useLocale()
   return (
     <div className="my-6" role={isLoading ? 'status' : 'alert'}>
-      <p className="text-sm leading-6 text-[var(--ff-text-secondary)]">{isLoading ? getCopy(copy.clinicalWorkflow.loading, locale) : message}</p>
+      <p className="text-sm leading-6 text-[var(--muted)]">{isLoading ? getCopy(copy.clinicalWorkflow.loading, locale) : message}</p>
       {!isLoading ? (
         <Button className="mt-3" onPress={onRetry} type="button">
           {getCopy(copy.clinicalWorkflow.retry, locale)}

@@ -15,6 +15,16 @@
   --accent-hover: #2d4e4c;
   --accent-soft: #eaf1ef;
   --danger: #b42318;
+  --clinical-low: #175cd3;
+  --clinical-success: #18743f;
+  --clinical-warning: #805400;
+  --paper: #ffffff;
+  --accent-fill: #3c6260;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "SF Mono", ui-monospace, monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   --status-confirmed: #3c6260;
   --status-confirmed-soft: #eaf1ef;
   --sidebar: #f0f2ed;
@@ -93,6 +103,9 @@
   --accent-hover: #c5ded8;
   --accent-soft: #31413e;
   --danger: #ff8a80;
+  --clinical-low: #83b4ff;
+  --clinical-success: #6fcf97;
+  --clinical-warning: #e5b76a;
   --status-confirmed: #a9cbc3;
   --status-confirmed-soft: #31413e;
   --sidebar: #1d241f;

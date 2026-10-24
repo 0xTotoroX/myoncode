@@ -20,7 +20,7 @@ patient-record-list.tsx: Pearl平面病历列表；保留姓名、病种、更�
 
 clinical-record-nav.tsx: 历史患者子导航；主任务已由Pearl侧栏/Dock承接，F阶段核对消费者后退出。
 
-delete-record-button.tsx: Radix 删除确认，提供焦点管理、请求锁、失败重试和窄屏布局
+delete-record-button.tsx: Pearl/React Aria 删除确认，提供焦点管理、请求锁、失败重试和窄屏布局
 
 record-load-feedback.tsx: 共享加载和读取失败重试提示，避免把请求失败呈现为空记录
 

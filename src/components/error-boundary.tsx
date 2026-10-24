@@ -63,7 +63,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             {getCopy(copy.errorBoundary.action, locale)}
           </Button>
           {isDevelopment ? (
-            <pre className="mt-6 max-h-40 overflow-auto break-words border border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] p-3 text-left font-[var(--ff-font-mono)] text-xs text-[var(--ff-text-muted)]">
+            <pre className="mt-6 max-h-40 overflow-auto break-words border border-[var(--border)] bg-[var(--bg)] p-3 text-left font-[var(--font-mono)] text-xs text-[var(--muted)]">
               {getCopy(copy.errorBoundary.detail, locale)}: {error.message}
             </pre>
           ) : null}

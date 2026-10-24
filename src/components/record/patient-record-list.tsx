@@ -28,20 +28,20 @@ type PatientRecordListProps = {
   emptyActionHref?: string
 }
 
-const actionClass = 'inline-flex min-h-[44px] items-center rounded-[var(--ff-radius-sm)] px-3 text-sm font-semibold text-[var(--ff-accent-text)] hover:bg-[var(--ff-surface-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ff-accent-text)]'
+const actionClass = 'inline-flex min-h-[44px] items-center rounded-[var(--radius-field)] px-3 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--surface-input)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]'
 
 export function PatientRecordList({ records, locale, isLoading, hasError, hasMore, onLoadMore, onRetry, emptyActionHref = '/add' }: PatientRecordListProps) {
   return (
     <section aria-labelledby="records-heading" className="scroll-mt-24" id="records">
       <h2 className="sr-only" id="records-heading">{getCopy(copy.dashboard.recordsTitle, locale)}</h2>
       {records.length > 0 ? (
-        <ul className="mt-2 divide-y divide-[var(--ff-border-default)]">
+        <ul className="mt-2 divide-y divide-[var(--border)]">
           {records.map((record) => (
             <li className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4" key={record.id}>
               <div className="min-w-0 flex-1 basis-56 break-words">
                 <h3 className="text-lg font-semibold"><Link className="inline-flex min-h-11 items-center" to={record.overviewHref ?? record.recordHref}>{record.name?.trim() || getCopy(copy.dashboard.recordNameMissing, locale)}</Link></h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--ff-text-secondary)]">{record.tumorType?.trim() || getCopy(copy.dashboard.recordTumorTypeMissing, locale)}</p>
-                <p className="mt-1 text-sm text-[var(--ff-text-secondary)]">{getCopy(copy.dashboard.updatedLabel, locale)} <time dateTime={record.updatedAt}>{new Date(record.updatedAt).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}</time></p>
+                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{record.tumorType?.trim() || getCopy(copy.dashboard.recordTumorTypeMissing, locale)}</p>
+                <p className="mt-1 text-sm text-[var(--muted)]">{getCopy(copy.dashboard.updatedLabel, locale)} <time dateTime={record.updatedAt}>{new Date(record.updatedAt).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}</time></p>
               </div>
               <nav aria-label={record.name?.trim() || getCopy(copy.dashboard.recordNameMissing, locale)} className="-mx-3 flex shrink-0 flex-wrap gap-1">
                 <Link className={actionClass} to={record.recordHref}>{getCopy(copy.dashboard.viewRecord, locale)}</Link>
@@ -54,7 +54,7 @@ export function PatientRecordList({ records, locale, isLoading, hasError, hasMor
       ) : !isLoading && !hasError ? (
         <div className="py-6">
           <h3 className="text-lg font-semibold">{getCopy(copy.dashboard.emptyHeading, locale)}</h3>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ff-text-secondary)]">{getCopy(copy.dashboard.emptyDescription, locale)}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">{getCopy(copy.dashboard.emptyDescription, locale)}</p>
           <Link className={`${actionClass} mt-3 -ml-3`} to={emptyActionHref}>{getCopy(copy.dashboard.emptyAction, locale)}</Link>
         </div>
       ) : null}
@@ -64,7 +64,7 @@ export function PatientRecordList({ records, locale, isLoading, hasError, hasMor
           <Button kind="ghost" isDisabled={isLoading} onPress={onRetry} type="button">{getCopy(copy.dashboard.recordsRetry, locale)}</Button>
         </div>
       ) : null}
-      {isLoading ? <p className="mt-4 text-sm text-[var(--ff-text-secondary)]" role="status">{getCopy(copy.dashboard.recordsLoading, locale)}</p> : null}
+      {isLoading ? <p className="mt-4 text-sm text-[var(--muted)]" role="status">{getCopy(copy.dashboard.recordsLoading, locale)}</p> : null}
       {hasMore && !hasError ? <Button className="mt-3" isDisabled={isLoading} onPress={onLoadMore} type="button">{getCopy(copy.dashboard.recordsLoadMore, locale)}</Button> : null}
     </section>
   )

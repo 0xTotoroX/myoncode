@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { edgeoneMiddleware } from './edgeone-middleware'
 
-const code = edgeoneMiddleware(['/assets/app.js', '/assets/pdf.worker.mjs', '/icons/icon.png', '/source/index.html', '/source/archive.part-000001', '/licenses/LICENSE', '/login/coast.png'])
+const code = edgeoneMiddleware(['/assets/app.js', '/assets/pdf.worker.mjs', '/icons/icon.png', '/source/index.html', '/source/archive.part-000001', '/licenses/LICENSE', '/brand/unicorn-sign.svg'])
 const { middleware } = runInNewContext(`${code.replace(/export /g, '')};\n({ middleware })`, { URL, Response }) as { middleware: (context: { request: Request; next: () => Response }) => Response }
 
 function nextResponse() {
@@ -17,14 +17,30 @@ function nextResponse() {
 }
 
 describe('EdgeOne deployed route guard', () => {
-  it.each(['/api', '/api/missing', '/assets/missing.js', '/source/missing.tar.gz', '/licenses/missing', '/icons/missing.png', '/login/missing.png', '/assets/%E0%A4%A'])('returns an uncacheable 404 for %s without serving the SPA', path => {
+  it('serves the SPA for current task deep links and retained legacy links', () => {
+    const config = JSON.parse(readFileSync(new URL('../edgeone.json', import.meta.url), 'utf8')) as {
+      rewrites: Array<{ source: string; destination: string }>
+    }
+    const targets = new Map(config.rewrites.map(route => [route.source, route.destination]))
+    const redirects = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8')
+      .split('\n').filter(line => line && !line.startsWith('#')).map(line => line.split(/\s+/)[0])
+    for (const route of ['/home', '/patients', '/follow-up', '/add', '/record/:id/treatment', '/auth/reset-password', '/app', '/dashboard']) {
+      expect(targets.get(route), route).toBe('/index.html')
+      expect(redirects.some(rule => rule === route || (rule.endsWith('*') && route.startsWith(rule.slice(0, -1)))), route).toBe(true)
+    }
+    for (const route of ['/demo/home', '/demo/patients', '/demo/follow-up', '/demo/add', '/demo/record/:id/treatment']) {
+      expect(targets.get(route), route).toBe('/index.html')
+    }
+  })
+
+  it.each(['/api', '/api/missing', '/assets/missing.js', '/source/missing.tar.gz', '/licenses/missing', '/icons/missing.png', '/brand/missing.svg', '/login/missing.png', '/assets/%E0%A4%A'])('returns an uncacheable 404 for %s without serving the SPA', path => {
     const next = vi.fn(nextResponse)
     const response = middleware({ request: new Request(`https://site.test${path}`), next })
     expect(response.status).toBe(404)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(next).not.toHaveBeenCalled()
   })
-  it.each(['/login', '/login/', '/', '/app', '/demo/app', '/sw.js', '/manifest.webmanifest', '/source/index.html', '/source/archive.part-000001', '/licenses/LICENSE', '/login/coast.png'])('preserves pass-through and revalidation for %s', path => {
+  it.each(['/login', '/login/', '/', '/app', '/demo/app', '/sw.js', '/manifest.webmanifest', '/source/index.html', '/source/archive.part-000001', '/licenses/LICENSE', '/brand/unicorn-sign.svg'])('preserves pass-through and revalidation for %s', path => {
     const control = nextResponse()
     const next = vi.fn(() => control)
     const response = middleware({ request: new Request(`https://site.test${path}`), next })
@@ -52,7 +68,7 @@ describe('EdgeOne deployed route guard', () => {
     expect(response.headers.get('x-middleware-next')).toBe('1')
   })
 
-  it.each(['/icons/missing.png', '/%E0%A4%A'])('keeps the HEAD 404 for %s bodyless and uncacheable', async path => {
+  it.each(['/icons/missing.png', '/brand/missing.svg', '/%E0%A4%A'])('keeps the HEAD 404 for %s bodyless and uncacheable', async path => {
     const next = vi.fn(nextResponse)
     const response = middleware({ request: new Request(`https://site.test${path}`, { method: 'HEAD' }), next })
     expect(response.status).toBe(404)

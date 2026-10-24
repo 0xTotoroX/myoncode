@@ -104,7 +104,7 @@ describe('export-record helpers', () => {
     expect(root.parentElement).toBe(doc.body)
     expect(doc.querySelector('main')).toBeNull()
     expect(doc.documentElement.classList.contains('dark')).toBe(false)
-    expect(doc.documentElement.style.getPropertyValue('--ff-critical')).toBe('#B42318')
+    expect(doc.documentElement.style.getPropertyValue('--danger')).toBe('#B42318')
     expect(doc.head.querySelector('style')).toBeNull()
     expect(root.dataset.fireflyExportSnapshot).toBe('true')
     expect(root.style.width).toBe('960px')
@@ -115,6 +115,48 @@ describe('export-record helpers', () => {
     expect(child.style.animation).toBe('none')
     expect(element.parentElement?.tagName).toBe('MAIN')
     expect(element.style.cssText).toBe('')
+  })
+
+  it('waits for a delayed clone stylesheet before measuring or downloading', async () => {
+    const { doc, root } = createClone()
+    const link = doc.createElement('link')
+    link.rel = 'stylesheet'
+    doc.head.append(link)
+    vi.spyOn(link, 'sheet', 'get').mockReturnValue(null)
+    let releaseClone: (() => void) | undefined
+    const reachedClone = new Promise<void>(resolve => { releaseClone = resolve })
+    vi.mocked(html2canvas).mockImplementation(async (_element, options) => {
+      const prepared = options?.onclone?.(doc, root)
+      releaseClone?.()
+      await prepared
+      return canvas
+    })
+    const exporting = exportElementAsPng(element)
+    await reachedClone
+    expect(root.parentElement?.tagName).toBe('MAIN')
+    expect(click).not.toHaveBeenCalled()
+    link.dispatchEvent(new Event('load'))
+    await exporting
+    expect(root.parentElement).toBe(doc.body)
+    expect(click).toHaveBeenCalledOnce()
+  })
+
+  it('rejects a failed clone stylesheet without producing an unstyled download', async () => {
+    const { doc, root } = createClone()
+    const link = doc.createElement('link')
+    link.rel = 'stylesheet'
+    doc.head.append(link)
+    vi.spyOn(link, 'sheet', 'get').mockReturnValue(null)
+    vi.mocked(html2canvas).mockImplementation(async (_element, options) => {
+      const prepared = options?.onclone?.(doc, root)
+      link.dispatchEvent(new Event('error'))
+      await prepared
+      return canvas
+    })
+    await expect(exportElementAsPdf(element)).rejects.toThrow('Unable to load export stylesheet.')
+    expect(save).not.toHaveBeenCalled()
+    expect(click).not.toHaveBeenCalled()
+    expect(root.parentElement?.tagName).toBe('MAIN')
   })
 
   it('compresses page slices and moves a treatment block intact to the next page', async () => {

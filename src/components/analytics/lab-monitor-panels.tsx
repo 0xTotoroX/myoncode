@@ -36,12 +36,12 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
   return (
     <div className="lab-monitors">
       <section>
-        <h2 className="font-[var(--ff-font-display)] text-xl font-black tracking-normal">最近异常读数</h2>
+        <h2 className="font-[var(--font-sans)] text-xl font-black tracking-normal">最近异常读数</h2>
         <div className={cn('mt-4 overflow-x-auto', scrollAreaClass)}>
           {abnormalReadings.length > 0 ? (
             <table className="min-w-full border-collapse text-left text-sm">
-              <thead className="sticky top-0 z-10 bg-[var(--ff-surface-panel)] text-sm font-semibold text-[var(--ff-text-muted)]">
-                <tr className="border-b border-[var(--ff-border-default)]">
+              <thead className="sticky top-0 z-10 bg-[var(--surface-content)] text-sm font-semibold text-[var(--muted)]">
+                <tr className="border-b border-[var(--border)]">
                   <th className="py-2 pr-3">指标</th>
                   <th className="py-2 pr-3">数值</th>
                   <th className="py-2 pr-3">参考范围</th>
@@ -52,7 +52,7 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
                 {abnormalReadings.map((reading) => (
                   <tr
                     aria-label={`查看 ${LAB_CATEGORY_LABELS[reading.category]} ${reading.itemName} 趋势图`}
-                    className={cn('border-b border-[var(--ff-border-default)]', monitorRowClass)}
+                    className={cn('border-b border-[var(--border)]', monitorRowClass)}
                     key={`${reading.category}:${reading.itemCode}:${reading.testDate}`}
                     onClick={() => selectIndicator(reading.category, reading.itemCode, true)}
                     onKeyDown={(event) => handleMonitorRowKeyDown(event, reading.category, reading.itemCode)}
@@ -70,18 +70,18 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
               </tbody>
             </table>
           ) : (
-            <div className="rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] p-3 text-sm font-semibold text-[var(--ff-text-secondary)]">当前最近一次检查未发现可计算异常指标</div>
+            <div className="rounded-[var(--radius-field)] border border-[var(--border)] bg-[var(--surface-input)] p-3 text-sm font-semibold text-[var(--muted)]">当前最近一次检查未发现可计算异常指标</div>
           )}
         </div>
       </section>
 
       <section>
-        <h2 className="font-[var(--ff-font-display)] text-xl font-black tracking-normal text-[var(--ff-accent-text)]">肿瘤标志物连续上涨提醒</h2>
+        <h2 className="font-[var(--font-sans)] text-xl font-black tracking-normal text-[var(--accent)]">肿瘤标志物连续上涨提醒</h2>
         <div className={cn('mt-4 overflow-x-auto', scrollAreaClass)}>
           {riseAlerts.length > 0 ? (
             <table className="min-w-full border-collapse text-left text-sm">
-              <thead className="sticky top-0 z-10 bg-[var(--ff-surface-panel)] text-sm font-semibold text-[var(--ff-text-muted)]">
-                <tr className="border-b border-[var(--ff-border-default)]">
+              <thead className="sticky top-0 z-10 bg-[var(--surface-content)] text-sm font-semibold text-[var(--muted)]">
+                <tr className="border-b border-[var(--border)]">
                   <th className="py-2 pr-3">指标</th>
                   <th className="py-2 pr-3">最近三次结果</th>
                   <th className="py-2 pr-3">连续上涨</th>
@@ -93,9 +93,9 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
                   <tr
                     aria-label={`查看 肿瘤标志物 ${alert.itemName} 趋势图并标出连续上涨段`}
                     className={cn(
-                      'border-b border-[var(--ff-border-default)]',
+                      'border-b border-[var(--border)]',
                       monitorRowClass,
-                      highlightedRiseWindow?.itemCode === alert.itemCode ? 'bg-[color-mix(in_srgb,var(--ff-critical)_10%,transparent)]' : null,
+                      highlightedRiseWindow?.itemCode === alert.itemCode ? 'bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]' : null,
                     )}
                     key={alert.itemCode}
                     data-rise-alert-code={alert.itemCode}
@@ -120,7 +120,7 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
               </tbody>
             </table>
           ) : (
-            <div className="rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] p-3 text-sm font-semibold text-[var(--ff-text-secondary)]">暂无满足连续两次上涨超过 20% 的肿瘤标志物</div>
+            <div className="rounded-[var(--radius-field)] border border-[var(--border)] bg-[var(--surface-input)] p-3 text-sm font-semibold text-[var(--muted)]">暂无满足连续两次上涨超过 20% 的肿瘤标志物</div>
           )}
         </div>
       </section>

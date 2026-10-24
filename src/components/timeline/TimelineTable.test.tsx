@@ -46,7 +46,7 @@ describe('TimelineTable inline editing contract', () => {
     expect(markup).toContain('初次免疫组化结果')
     expect(markup).toContain('[overflow-wrap:anywhere]')
     expect(markup).toContain('whitespace-pre-wrap')
-    expect(markup).toContain('var(--ff-timeline-text-body)')
+    expect(markup).toContain('var(--text)')
     expect(markup).not.toContain('INITIAL_ONSET')
     expect(markup).not.toContain('LINE_01')
     expect(markup).not.toMatch(/text-\[(?:9|10|11)px\]|truncate|line-clamp/)

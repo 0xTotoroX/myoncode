@@ -10,3 +10,5 @@
 
 - public-layout.tsx：公开页的品牌/本地偏好与Pearl PublicLayout适配，不读账号/患者。
 - account.css：账户分区、模型/用量与数据操作排列；颜色/材质消费Pearl。
+
+- product-layout.dom.test.tsx：主目的地、患者上下文、添加、账户退出、焦点恢复、音乐/反馈和 Demo 偏好隔离。

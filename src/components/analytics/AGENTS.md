@@ -9,7 +9,7 @@ lab-trend-panel.tsx: 趋势工具栏、SVG 图表与等价读数表；工具栏�
 use-lab-chart-navigation.ts: 图表/表格双向日期定位、键盘滚动、指针拖动和拖动结束误选抑制。
 lab-chart-export.ts: 独立 SVG 导出，内嵌主题与连续上涨状态色，恢复冻结坐标轴文字且不修改页面原图。
 lab-monitor-panels.tsx: 最近异常与肿瘤连续上涨提醒表，键盘/点击回选趋势；临床语义及计算保持在 lib。
-lab-analytics-controls.tsx: 分类顺序、默认指标与范围、滚动行样式、Pearl摘要卡；旧拖动提示待无消费者退出。
+lab-analytics-controls.tsx: 分类顺序、默认指标与范围、滚动行样式、Pearl摘要卡；无消费者的旧拖动提示已退出。
 lab-analytics-format.tsx: 状态文案、数值/比例格式化、状态标签与上涨比例标签。
 lab-trend-chart.tsx: 横向 SVG 趋势图，按数值宽度冻结 Y 轴、参考范围、点选择、连续上涨高亮、拖动误选抑制和时间标签。
 demo-lab-analytics.ts: 统一虚构 fixture 的默认病历导出和明确标注的固定 AI 预览。

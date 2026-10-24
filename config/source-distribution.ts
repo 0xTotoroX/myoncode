@@ -21,7 +21,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => (
 const rootFiles = new Set([
   'AGENTS.md', 'LICENSE', 'LICENSING.md', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README.en.md',
   'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'package.json', 'package-lock.json',
-  'index.html', 'tsconfig.json', 'eslint.config.js', 'components.json', 'capacitor.config.ts',
+  'index.html', 'tsconfig.json', 'eslint.config.js', 'capacitor.config.ts',
   'wrangler.jsonc', 'edgeone.json', '.gitignore', '.env.local.example', '.dev.vars.example', 'supabase/config.toml',
   'ops/self-hosted/.env.example',
 ])

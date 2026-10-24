@@ -24,11 +24,11 @@ export const statusArrow: Record<LabTrendStatus, string> = {
 }
 
 const statusToneClass: Record<LabTrendStatus, string> = {
-  high: 'text-[var(--ff-critical)]',
-  low: 'text-[var(--ff-low)]',
-  normal: 'text-[var(--ff-accent-success)]',
-  'persistent-high': 'text-[var(--ff-critical)]',
-  'reference-missing': 'text-[var(--ff-text-muted)]',
+  high: 'text-[var(--danger)]',
+  low: 'text-[var(--clinical-low)]',
+  normal: 'text-[var(--clinical-success)]',
+  'persistent-high': 'text-[var(--danger)]',
+  'reference-missing': 'text-[var(--muted)]',
 }
 
 export function formatNumber(value: number) {
@@ -76,10 +76,10 @@ export function StatusLabel({ compact = false, status }: { compact?: boolean; st
   return (
     <span aria-label={statusText[status]} className={cn('inline-flex items-center gap-1 font-semibold', statusToneClass[status])}>
       {compact ? (
-        <span aria-hidden="true" className="font-[var(--ff-font-mono)]">{compactStatusMark(status)}</span>
+        <span aria-hidden="true" className="font-[var(--font-mono)]">{compactStatusMark(status)}</span>
       ) : (
         <>
-          {statusArrow[status] ? <span aria-hidden="true" className="font-[var(--ff-font-mono)]">{statusArrow[status]}</span> : null}
+          {statusArrow[status] ? <span aria-hidden="true" className="font-[var(--font-mono)]">{statusArrow[status]}</span> : null}
           {statusText[status]}
         </>
       )}
@@ -89,8 +89,8 @@ export function StatusLabel({ compact = false, status }: { compact?: boolean; st
 
 export function RiseRatioLabel({ children }: { children: string }) {
   return (
-    <span className="inline-flex items-center gap-1 font-semibold text-[var(--ff-critical)]">
-      <span aria-hidden="true" className="font-[var(--ff-font-mono)]">↑</span>
+    <span className="inline-flex items-center gap-1 font-semibold text-[var(--danger)]">
+      <span aria-hidden="true" className="font-[var(--font-mono)]">↑</span>
       {children}
     </span>
   )

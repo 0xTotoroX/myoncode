@@ -60,8 +60,8 @@ describe('LabAnalyticsDashboard', () => {
     expect(markup).toContain('参考范围')
     expect(markup).toContain('↑')
     expect(markup).toContain('↓')
-    expect(markup).toContain('text-[var(--ff-critical)]')
-    expect(markup).toContain('text-[var(--ff-low)]')
+    expect(markup).toContain('text-[var(--danger)]')
+    expect(markup).toContain('text-[var(--clinical-low)]')
   })
 
   it('makes monitor rows selectable so they can drive the trend chart', () => {

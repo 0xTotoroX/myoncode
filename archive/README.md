@@ -25,3 +25,5 @@
 旧副本的 95 份历史指令保持 .snapshot 名称，恢复映射见[迁移清单](legacy-projects/Firefly-Isle-desktop-20261004-195835.manifest.json)。当前开发入口为本目录父级的 main，项目位于文稿 Projects；旧副本不覆盖当前源码，构建产物和缓存不安装回活动目录。
 
 备份载荷保持本地且被 Git 忽略，索引和维护地图可随 Git 保存。原 Documents 的额外备份继续保留。清理备份已排除潜在凭据，凭据文件未读取、复制或修改。
+
+2026-10-24 Web 退役源码与素材：[retired-web-ui-20261024](retired-web-ui-20261024/README.md)，包含字节快照和SHA清单，随Git保留；不同于上面的本地恢复压缩包，不能作为活动指令或运行输入。

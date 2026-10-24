@@ -57,17 +57,17 @@ const copy = {
 
 function getStatusClass(status: LabTrendStatus) {
   if (status === 'persistent-high') {
-    return 'border-[var(--ff-critical)] bg-[var(--ff-surface-warning)] text-[var(--ff-critical)]'
+    return 'border-[var(--danger)] bg-[var(--amber-bg)] text-[var(--danger)]'
   }
 
-  if (status === 'high') return 'border-[var(--ff-critical)] text-[var(--ff-critical)]'
-  if (status === 'low') return 'border-[var(--ff-low)] text-[var(--ff-low)]'
+  if (status === 'high') return 'border-[var(--danger)] text-[var(--danger)]'
+  if (status === 'low') return 'border-[var(--clinical-low)] text-[var(--clinical-low)]'
 
   if (status === 'reference-missing') {
-    return 'border-[var(--ff-border-default)] text-[var(--ff-text-muted)]'
+    return 'border-[var(--border)] text-[var(--muted)]'
   }
 
-  return 'border-[color:color-mix(in_srgb,var(--ff-accent-success)_35%,var(--ff-border-default))] text-[var(--ff-accent-success)]'
+  return 'border-[color:color-mix(in_srgb,var(--clinical-success)_35%,var(--border))] text-[var(--clinical-success)]'
 }
 
 export function LabTrendsTable({ locale, record }: { locale: Locale; record: PatientRecord }) {
@@ -75,45 +75,45 @@ export function LabTrendsTable({ locale, record }: { locale: Locale; record: Pat
   const rows = buildLabTrendRows(record.labResults ?? [])
 
   return (
-    <section className="mt-10 border-t border-[var(--ff-border-default)] pt-7">
+    <section className="mt-10 border-t border-[var(--border)] pt-7">
       <h2 className="mb-5 text-2xl font-semibold">{text.title}</h2>
 
       {rows.length === 0 ? (
-        <div className="border-l-2 border-[var(--ff-border-default)] py-1 pl-4 text-sm font-semibold text-[var(--ff-text-secondary)]">
+        <div className="border-l-2 border-[var(--border)] py-1 pl-4 text-sm font-semibold text-[var(--muted)]">
           {text.empty}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-sm">
-            <thead className="text-xs uppercase tracking-normal text-[var(--ff-text-muted)]">
+            <thead className="text-xs uppercase tracking-normal text-[var(--muted)]">
               <tr>
-                <th className="border-b border-[var(--ff-border-default)] px-4 py-3">{text.item}</th>
-                <th className="border-b border-[var(--ff-border-default)] px-4 py-3">{text.latest}</th>
-                <th className="border-b border-[var(--ff-border-default)] px-4 py-3">{text.range}</th>
-                <th className="border-b border-[var(--ff-border-default)] px-4 py-3">{text.date}</th>
-                <th className="border-b border-[var(--ff-border-default)] px-4 py-3">{text.readingCount}</th>
-                <th className="border-b border-[var(--ff-border-default)] px-4 py-3">{locale === 'zh' ? '状态' : 'Status'}</th>
+                <th className="border-b border-[var(--border)] px-4 py-3">{text.item}</th>
+                <th className="border-b border-[var(--border)] px-4 py-3">{text.latest}</th>
+                <th className="border-b border-[var(--border)] px-4 py-3">{text.range}</th>
+                <th className="border-b border-[var(--border)] px-4 py-3">{text.date}</th>
+                <th className="border-b border-[var(--border)] px-4 py-3">{text.readingCount}</th>
+                <th className="border-b border-[var(--border)] px-4 py-3">{locale === 'zh' ? '状态' : 'Status'}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr className="align-top" key={row.itemCode}>
-                  <td className="border-b border-[var(--ff-border-muted)] px-4 py-4 font-semibold">{row.itemName}</td>
-                  <td className="border-b border-[var(--ff-border-muted)] px-4 py-4">
+                  <td className="border-b border-[var(--border)] px-4 py-4 font-semibold">{row.itemName}</td>
+                  <td className="border-b border-[var(--border)] px-4 py-4">
                     {row.latestValue}
                     {row.unit ? ` ${row.unit}` : ''}
                   </td>
-                  <td className="border-b border-[var(--ff-border-muted)] px-4 py-4">{row.referenceRangeLabel}</td>
-                  <td className="border-b border-[var(--ff-border-muted)] px-4 py-4">{row.latestDate ?? text.undated}</td>
-                  <td className="border-b border-[var(--ff-border-muted)] px-4 py-4">
+                  <td className="border-b border-[var(--border)] px-4 py-4">{row.referenceRangeLabel}</td>
+                  <td className="border-b border-[var(--border)] px-4 py-4">{row.latestDate ?? text.undated}</td>
+                  <td className="border-b border-[var(--border)] px-4 py-4">
                     {row.readingCount}
                     {row.undatedCount > 0 ? ` / ${row.undatedCount} ${text.undated}` : ''}
                   </td>
-                  <td className="border-b border-[var(--ff-border-muted)] px-4 py-4">
-                    <span className={`inline-flex rounded-[var(--ff-radius-full)] border px-3 py-1 font-semibold ${getStatusClass(row.status)}`}>
+                  <td className="border-b border-[var(--border)] px-4 py-4">
+                    <span className={`inline-flex rounded-[var(--radius-pill)] border px-3 py-1 font-semibold ${getStatusClass(row.status)}`}>
                       {text.statuses[row.status]}
                     </span>
-                    {row.trendWarning ? <p className="mt-2 max-w-[260px] text-xs leading-5 text-[var(--ff-text-secondary)]">{row.trendWarning}</p> : null}
+                    {row.trendWarning ? <p className="mt-2 max-w-[260px] text-xs leading-5 text-[var(--muted)]">{row.trendWarning}</p> : null}
                   </td>
                 </tr>
               ))}

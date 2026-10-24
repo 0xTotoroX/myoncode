@@ -13,7 +13,7 @@ login-success.dom.test.tsx: 登录恢复的路由回归，验证错误回调后�
 auth-callback-page.tsx: 公开 OAuth 回调路由；等待或交换 Supabase 会话，显式处理 query/hash 错误与失败恢复，成功后进入 /home。
 auth-callback-page.logic.ts: OAuth 回调动作层，负责 provider 错误归一、code exchange、session restore 与友好失败映射
 auth-callback-page.logic.test.ts: OAuth 回调动作回归测试，约束 provider 错误优先、code exchange 优先于 getSession、已恢复 session 兼容、失败文案与无 session 回落
-privacy-page.tsx: 独立隐私条款页，对应 /privacy，消费共享 topbar、surface token 与减少动态效果支持，复用共享隐私真相源并提供可访问政策说明
+privacy-page.tsx: 独立隐私条款页，对应 /privacy，消费 Pearl PublicLayout、阅读底面与减少动态支持，复用共享隐私真相源并提供可访问政策说明
 lab-analytics-page.tsx: 真实病历或 Demo 内存会话的患者指标编排，复用 LabAnalyticsDashboard，区分加载/失败/真实空态并携带 patient 与 task=labs 进入 /add 上传；不读取公开分享码。
 lab-analytics-page.test.tsx: 指标页 Demo route 回归测试，约束 /demo/analytics 显示 Demo 模式提醒、模式内导航与完整血常规/血生化/肿瘤标志物数据
 workspace-page.tsx: /add（兼容 /app）页面组合，连接 lib/workspace 控制器与任务选择、输入、折叠追问、草稿核对和显式保存；模型/OCR/保存状态和账号隔离放在控制器，不承载正式导出。

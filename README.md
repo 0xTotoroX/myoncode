@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/logo-island-lighthouse.png" alt="知见" width="140" />
+  <img src="public/favicon.svg" alt="知见" width="140" />
   <h1>知见 / MyOncode</h1>
   <p><strong>面向肿瘤患者与家属的全程管理工具。</strong></p>
   <p>
@@ -8,7 +8,7 @@
   </p>
   <p>
     <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" />
     <img alt="Supabase" src="https://img.shields.io/badge/Supabase-RLS-3FCF8E?logo=supabase&logoColor=white" />
     <img alt="Tencent Cloud Makers" src="https://img.shields.io/badge/Tencent_Cloud-Makers-0052D9?logo=tencentqq&logoColor=white" />
   </p>
@@ -26,7 +26,7 @@
 
 当前实现包含 Dashboard、病历/指标/症状/随访、可恢复表单、复诊摘要、模型设置、账户管理与配额。代码已统一到本仓库，旧自托管实验中的有效准备工作已整合；当前公开测试入口已连接腾讯云上海自托管 Supabase。
 
-设计入口为 [DESIGN.md](DESIGN.md)。2026-10-24 用户要求以原内容和业务能力为依据，重新规划结构与设计；[全产品结构与交互方案](docs/design/PRODUCT-STRUCTURE-PROPOSAL.md)已采纳，正式 Web 本地接入与证据见[迁移记录](docs/design/INTEGRATION.md)，本轮不发布；[旧约束已归档](docs/design/archive/2026-10-24-superseded-constraints/README.md)。v0.6 是已确认的视觉输入；[首轮 OpenDesign 材料](docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/README.md)与[视觉归档](docs/design/archive/README.md)保留作历史依据，不限制新设计。灯塔图标暂时沿用，候选 M 图标未定稿；本地原生壳显示名已同步为知见，Checkout 商品名已同步为 MyOncode donation；真机、支付服务部署与发布另行验收。仓库已更名为 `0xTotoroX/myoncode`，包名为 `myoncode`；存储键、账号导出协议与原生标识保持兼容。`myoncode.com` 已购买并实名，2026-10-08 控制台显示管局审核中；后续服务与备案证据以验收表和上线操作单为准，商标与微信名称仍待核验；见 [命名与定位](docs/products/product-naming.md)。Open Design 是项目外工具，本轮仅提供设计任务材料与虚构数据，未提供正式源码、凭据或真实病历。
+设计入口为 [DESIGN.md](DESIGN.md)。2026-10-24 用户要求以原内容和业务能力为依据，重新规划结构与设计；[全产品结构与交互方案](docs/design/PRODUCT-STRUCTURE-PROPOSAL.md)已采纳，正式 Web 本地接入与证据见[迁移记录](docs/design/INTEGRATION.md)，本轮不发布；[旧约束已归档](docs/design/archive/2026-10-24-superseded-constraints/README.md)。v0.6 是已确认的视觉输入；[首轮 OpenDesign 材料](docs/design/archive/2026-10-24-superseded-constraints/opendesign-input/README.md)与[视觉归档](docs/design/archive/README.md)保留作历史依据，不限制新设计。正式 Web 已统一采用选定的独角兽、Pearl 公共布局与组件；本地原生壳显示名已同步为知见，Checkout 商品名已同步为 MyOncode donation；真机、支付服务部署与发布另行验收。仓库已更名为 `0xTotoroX/myoncode`，包名为 `myoncode`；存储键、账号导出协议与原生标识保持兼容。`myoncode.com` 已购买并实名，2026-10-08 控制台显示管局审核中；后续服务与备案证据以验收表和上线操作单为准，商标与微信名称仍待核验；见 [命名与定位](docs/products/product-naming.md)。Open Design 是项目外工具，本轮仅提供设计任务材料与虚构数据，未提供正式源码、凭据或真实病历。
 
 当前交付范围和真实缺口见 [17 项功能验收表](docs/products/saas-acceptance.md)，数据关系与逐表权限见 [数据模型](docs/architecture/data-model.md)。本地检查、云端开发和生产可用分别验收。
 
@@ -44,9 +44,9 @@
 | 构建与检查配置 | `config/`：TypeScript、Vite/Vitest、ESLint 与 Capacitor 配置正文。 |
 | 开发合同与说明 | `openspec/`：行为规范、活动任务与历史技术决策；`docs/`：设计资料、数据模型、验收、运维及历史说明。 |
 
-阅读 Web 主干可从 `src/main.tsx` → `src/App.tsx` → `src/routes/` 开始：路由组合页面，`src/components/` 渲染界面，`src/lib/records/`、`labs/`、`workspace/` 处理对应业务。原生工程单独收在 `mobile/`，日常 Web 开发无需进入。开发与构建配置集中在 [config/](config/AGENTS.md)。根 `tsconfig.json`、`eslint.config.js`、`capacitor.config.ts` 仅保留项目引用或自动发现入口；Cloudflare 的 `wrangler.jsonc` 与 shadcn 的 `components.json` 保留默认发现位置。日常继续使用下方 npm 命令。
+阅读 Web 主干可从 `src/main.tsx` → `src/App.tsx` → `src/routes/` 开始：路由组合页面，`src/components/` 渲染界面，`src/lib/records/`、`labs/`、`workspace/` 处理对应业务。原生工程单独收在 `mobile/`，日常 Web 开发无需进入。开发与构建配置集中在 [config/](config/AGENTS.md)。根 `tsconfig.json`、`eslint.config.js`、`capacitor.config.ts` 仅保留项目引用或自动发现入口；Cloudflare 的 `wrangler.jsonc` 保留默认发现位置；旧 shadcn 生成配置已随退役 UI 归档。日常继续使用下方 npm 命令。
 
-目录职责和维护规则从 [AGENTS.md](AGENTS.md) 进入。当前 UI 使用 Radix 交互基元与自研壳层/业务组件；`components.json` 的 `radix-nova` 配置不是完整的新设计系统组件清单。运行时主题在 `src/index.css`、`src/lib/accent.ts` 和 `src/lib/theme/`。
+正式 Web 与两个独立预览共用 `src/design-system/` 的 Pearl 源码；React Aria 提供交互原语，产品组件适配既有路由与领域服务。当前设计从 [DESIGN.md](DESIGN.md) 进入，实施与本地验收见 [INTEGRATION.md](docs/design/INTEGRATION.md)。
 
 ## 文档导航与浏览
 

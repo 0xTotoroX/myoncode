@@ -7,8 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, FileText, Minus, Plus } from 'lucide-react'
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Button, Dialog } from '@/design-system'
 import { useLocale } from '@/lib/locale'
 
 function FilePreview({ file }: { file: File }) {
@@ -72,14 +71,14 @@ function FilePreview({ file }: { file: File }) {
 
   if (!isImage && !isPdf) return null
   const ready = isImage ? rendered?.file === file : rendered?.file === file && rendered.page === pageNumber && rendered.zoom === zoom
-  return <div className="ff-source-viewer">
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ff-border-muted)] p-2">
+  return <div className="source-viewer">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] p-2">
       <div className="flex items-center gap-1">
-        {isPdf ? <><Button variant="ghost" size="icon" aria-label={locale === 'zh' ? '上一页' : 'Previous page'} disabled={!pdf || pageNumber <= 1} onClick={() => setPageNumber((n) => n - 1)} type="button"><ChevronLeft size={18} /></Button><span className="min-w-14 text-center text-sm tabular-nums" aria-live="polite">{pdf ? `${pageNumber} / ${pdf.numPages}` : '…'}</span><Button variant="ghost" size="icon" aria-label={locale === 'zh' ? '下一页' : 'Next page'} disabled={!pdf || pageNumber >= pdf.numPages} onClick={() => setPageNumber((n) => n + 1)} type="button"><ChevronRight size={18} /></Button></> : null}
+        {isPdf ? <><Button kind="ghost" className="pearl-icon-button" aria-label={locale === 'zh' ? '上一页' : 'Previous page'} isDisabled={!pdf || pageNumber <= 1} onPress={() => setPageNumber((n) => n - 1)} type="button"><ChevronLeft size={18} /></Button><span className="min-w-14 text-center text-sm tabular-nums" aria-live="polite">{pdf ? `${pageNumber} / ${pdf.numPages}` : '…'}</span><Button kind="ghost" className="pearl-icon-button" aria-label={locale === 'zh' ? '下一页' : 'Next page'} isDisabled={!pdf || pageNumber >= pdf.numPages} onPress={() => setPageNumber((n) => n + 1)} type="button"><ChevronRight size={18} /></Button></> : null}
       </div>
-      <div className="flex items-center gap-1"><Button variant="ghost" size="icon" aria-label={locale === 'zh' ? '缩小原文' : 'Zoom out'} disabled={zoom <= 1} onClick={() => setZoom((n) => Math.max(1, n - .5))} type="button"><Minus size={18} /></Button><span className="min-w-10 text-center text-sm tabular-nums">{Math.round(zoom * 100)}%</span><Button variant="ghost" size="icon" aria-label={locale === 'zh' ? '放大原文' : 'Zoom in'} disabled={zoom >= 3} onClick={() => setZoom((n) => Math.min(3, n + .5))} type="button"><Plus size={18} /></Button></div>
+      <div className="flex items-center gap-1"><Button kind="ghost" className="pearl-icon-button" aria-label={locale === 'zh' ? '缩小原文' : 'Zoom out'} isDisabled={zoom <= 1} onPress={() => setZoom((n) => Math.max(1, n - .5))} type="button"><Minus size={18} /></Button><span className="min-w-10 text-center text-sm tabular-nums">{Math.round(zoom * 100)}%</span><Button kind="ghost" className="pearl-icon-button" aria-label={locale === 'zh' ? '放大原文' : 'Zoom in'} isDisabled={zoom >= 3} onPress={() => setZoom((n) => Math.min(3, n + .5))} type="button"><Plus size={18} /></Button></div>
     </div>
-    {error ? <p className="p-4 text-sm text-[var(--ff-critical)]" role="alert">{locale === 'zh' ? '原文件暂时无法预览，请对照手头的报告核对。识别文字仍可查看。' : 'The file cannot be previewed. Check your original report; recognized text is still available.'}</p> : !ready ? <p className="p-4 text-sm" role="status">{locale === 'zh' ? '正在打开原文…' : 'Opening document…'}</p> : null}
+    {error ? <p className="p-4 text-sm text-[var(--danger)]" role="alert">{locale === 'zh' ? '原文件暂时无法预览，请对照手头的报告核对。识别文字仍可查看。' : 'The file cannot be previewed. Check your original report; recognized text is still available.'}</p> : !ready ? <p className="p-4 text-sm" role="status">{locale === 'zh' ? '正在打开原文…' : 'Opening document…'}</p> : null}
     <div className="max-h-[65dvh] overflow-auto overscroll-contain bg-white p-2" tabIndex={0} aria-label={locale === 'zh' ? '原文件预览' : 'Source preview'}>
       {isImage ? <img ref={imageRef} alt={file.name} onLoad={() => setRendered({ file, page: 1, zoom: 1 })} onError={() => setError(true)} style={{ width: `${zoom * 100}%`, maxWidth: 'none' }} /> : null}
       {isPdf ? <canvas aria-label={`${file.name} · ${pageNumber}`} ref={canvasRef} style={{ width: `${zoom * 100}%`, maxWidth: 'none', display: ready ? 'block' : 'none' }} /> : null}
@@ -92,9 +91,9 @@ export function SourceDocument({ file, text, initiallyOpen = false, inline = fal
   const [open, setOpen] = useState(initiallyOpen)
   if (!file && !text) return null
   if (inline) return <section className="review-source-content"><h2>{locale === 'zh' ? '原始资料' : 'Source'}</h2>{file && <><p className="review-source-filename">{file.name}</p><FilePreview file={file}/></>}{text && (file && /^(image\/|application\/pdf)/.test(file.type) ? <details><summary>{locale === 'zh' ? '识别文字' : 'Recognized text'}</summary><pre>{text}</pre></details> : <pre>{text}</pre>)}</section>
-  return <details className="ff-source-document" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+  return <details className="source-document" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary className="flex min-h-12 cursor-pointer items-center gap-3 py-3 text-sm"><FileText aria-hidden="true" size={18} /><span className="min-w-0 flex-1 break-words">{locale === 'zh' ? '查看原文' : 'View source'}{file ? ` · ${file.name}` : ''}</span></summary>
-    {open ? <div className="space-y-3 pb-4">{file ? <FilePreview file={file} /> : null}{text ? <details open={!file || !/^(image\/|application\/pdf)/.test(file.type)}><summary className="min-h-11 cursor-pointer py-3 text-sm">{locale === 'zh' ? '识别文字' : 'Recognized text'}</summary><pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--ff-surface-panel)] p-4 font-[var(--ff-font-ui)] text-base leading-7">{text}</pre></details> : null}</div> : null}
+    {open ? <div className="space-y-3 pb-4">{file ? <FilePreview file={file} /> : null}{text ? <details open={!file || !/^(image\/|application\/pdf)/.test(file.type)}><summary className="min-h-11 cursor-pointer py-3 text-sm">{locale === 'zh' ? '识别文字' : 'Recognized text'}</summary><pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-content)] p-4 font-[var(--font-sans)] text-base leading-7">{text}</pre></details> : null}</div> : null}
   </details>
 }
 
@@ -102,5 +101,5 @@ export function SourceDocument({ file, text, initiallyOpen = false, inline = fal
 export function SourceDocumentDialog({ file, text }: { file?: File | null; text?: string | null }) {
   const { locale } = useLocale()
   if (!file && !text) return null
-  return <Dialog><DialogTrigger asChild><Button variant="outline"><FileText size={18} aria-hidden="true" />{locale === 'zh' ? '对照原文' : 'Compare source'}</Button></DialogTrigger><DialogContent className="ff-source-dialog"><DialogTitle className="pr-10 text-xl font-semibold">{locale === 'zh' ? '原始资料' : 'Original information'}</DialogTitle><div className="mt-5 space-y-4">{file ? <><p className="break-words text-sm text-[var(--ff-text-secondary)]">{file.name}</p><FilePreview file={file} /></> : null}{text ? (file && /^(image\/|application\/pdf)/.test(file.type) ? <details><summary className="min-h-11 cursor-pointer py-3">{locale === 'zh' ? '识别文字' : 'Recognized text'}</summary><pre className="whitespace-pre-wrap break-words font-[var(--ff-font-ui)] text-base leading-8">{text}</pre></details> : <pre className="whitespace-pre-wrap break-words font-[var(--ff-font-ui)] text-base leading-8">{text}</pre>) : null}</div></DialogContent></Dialog>
+  return <Dialog title={locale === 'zh' ? '原始资料' : 'Original information'} className="source-dialog" trigger={<Button><FileText size={18} aria-hidden="true" />{locale === 'zh' ? '对照原文' : 'Compare source'}</Button>}><div className="mt-5 space-y-4">{file ? <><p className="break-words text-sm text-[var(--muted)]">{file.name}</p><FilePreview file={file} /></> : null}{text ? (file && /^(image\/|application\/pdf)/.test(file.type) ? <details><summary className="min-h-11 cursor-pointer py-3">{locale === 'zh' ? '识别文字' : 'Recognized text'}</summary><pre className="whitespace-pre-wrap break-words font-[var(--font-sans)] text-base leading-8">{text}</pre></details> : <pre className="whitespace-pre-wrap break-words font-[var(--font-sans)] text-base leading-8">{text}</pre>) : null}</div></Dialog>
 }

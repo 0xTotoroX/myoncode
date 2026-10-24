@@ -161,7 +161,7 @@ describe('RecordPage responsive dossier shell', () => {
     expect(markup).toContain('固定 AI 示例，未调用模型，也未分析当前病历')
     expect(markup).toContain('指标趋势摘要')
     expect(markup).toContain('授权码分享')
-    expect(markup).toContain('Demo 只展示分享入口形态')
+    expect(markup).toContain('演示仅预览分享，不生成可访问的链接。')
     expect(markup).toContain('实验室趋势')
     expect(markup).toContain('癌胚抗原')
     expect(markup).toContain('导出预览')

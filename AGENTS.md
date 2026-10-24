@@ -1,7 +1,7 @@
 # 知见 / MyOncode — 肿瘤全程管理工具
 Map: required
 
-Vite + React 18 + TypeScript + Tailwind CSS v4 + Radix/shadcn + Supabase Auth/PostgreSQL/RLS/Edge Functions；Cloudflare Pages Functions 提供微信协议适配预研，Capacitor 8 包装同一 Web 构建。
+Vite + React 18 + TypeScript + Tailwind CSS v4 + Pearl / React Aria + Supabase Auth/PostgreSQL/RLS/Edge Functions；Cloudflare Pages Functions 提供微信协议适配预研，Capacitor 8 包装同一 Web 构建。
 
 ## 当前范围与真相源
 
@@ -53,7 +53,6 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Radix/shadcn + Supabase Auth/Po
 | package.json · package-lock.json | 脚本、依赖和锁文件；Node.js 22，以锁文件安装 |
 | tsconfig.json | 编辑器与 tsc -b 的项目入口，引用 config/ 下应用/工具配置并保留 @/ 别名 |
 | eslint.config.js | 编辑器与 CLI 发现入口，仅转出 config/eslint.js |
-| components.json | shadcn 生成器默认发现配置，不代表运行时完整组件库 |
 | index.html | SPA 挂载页、主题初始化、PWA metadata；内联脚本与 CSP hash 配套 |
 | capacitor.config.ts | 根级 CLI 发现入口，仅转出 config/capacitor.config.ts；平台工程位于 mobile/ |
 | edgeone.json | 腾讯云 Makers/Pages 预构建产物的公开路由与安全头契约；不打包 Cloudflare 微信适配器 |
@@ -68,14 +67,14 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Radix/shadcn + Supabase Auth/Po
 ## 核心架构与行为边界
 
 - 前端在 src/ 与 public/；src/lib/ 中的 Supabase、LLM、OCR 模块是浏览器客户端，不是服务端。后端代码分为 supabase/functions/ 的 Deno API、supabase/migrations/ 的数据库权限/事务及 functions/ 的 Cloudflare 微信协议适配；当前没有另一个独立 Node API 服务目录。ops/ 与 .github/ 管部署，mobile/ios/ 与 mobile/android/ 是 Web 原生壳，当前优先完善 Web，不扩展原生产品能力。
-- 运行时 UI 来源以 components.json 和当前源码为准：shadcn 配置为 radix-nova、无自定义 registry；Radix AlertDialog 承担删除确认，壳层与业务组件主要自研；基础控件已收敛到 src/components/ui/ 的 Nova 衍生源码，保留原生属性/ref 并消费现有 ff 主题；功能图标统一 Lucide，品牌图形独立保留，不再加载 Material Symbols。当前主题入口位于 src/index.css、src/lib/accent.ts、src/lib/theme/ 与 src/components/system/，可随新设计重组。组件来源、原生属性/ref、可访问交互与服务行为须保持可追溯；展示组件和主题形状不冻结。
+- 运行时视觉与基础交互统一来自 src/design-system/index.ts：Pearl 变量/静态 CSS、React Aria、Lucide 和原生字段适配。src/components/product 只适配路由、患者和账户，公开页使用 PublicLayout；不复制第二套材质。旧 Nova/Radix 控件、顶栏、导航与 ff 主题桥接已退出活动源码，原文在 archive/retired-web-ui-20261024。主题偏好由 src/lib/theme.tsx 和 accent.ts 接到 Pearl，稳定存储键继续保留。组件来源、原生属性/ref、可访问交互与服务行为须可追溯；具体库、外观和文件结构可按 DESIGN.md 演进。
 - PatientRecord 包含 basicInfo、可选 initialOnset、按 lineNumber 排序的 treatmentLines 和独立 labResults。三类患者形态分别决定初发/治疗线渲染；患者身份和关键背景须容易识别，具体位置由新信息架构决定；缺失 tumorType/stage/regimen 要提示。
 - 免疫组化和基因检测绑定各初发/治疗阶段，不移到全局摘要。lab_results 是指标读数真相，lab_report_batches 保留上传/OCR/审核来源事实。
 - 病历/化验写入使用数据库事务。persist_patient_record 验证 expected_owner_id = auth.uid()、保留子记录身份，并支持幂等创建；无逐表旧写入降级。所有 owner 表及 RPC 权限以 [数据模型](docs/architecture/data-model.md)和实际迁移为准。
 - /share/:code 仅通过 get_shared_patient_record 解析 capability 与脱敏数据；base tables 保持 owner-only。分享保存 hash、支持过期与撤销，不返回 raw owner id；不能把授权阅读当匿名化。
 - 认证以 Supabase Auth 为唯一真实会话来源。字段编辑按病历/账号排队；主题/语言切换不重建编辑队列；工作台模型动作互斥并丢弃迟到的跨账号结果。
 - 模型/OCR 经 Edge Function；系统密钥仅在服务端，用户密钥通过加密 llm_provider_settings 保存。consume_usage 串行校验分钟/滚动月额度，拒绝 429、故障 503，获准的失败尝试仍计数；客户端不能调用 unchecked record_usage。套餐/支付配置单独验收。
-- 当前导航为 /home 近况、/record/:id 病历、/record/:id/follow-up 随访和独立 /add 添加；/patients 保存全量病历与统计，/models 管理目录与 BYOK。/app、/dashboard 和旧 Demo 深链接兼容。会话草稿跨页保留但不跨刷新；返回添加时检查同患者最新版本，未提交字段、失败编辑和账号/模式切换受退出护栏保护。
+- 当前主导航为 /home 总览、/record/:id 病历、/record/:id/treatment 治疗、/analytics/:id 指标、/record/:id/follow-up 随访；/add 为独立添加操作；/patients 保存全量病历与统计，/models 管理目录与 BYOK。/app、/dashboard 和旧 Demo 深链接兼容。会话草稿跨页保留但不跨刷新；返回添加时检查同患者最新版本，未提交字段、失败编辑和账号/模式切换受退出护栏保护。
 - /demo 仅使用完全虚构资料和跨页内存状态，不挂 AuthProvider、不初始化 Supabase、不读真实偏好/密钥、不调用 OCR/LLM/支付/注销；刷新/重置恢复。演示固定内容要标注；进入/退出完整导航，内部导航保留会话；入口位置由新设计决定，不能把演示当作真实用户数据。
 - 隐私门控与 /privacy 共用 src/lib/privacy.ts。错误上报仅发送诊断字段白名单，不发送路由凭据、表单/患者正文；未配置时 no-op。
 - PWA 缓存静态壳与本地字体，不缓存患者/API 私有响应及带 auth code/share capability/record id 的导航响应 URL。构建更新等待旧标签关闭；不要未经验证移除 SHA 摘要、CSP hash、能力码 hash 或相关完整性机制。

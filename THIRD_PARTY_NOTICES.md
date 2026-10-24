@@ -20,7 +20,7 @@ https://gsap.com/community/standard-license/.
 The locked @fontsource/inter and @fontsource/ibm-plex-mono packages use SIL OFL-1.1.
 Material Symbols is no longer a runtime dependency; its historical notice is retained.
 Retain their actual package copyright notices and OFL texts with distributed
-font files. public/material-symbols-license.txt is already present.
+font files. LICENSES/material-symbols-OFL.txt preserves the historical Material Symbols text.
 Do not replace these notices with the project's AGPL license.
 
 Radix, React, shadcn and html2canvas-pro retain their MIT notices. Lucide keeps
@@ -32,11 +32,12 @@ MIT notice for retained or derived shadcn material; it is also copied into
 the build's license materials. This does not attribute every local component
 to shadcn or replace other upstream notices.
 
-The Button, Input, Textarea, NativeSelect and AlertDialog sources in
-`src/components/ui/` are adapted from the official shadcn radix-nova registry.
-Their headers identify the source URLs. Adaptations preserve React 18 refs,
-use the existing project theme, and implement button variants without adding
-a variant-library dependency. Checkbox/Radio remain local native controls.
+The retired Button, Input, Textarea, NativeSelect and AlertDialog sources are
+preserved in `archive/retired-web-ui-20261024/files/src/components/ui/`.
+Their headers retain the official shadcn radix-nova source URLs and original
+notices. They are historical evidence, not current runtime imports.
+Current controls are project-owned Pearl wrappers around React Aria Components;
+React Aria retains its Apache-2.0 license, collected from the locked runtime package.
 
 ## Audio assets: separate from the code license
 

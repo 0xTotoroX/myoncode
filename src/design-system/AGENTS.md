@@ -15,12 +15,13 @@
 | layouts.css | 公共壳、Dashboard 网格、断点、Dock 定位与 AI 弹层 |
 | controls.tsx | Button、Field、TextareaField、Checkbox、Switch、SegmentedControl |
 | tabs.tsx | ContentTabs受控内容切换；React Aria维护tab/tabpanel对应、方向键与焦点，工具栏动作由宿主注入 |
-| surfaces.tsx | Card 内容/阅读/彩色材质接口、PageHeading、StatusPill、InlineNotice、Dialog |
+| surfaces.tsx | Card 内容/阅读/彩色材质接口、PageHeading、StatusPill、InlineNotice、Dialog、ModalDialog、ConfirmationDialog |
 | navigation.tsx | Navigation 接收意图，不管理路由/患者状态 |
 | theme.tsx | ThemeScope接受宿主主题；预览ThemeProvider只维护内存，无账号存储 |
 | liquid.ts | 公共局部高光，偏好/停用/卸载清理 |
 | color.ts | HEX 校验 |
 | accent.ts | 强调色、可读前景派生 |
+| clinical-colors.ts | 与用户强调色独立的临床状态色，供导出与可读性检查使用 |
 | card-tint.ts | 任意色系的低饱和双主题卡片/按钮派生 |
 
 总览模式在类型和运行时均排除 AI。任务页在 ≤1180px 将 AI 改为弹层，≤700px 使用同一玻璃 Dock。手机下一步排在近期变化前；页面不得复制壳的 CSS 或断点。
@@ -32,3 +33,5 @@ controls.dom.test.tsx: React 18 原生 ref、RHF 校验后的焦点与草稿提�
 NativeInput/NativeTextarea/NativeSelect：原生受控表单接入，保留事件、ref、日期和选择器语义，和组合Field共用Pearl底面/16px字号。ContentTabs按当前key关联实际面板，避免切换后残留旧aria-controls。
 
 PublicLayout为登录/恢复/公开阅读提供无患者导航的公共壳；ModalDialog提供受控阅读弹层，React Aria管理焦点与滚动锁。公开底面、账户表单与任务使用同一套变量和控件。
+
+ConfirmationDialog：受控危险操作确认，默认不点外部关闭；忙态锁定 Escape/关闭，调用方保留取消焦点、请求互斥与失败反馈。ModalDialog可传actions和isBusy，导出时冻结内容并保护关闭。

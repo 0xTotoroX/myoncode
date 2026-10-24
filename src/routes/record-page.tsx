@@ -10,7 +10,7 @@ import { useLocation, useParams } from 'react-router-dom'
 
 import { Button } from '@/design-system'
 import { ClinicalAnalysisPanel } from '@/components/record/ClinicalAnalysisPanel'
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { ModalDialog } from '@/design-system'
 import { RecordDossier } from '@/components/record/record-dossier'
 import { ProductLayout } from '@/components/product/product-layout'
 import { demoClinicalAnalysisResult, demoLabAnalyticsRecord } from '@/components/analytics/demo-lab-analytics'
@@ -500,13 +500,10 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
           />
         </div>
 
-      <Dialog open={Boolean(exportPreview)} onOpenChange={(open) => { if (!open && !exportBusyRef.current) setExportPreview(null) }}>
-        <DialogContent className="ff-export-dialog" onEscapeKeyDown={(event) => { if (exportBusyRef.current) event.preventDefault() }} onPointerDownOutside={(event) => { if (exportBusyRef.current) event.preventDefault() }}>
-          <div className="ff-export-toolbar"><DialogTitle className="text-xl font-semibold">{locale === 'zh' ? '导出预览' : 'Export preview'}</DialogTitle><div className="flex flex-wrap gap-3"><Button tint="#879D96" isDisabled={exportState.isExporting} onPress={() => void handleExport('pdf')}>{exportState.format === 'pdf' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PDF'}</Button><Button isDisabled={exportState.isExporting} onPress={() => void handleExport('png')}>{exportState.format === 'png' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PNG'}</Button></div></div>
-          {exportState.error ? <p className="my-4 text-[var(--ff-critical)]" role="alert">{exportState.error}</p> : null}
-          {exportPreview ? <div className="ff-export-paper record-export" style={{ '--ff-accent-text': paperAccent.text, '--ff-accent-soft': paperAccent.soft, '--ff-accent-warning': paperAccent.warning, '--ff-accent-success': paperAccent.success, '--ff-critical': paperAccent.critical, '--ff-low': paperAccent.low } as CSSProperties}><RecordDossier record={exportPreview.record} recordRef={previewRef} locale={locale} clinicalAnalysisState={{ result: exportPreview.analysis, error: null, isLoading: false }} exportError={null} exportFormat={null} isEditable={false} isExportDisabled isExporting={false} onExport={() => {}} hideActions /></div> : null}
-        </DialogContent>
-      </Dialog>
+      <ModalDialog title={locale === 'zh' ? '导出预览' : 'Export preview'} closeLabel={locale === 'zh' ? '关闭' : 'Close'} isOpen={Boolean(exportPreview)} isBusy={exportState.isExporting} onOpenChange={(open) => { if (!open && !exportBusyRef.current) setExportPreview(null) }} className="record-export-dialog" actions={<div className="flex flex-wrap gap-3"><Button tint="#879D96" isDisabled={exportState.isExporting} onPress={() => void handleExport('pdf')}>{exportState.format === 'pdf' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PDF'}</Button><Button isDisabled={exportState.isExporting} onPress={() => void handleExport('png')}>{exportState.format === 'png' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PNG'}</Button></div>}>
+          {exportState.error ? <p className="my-4 text-[var(--danger)]" role="alert">{exportState.error}</p> : null}
+          {exportPreview ? <div className="record-export-paper record-export" style={{ '--accent': paperAccent.text, '--accent-soft': paperAccent.soft, '--clinical-warning': paperAccent.warning, '--clinical-success': paperAccent.success, '--danger': paperAccent.critical, '--clinical-low': paperAccent.low } as CSSProperties}><RecordDossier record={exportPreview.record} recordRef={previewRef} locale={locale} clinicalAnalysisState={{ result: exportPreview.analysis, error: null, isLoading: false }} exportError={null} exportFormat={null} isEditable={false} isExportDisabled isExporting={false} onExport={() => {}} hideActions /></div> : null}
+      </ModalDialog>
     </ProductLayout>
   )
 }

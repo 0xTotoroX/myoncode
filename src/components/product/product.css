@@ -34,3 +34,7 @@
  .product-context { padding:0 4px; }
  .product-page-heading h1 { font-size:28px; }
 }
+
+.pearl-audio-popover { position:fixed; right:8px; top:68px; z-index:75; width:min(19rem,calc(100vw - 16px)); padding:20px; border:1px solid var(--rim); border-radius:var(--radius-card); color:var(--text); background:var(--glass-face),var(--glass-heavy); box-shadow:var(--glass-shadow); backdrop-filter:blur(24px); }
+.pearl-audio-popover .button { width:100%; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .pearl-audio-popover { background:var(--surface-content); backdrop-filter:none; } }

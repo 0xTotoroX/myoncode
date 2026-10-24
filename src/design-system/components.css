@@ -150,3 +150,6 @@
 .privacy-sections h3 { font-size:17px; margin:0; font-weight:550; }
 .privacy-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
 .pearl-crash-screen { min-height:100dvh; background:var(--bg); color:var(--text); display:grid; align-items:center; padding:20px; }
+
+.pearl-confirmation h2 { margin:0 0 16px; font-size:21px; font-weight:600; }
+.modal-head>.button:last-child { flex-shrink:0; }

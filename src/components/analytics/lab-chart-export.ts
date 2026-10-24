@@ -13,14 +13,13 @@ export function exportLabChart(svg: SVGSVGElement | null | undefined, itemName?:
   const svgNamespace = 'http://www.w3.org/2000/svg'
   const rootStyles = getComputedStyle(document.documentElement)
   const exportedVariables = [
-    '--ff-accent-primary',
-    '--ff-accent-success',
-    '--ff-critical',
-    '--ff-border-default',
-    '--ff-surface-inset',
-    '--ff-text-muted',
-    '--ff-text-primary',
-    '--ff-text-secondary',
+    '--accent',
+    '--clinical-success',
+    '--danger',
+    '--border',
+    '--surface-input',
+    '--muted',
+    '--text',
   ]
     .map((name) => `${name}:${rootStyles.getPropertyValue(name).trim()};`)
     .join('')
@@ -29,10 +28,10 @@ export function exportLabChart(svg: SVGSVGElement | null | undefined, itemName?:
 
   clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
   clonedSvg.querySelectorAll('[data-export-axis-label]').forEach((label) => label.removeAttribute('display'))
-  style.textContent = `:root{${exportedVariables}}text{font-family:${rootStyles.getPropertyValue('--ff-font-ui')}}`
+  style.textContent = `:root{${exportedVariables}}text{font-family:${rootStyles.getPropertyValue('--font-sans')}}`
   background.setAttribute('width', '100%')
   background.setAttribute('height', '100%')
-  background.setAttribute('fill', 'var(--ff-surface-inset)')
+  background.setAttribute('fill', 'var(--surface-input)')
   clonedSvg.insertBefore(background, clonedSvg.firstChild)
   clonedSvg.insertBefore(style, clonedSvg.firstChild)
 

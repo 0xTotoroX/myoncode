@@ -11,13 +11,13 @@ import type { BasicInfo, InitialOnset, TreatmentLine } from '@/types/patient'
 import { TimelineCell, type SharedBlockProps, type TimelineField } from './timeline-cell'
 import { display, formatMetric, formatPeriod, getEditValue } from './timeline-format'
 
-const sectionClass = 'min-w-0 space-y-5 rounded-[var(--ff-radius-md)] border border-[var(--ff-timeline-section-border)] bg-[var(--ff-timeline-section-bg)] p-4 sm:p-6'
+const sectionClass = 'min-w-0 space-y-5 rounded-[var(--radius-note)] border border-[var(--border)] bg-[var(--surface-content)] p-4 sm:p-6'
 
 function SectionHeader({ badge, title }: { badge?: string; title: string }) {
   return (
     <header className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-      <h2 className="font-[var(--ff-font-display)] text-xl font-bold leading-8 text-[var(--ff-timeline-text-strong)] sm:text-2xl">{title}</h2>
-      {badge ? <p className="text-sm leading-6 text-[var(--ff-timeline-label)] [overflow-wrap:anywhere]">{badge}</p> : null}
+      <h2 className="font-[var(--font-sans)] text-xl font-bold leading-8 text-[var(--text)] sm:text-2xl">{title}</h2>
+      {badge ? <p className="text-sm leading-6 text-[var(--muted)] [overflow-wrap:anywhere]">{badge}</p> : null}
     </header>
   )
 }
@@ -55,7 +55,7 @@ export function BasicInfoBlock({ basicInfo, ...shared }: SharedBlockProps & { ba
     <section className={sectionClass}>
       <SectionHeader title={getCopy(labels.basicInfoTitle, locale)} />
       {!display(basicInfo?.tumorType) || !display(basicInfo?.stage) ? (
-        <p className="text-sm leading-6 text-[var(--ff-timeline-accent)]">{getCopy(labels.criticalFields, locale)}</p>
+        <p className="text-sm leading-6 text-[var(--accent)]">{getCopy(labels.criticalFields, locale)}</p>
       ) : null}
       <FieldGrid className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" fields={fields} shared={shared} />
     </section>

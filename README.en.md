@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/logo-island-lighthouse.png" alt="知见" width="140" />
+  <img src="public/favicon.svg" alt="知见" width="140" />
   <h1>知见 / MyOncode</h1>
   <p><strong>Cancer care management for patients and families.</strong></p>
   <p>
@@ -8,7 +8,7 @@
   </p>
   <p>
     <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" />
     <img alt="Supabase" src="https://img.shields.io/badge/Supabase-RLS-3FCF8E?logo=supabase&logoColor=white" />
     <img alt="Tencent Cloud Makers" src="https://img.shields.io/badge/Tencent_Cloud-Makers-0052D9?logo=tencentqq&logoColor=white" />
   </p>
@@ -26,7 +26,7 @@ Future work includes interpreting genetic test reports and showing relationships
 
 The app includes a Dashboard, patient-scoped record/lab/symptom/follow-up workflows, recoverable forms, visit summaries, model settings, account management and quotas. Useful self-hosting preparation has been consolidated into this repository; the public test entry now uses self-hosted Supabase in Tencent Cloud Shanghai.
 
-Start at [DESIGN.md](DESIGN.md). The [whole-product structure](docs/design/PRODUCT-STRUCTURE-PROPOSAL.md) is adopted: Today, Record and Visits share patient context, with Add as a separate task. The local Web implementation uses the accepted v0.6 neutral surfaces, restrained glass and readable clinical content; see the [integration record](docs/design/INTEGRATION.md) for validation and release boundaries. [Earlier inputs and constraints](docs/design/archive/2026-10-24-superseded-constraints/README.md) are historical references. No deployment is included in this round. The lighthouse icon is retained temporarily; the candidate M icon is not final. Local native-shell display names now use 知见 and the Checkout product label uses MyOncode donation; device validation, payment-service deployment and releases require separate acceptance. The repository is now `0xTotoroX/myoncode` and the package is `myoncode`; storage keys, account-export format and native identifiers stay compatible. `myoncode.com` has been purchased and verified. The filing was under authority review on 2026-10-08; later hosting and service evidence is maintained in the acceptance and operations records. Trademark and WeChat names still require verification. See the [naming decision](docs/products/product-naming.md). Open Design remains an external local tool; only the scoped brief and synthetic fixtures were provided, without product source code, credentials or real patient records.
+Start at [DESIGN.md](DESIGN.md). The [whole-product structure](docs/design/PRODUCT-STRUCTURE-PROPOSAL.md) is adopted: Overview, Record, Treatment, Metrics and Follow-up share patient context, with Add as a separate task. The local Web implementation uses the accepted v0.6 neutral surfaces, restrained glass and readable clinical content; see the [integration record](docs/design/INTEGRATION.md) for validation and release boundaries. [Earlier inputs and constraints](docs/design/archive/2026-10-24-superseded-constraints/README.md) are historical references. No deployment is included in this round. The Web app now uses the selected unicorn, shared Pearl layouts and components. Local native-shell display names now use 知见 and the Checkout product label uses MyOncode donation; device validation, payment-service deployment and releases require separate acceptance. The repository is now `0xTotoroX/myoncode` and the package is `myoncode`; storage keys, account-export format and native identifiers stay compatible. `myoncode.com` has been purchased and verified. The filing was under authority review on 2026-10-08; later hosting and service evidence is maintained in the acceptance and operations records. Trademark and WeChat names still require verification. See the [naming decision](docs/products/product-naming.md). Open Design remains an external local tool; only the scoped brief and synthetic fixtures were provided, without product source code, credentials or real patient records.
 
 See the [17-capability acceptance ledger](docs/products/saas-acceptance.md) for verified behavior and remaining gaps, and the [data model](docs/architecture/data-model.md) for table relationships and RLS. Local checks, cloud development readiness and production readiness are verified separately.
 
@@ -44,9 +44,9 @@ Apply the new database migration before releasing the updated frontend. Local co
 | Build and validation configuration | `config/`: TypeScript, Vite/Vitest, ESLint and Capacitor configuration bodies. |
 | Contracts and documentation | `openspec/`: behavior, active tasks and historical technical decisions; `docs/`: design materials, data model, acceptance, operations and historical documentation. |
 
-Read the Web app from `src/main.tsx` → `src/App.tsx` → `src/routes/`. Routes compose pages, `src/components/` renders them, and `src/lib/records/`, `labs/` and `workspace/` own domain logic. Native projects are isolated in `mobile/` and are not needed for everyday Web development. Development and build configuration lives in [config/](config/AGENTS.md). Root `tsconfig.json`, `eslint.config.js` and `capacitor.config.ts` retain project references or automatic discovery entrypoints; `wrangler.jsonc` and `components.json` stay at their tools’ default locations. Continue using the npm commands below.
+Read the Web app from `src/main.tsx` → `src/App.tsx` → `src/routes/`. Routes compose pages, `src/components/` renders them, and `src/lib/records/`, `labs/` and `workspace/` own domain logic. Native projects are isolated in `mobile/` and are not needed for everyday Web development. Development and build configuration lives in [config/](config/AGENTS.md). Root `tsconfig.json`, `eslint.config.js` and `capacitor.config.ts` retain project references or automatic discovery entrypoints; `wrangler.jsonc` stays at its tool’s default location. The retired component generator is archived. Continue using the npm commands below.
 
-Start at [AGENTS.md](AGENTS.md) for module maps. The existing UI combines Radix interaction primitives with custom application and feature components. The `radix-nova` configuration in `components.json` is not a complete component catalog for the proposed design. Runtime theme code stays in `src/index.css`, `src/lib/accent.ts` and `src/lib/theme/`.
+Start at [AGENTS.md](AGENTS.md) for module maps. The Web app and both local previews share the Pearl source in `src/design-system/`. React Aria provides accessible interaction primitives; product components adapt routes and existing domain services. Start at [DESIGN.md](DESIGN.md) for the current contract and [INTEGRATION.md](docs/design/INTEGRATION.md) for local acceptance evidence.
 
 ## Documentation and browsing
 

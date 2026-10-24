@@ -13,7 +13,7 @@
 - [x] C — 核心闭环：总览，上传/文字，OCR/提取，人工核对，明确保存，连续病历，快照导出；失败、冲突、草稿及身份隔离。
 - [x] D — 治疗管理：治疗及阶段检测、指标、症状、随访、全部病历/统计、上下文 AI；旧 URL 和三视图完整。
 - [x] E — 外围流程：认证/恢复、设置、模型/BYOK、用量、隐私、分享、源码许可与支持；Demo 隔离。
-- [ ] F — 退役与验收：无消费者旧 UI/CSS/素材/重复依赖退出；地图/合同同步；全量检查、浏览器矩阵、PDF/PNG实物、统一交付与回滚。
+- [x] F — 退役与验收：无消费者旧 UI/CSS/素材/重复依赖退出；地图/合同同步；全量检查、浏览器矩阵、PDF/PNG实物、统一交付与回滚。
 - [x] Runbook 收尾（B 源码/运行迁移） — Pearl 单一源码、正式/Demo 本地运行与验证。命中 Demo `docs/DEV-RUNBOOK.md` 及 Obsidian `E 资料/操作手册/开发与部署/firefly-isle-release-deploy.md`；已同步B阶段实测入口；C–F如再改变运行步骤继续更新。
 
 ### 17项能力的接入与保留映射
@@ -40,6 +40,8 @@
 
 ### 阶段证据
 
+下列 A–E 记录保留各阶段当时的状态；其中“待退出/待完成”由后续阶段承接，不是新的待办。最终以 F 的结果为准。
+
 A 已完成：21份原文快照大小/SHA-256全部匹配，156个本地链接有效；OpenSpec 36项校验通过。活动规则已解除固定侧栏、旧组件、Material图标和导出库名硬要求；保留业务合同。正式运行代码尚未替换，不能称运行残留已清干净。B已承接公共源码和壳层，后续阶段继续替换内容。
 
 B 已完成：正式 `src/design-system/` 为唯一源码，5188薄转出、5190别名消费；三宿主React18，Field/Textarea/Button ref及RHF焦点通过。静态CSS兼容正式CSP，主题偏好/语言/草稿生命周期保留。五项侧栏/Dock、无AI总览、添加和账户菜单、独角兽/favicon/PWA已接入；旧 ff 角色桥接和页面正文为后续退出项，不称全部视觉完成。依赖登记移到 config/dependency-policy.json，正式/Demo按宿主共用引擎。
@@ -65,50 +67,54 @@ E 已完成实现：登录/回调/重置/隐私/公开分享采用Pearl公共壳
 E 验证：外围最终11文件65项通过，新增provider/用量2文件10项通过；其余登录纯逻辑、分享边界与错误护栏回归通过。原有SSR弹层测试改为真实portal、完整正文、Escape/关闭和触发点回焦测试。390px设置页无整页溢出，文本输入16px，原生强调色控件可达；实测初衷弹层可打开。Node22 build:edgeone（含类型）与依赖规则通过。仅使用虚构数据和mock服务；未发送真实邮件、修改密码或发起支付。
 
 
-本地源码迁移前92份Demo文件备份在 `Documents/Backups-archive/myoncode/pearl-single-source-20261024`，正式A提交为cb7a639。依赖audit仍有11项历史/工具链问题，F阶段按来源和兼容性处理，不运行强制降级。正式导出与读取内容继续在C/D实测。
+F 已完成实现：旧 ui/system 壳、主题 token/ff 桥接、styles、登录皮肤和灯塔/PWA 素材退出活动目录；59份字节快照及SHA保留。基础字段/删除与退出确认/原件/导出弹层全部由 Pearl 承接。正式移除 radix-ui、shadcn、未使用 Recharts 共300个安装项；独立预览保留实际使用的图表依赖。导出克隆和临床色从旧角色迁入Pearl，缓存与存储身份不变。补齐正式及Demo新增任务地址在EdgeOne/Cloudflare的刷新直达配置。
 
-## 1. 结论与改造性质
+F 自动检查：正式全量113文件777项通过；随后补充的深链接检查所在文件30项通过。完整lint、app/node/两种函数类型检查、正式build:edgeone及两个Demo构建通过；设计依赖边界263源文件、5项策略测试通过。退役59份快照的SHA/大小全部匹配，src旧UI/CSS/ff/灯塔/登录皮肤引用为零。导出时序修复后16项相关回归通过；OpenSpec36项、176个修改文档本地链接通过。构建大chunk和Demo的use-client打包提示仍存在，均未导致失败，不以构建时间代表性能。
 
-旧参考资料与一批旧约束已经归档，正式产品的旧界面实现尚未全部退出；下游地图、活动规范、测试和状态导航仍存在未清理条目。因此不能把目前状态称为“旧设计已彻底清理”，也不能仅凭根入口声明新规则优先就认定下游清理完成。
+F 浏览器与实物：固定构建在320/390/430/768/1280/1440px检查病历，没有整页横向溢出，阅读字号18px/行高35.1px；最窄Dock每项51.6×56.4px。390px治疗、指标、随访、核对、设置、模型、登录和隐私无整页溢出，登录字段16px，AI关闭触控补齐44px。桌面总览无AI栏及入口；任务三栏和手机弹层、Escape/关闭回焦、八色切换、减少动态/透明度回退已检查。自定义取色状态另由偏好/颜色计算回归覆盖，不把测试工具直接改DOM值当成React事件验收。
 
-接下来是以已采纳 Pearl 为基线的全产品前端重构：现有配色、低饱和玻璃、Dock、柔白阅读面、独角兽和排版原则继续采用；围绕完整产品内容补齐页面结构与任务交互，然后接回现有业务能力。尚未在 Demo 覆盖的设置、账户、分享等需要完成同一体系下的设计，不能照搬旧页面，也不重新开展一轮风格、图标或库选型竞赛。
+同一demo-relapsed再次载入两份固定OCR例、人工改为6.4/6.8、逐份确认；读回最新值6.8、日期2026-10-03、白细胞5次读数。最终PDF/PNG在 `myoncode-layout-preview/output/pearl-product-migration-20261024/exports/stage-f-confirmed-lab-record.*`，两页A4逐页渲染核对；曾出现PDF样式缺失，修复后重新核验，阶段检测、临床备注及表格完整；仍为现有截图型PDF。分享Demo只展示期限/撤销界面，不生成真实可访问分享。
 
-工程分阶段是为了处理依赖、验证和回滚；它们不构成逐页、逐组件的用户审批关卡。授权整个本地改造范围后，由 Agent 连续完成实施、检查、修复、文档同步和本地提交，阶段中汇报结果而不默认停工。
+另用仅监听127.0.0.1的临时静态服务带上原edgeone.json安全头检查；未放宽CSP。初次懒加载出现过资源下载失败，重新加载后任务页、菜单和实际导出连续通过，未观察到CSP拒绝。实物检查另发现导出副本readyState完成早于懒加载CSS，已增加样式/字体等待，失败不生成无样式下载；延迟和失败回归已补齐。此本地服务不是腾讯云环境或线上验收，未借此改动生产安全配置。
 
-## 2. 残留核查
+最终证据目录：相邻 `myoncode-layout-preview/output/pearl-product-migration-20261024/`；以stage-f前缀及responsive-record.json为准。早期D/E截图曾受截图缩放影响，保留为过程记录，不用它们证明最终布局。手机检查为浏览器视口，未模拟真实软键盘/屏幕阅读器或执行实机签名。
 
-| 类别 | 实际状态 | 处理决定 |
+Runbook 收尾已完成：独立交互 Demo `docs/DEV-RUNBOOK.md` 与 Obsidian `E 资料/操作手册/开发与部署/firefly-isle-release-deploy.md` 的“Pearl 全产品收尾”已写入并回读；包含固定构建、CSP/路由、截图尺寸、导出样式等待与恢复边界。
+
+### 本地交付与剩余边界
+
+- 正式开发：`http://127.0.0.1:5173/demo/home?patient=demo-relapsed`；固定构建复核：`http://127.0.0.1:4173/demo/home?patient=demo-relapsed`。运行仍使用Node22，已有用户标签及草稿不主动刷新。
+- 浏览器导出修复后连续两次PDF及PNG实物已核验，表格样式、6.8数值与两页内容一致。
+- 本地阶段提交：A cb7a639；B 9b31f2e；C 1f1b3f2/7aad4cd；D 6255667；E d0ea98d；F以本文件的最终提交为准。起点3e27edd为只读恢复基线；在新worktree查看旧版，不对当前工作区reset，不覆盖用户内容。
+- 正式/src/design-system唯一源码，两独立Demo可继续作组件/布局查看器；历史查看器和原生旧构建不参与当前Web运行。
+- 17项业务能力保留；本轮未改后端事务、RLS、服务配置或迁移。真实Auth/邮件/OCR/LLM、支付、生产分享撤销、目标环境和原生/小程序的验收沿用SaaS验收表，不把mock与虚构资料结果计为真实服务通过。
+- 依赖审计：起点已存在的依赖通告仍有6项（1高/4中/1低），生产依赖口径为fast-uri 1项中等。高风险项在测试工具happy-dom，其他涉及Capacitor工具链/序列化；本轮未强制降级Capacitor或顺带升级测试主版本，发布前按来源单独处理并复验，不能报告“零漏洞”。
+- 包版本保留1.5.0；继续沿用既有v2.0.0候选，不打tag、不推送、不部署。已准备本地候选说明，用户体验、真实服务和依赖审计未完成前不可称正式可发布。
+
+
+本地源码迁移前92份Demo文件备份在 `Documents/Backups-archive/myoncode/pearl-single-source-20261024`，正式A提交为cb7a639。最终依赖审计与外部验收边界见 F；不运行强制降级。
+
+## 1. 当前结论
+
+这次是在已采纳 Pearl 的基础上完成全产品前端改造：保留中性底色、低饱和玻璃、Dock、柔白阅读面、独角兽和排版原则，围绕原内容及用户任务重组页面，并接回现有业务能力。正式与两个独立预览消费同一份公共源码，没有另起风格或图标选型。
+
+六阶段是工程拆分与恢复边界，不是逐页审批关卡。整体授权内由 Agent 连续完成实现、修复、检查和文档；统一交付后由用户体验验收。以下方案保留实施依据，当前事实优先看本页阶段证据。
+
+## 2. 残留清理结果
+
+| 范围 | 现在的状态 | 保留与恢复 |
 | --- | --- | --- |
-| 根设计入口与协作原则 | DESIGN.md/根AGENTS.md 已明确内容优先、旧外观不冻结新结构、RSI、当前品牌及Demo/正式边界 | 保留唯一入口；实施时同步实际落地阶段，不复制另一套设计合同 |
-| 历史设计、参考布局与规则 | 已集中归档；本次只读核对4份清单的135、28、55、12项摘要，全部匹配 | 保持原件和来源/许可；历史目录不进入运行依赖、不再成为当前任务指令 |
-| 活动文档的滞后措辞 | SaaS验收交付边界仍写最终图标/完整布局未定稿；workspace地图仍有“页面只组合现有组件”等表述 | 第一阶段同步为“现状说明/历史阶段”，移除对新组件和页面划分的误约束；不能改写历史验收事实 |
-| 正式主题与样式 | main.tsx 仍加载 index.css；后者继续导入 motion.css、material.css、product.css | 由Pearl承接角色和视觉后，逐项退出旧变量/选择器/导入；禁止只再叠一层覆盖CSS |
-| 正式组件与导航 | 仍有 system 顶栏/导航、Nova衍生基础控件及现有record/workspace展示树 | 保留有效数据/动作逻辑，按新页面职责组合Pearl；旧展示组件在替代消费者完成后删除 |
-| 正式品牌资源 | 正式favicon/PWA仍为旧灯塔系列；旧BrandMark/BrandWordmark源码已无当前Web消费者，实际顶栏直接显示文字；独角兽已在两个独立Demo采用 | 统一新的品牌组件、favicon、apple-touch和PWA普通/maskable资源，退出孤立旧组件；仅改图形和可见品牌，不重置安装身份或缓存安全机制 |
-| 未使用的旧素材 | 历史登录资源等仍可能留在public，部分会随构建复制 | 核对源码、CSS、HTML、清单、动态路径和构建引用后移出运行目录；在归档保留许可与恢复路径 |
-| 旧布局测试 | 一些测试仍以源码字符串、类名、组件形状校验外观 | 改成可观察的导航/焦点/保存/来源/导出行为；有有效替代证据后删除过时外观断言，不整体删测试 |
-| 业务和兼容标识 | 事务、权限、患者/账号隔离、草稿、深链接、主题存储键等仍有效 | 明确保留；firefly名称出现在稳定存储键或app id中不自动等于设计残留 |
+| 规则与入口 | DESIGN/AGENTS/依赖表统一；活动规范不再锁旧页面、原侧栏、Material 图标或 Nova 外观 | [此前约束与原文](archive/README.md)只作历史证据 |
+| 正式样式 | index.css 只装配 Tailwind、Pearl 与必要导出基础；旧 styles 目录及 ff 变量桥接已退出 | 导出克隆、病历正文、临床状态色和减少动态行为已承接 |
+| 公共控件与导航 | 基础控件、确认、原件/导出弹层统一 Pearl/React Aria；旧 ui、system 壳与孤立品牌组件退出 | 菜单关闭/回焦、删除取消、忙态保护、草稿和保存队列保留 |
+| 资源 | 正式导航、favicon、PWA 统一独角兽；六张旧登录图、灯塔/旧 PWA 图不再进入 Web 构建 | [59 份退役快照及摘要](../../archive/retired-web-ui-20261024/README.md)，逐份 SHA/大小核验一致 |
+| 依赖 | 正式移除无消费者的 radix-ui、shadcn、recharts；库名由职责登记管理 | 临床 SVG 行为保留；独立预览仍使用 Recharts，不为表面一致强换库 |
+| 测试与文档 | 旧外观字符串断言由实际导航/焦点/原生字段/导出行为承接；地图和当前品牌说明同步 | 历史带日期的结果不改写为本轮结果；失效路径改指归档 |
+| 业务标识 | firefly 存储键、PWA 缓存前缀、应用 ID、导出快照标记仍保留 | 它们是兼容性标识，不是需要清除的视觉残留 |
 
-归档入口：[设计历史](archive/README.md)、[RSI清理原文](archive/2026-10-24-rsi-rule-cleanup/README.md)、[独立Demo源码/参考归档](../../../myoncode-interactive-demo/archive/README.md)。归档完整和运行代码已替换是两项不同验收。
+当前 src 对旧 UI/CSS/ff 变量/灯塔与旧登录皮肤的引用检查为零。旧文件不是物理抹掉，而是退出运行依赖、在归档保留来源和许可。第三方 Material 字体许可移至 LICENSES，未删除原权利记录。
 
-### 明确待清理的证据
-
-| 来源 | 发现 | 实施处理 |
-| --- | --- | --- |
-| [workspace地图](../../src/lib/workspace/AGENTS.md) / [组件地图](../../src/components/workspace/AGENTS.md) | “页面只组合现有组件”和固定/app页面分工 | 保留服务/领域边界，解除现有展示组件和旧页面结构限制 |
-| [SaaS验收](../products/saas-acceptance.md) / [产品范围](../products/core-scope.md) | “图标尚未定稿”“图标继续暂停” | 同步为独角兽已选、Demo已接入、正式资源待迁移 |
-| [账户档案proposal](../../openspec/changes/add-account-profiles/proposal.md) / [spec](../../openspec/changes/add-account-profiles/specs/account-profiles/spec.md) | Material settings图标、固定侧栏/settings入口 | 保留设置可达和既有URL；图标/位置由Pearl决定，账户与权限合同保留 |
-| [认证spec](../../openspec/specs/auth/spec.md) | 认证弹层前提、微信图标颜色/底形硬要求 | 删除纯外观条件；未接入认证渠道的不可用语义保留 |
-| [Demo spec](../../openspec/specs/demo-mode/spec.md) / [空态变更](../../openspec/changes/fix-authenticated-empty-navigation/specs/app-shell/spec.md) | 固定输入/预览双区、侧栏统计入口 | 改为真实空态、任务可发现、模式内导航；保留虚构资料和真实服务隔离 |
-| [SaaS技术说明](../../openspec/changes/complete-saas-user-workflows/design.md) / [导出spec](../../openspec/specs/export/spec.md) | Radix、html2canvas/jsPDF写入固定实现要求 | 库名归到当前依赖决定；内容、快照、分页和失败恢复仍是必须行为，不为清文档顺手卸载导出库 |
-| [文档入口](../README.md) / [OpenSpec入口](../../openspec/README.md) / [SaaS任务](../../openspec/changes/complete-saas-user-workflows/tasks.md) | 旧正式实施、当前Pearl与旧待定视觉任务混列 | 历史阶段单列；新执行清单按当前授权，旧待验项不虚假勾完 |
-| [指标预览测试](../../src/routes/workspace-page-metrics.test.tsx) / [指标Dashboard测试](../../src/components/analytics/lab-analytics-dashboard.test.tsx) / [Gantt测试](../../src/components/timeline/TreatmentGanttView.test.tsx) | 锁五列/三列、边框class、固定grid和双套DOM | 用完整字段、可读等价数据、可达操作及实际响应式检查替代外观字符串 |
-| [菜单测试](../../src/components/system/sidebar-nav.test.tsx) / [工作台生命周期测试](../../src/routes/workspace-state.test.tsx) | `closest('details')`将行为绑定到旧原生展开结构 | 查询改用新控件语义；菜单关闭、追问、草稿保护和请求互斥仍继续验证 |
-| [旧品牌组件](../../src/components/system/brand-mark.tsx) / [旧SidebarShell](../../src/components/system/surfaces.tsx) | 当前Web引用图无消费者 | 可列为源码清理项；不可由此删除整个surfaces文件或仍被favicon/PWA引用的资源 |
-| [index.css](../../src/index.css) / [product.css](../../src/styles/product.css) | 旧登录装饰、部分nav-more/review-layout选择器无当前消费者，邻近选择器仍在用 | 按选择器和动态路径退出；导出克隆使用的CSS必须保留或等价迁移 |
-| [正式CSP](../../edgeone.json) / [Demo样式装配](../../../myoncode-interactive-demo/src/Review.tsx) | 正式`style-src 'self'`与Demo内联style方式不同 | 使用打包后的样式资源，不为搬Demo放宽正式CSP |
-
-原生边界：`public/login`六张图在当前Web不再引用，但Git忽略的旧Android/iOS同步包仍保留这些图，且登录chunk引用其中四张背景图。它们属于旧构建产物，不代表新Web需要保留登录故事；本次Web改造不自动删除/同步原生壳，不声称原生也已清理。导出相关CSS仍由export-record的克隆/分页流程消费，需等价承接。
+原生边界：Git 忽略的 Android/iOS 同步包仍可能携带旧构建。此次未执行原生 sync、删除其资产或签名；不能把 Web 清理报告成原生已更新。已发布服务器也未变。
 
 ## 3. 全产品结构
 
@@ -139,14 +145,14 @@ E 验证：外围最终11文件65项通过，新增provider/用量2文件10项�
 
 | 决定 | 实施方式与退出条件 |
 | --- | --- |
-| 一份Pearl源码 | 最终放在正式仓库 `src/design-system/` 的单一公开入口；两个独立Demo只作为该源码的消费者。迁移后删除原活动源码副本或改成薄转出，不保留两套可编辑实现；冻结历史仍隔离展示 |
+| 一份Pearl源码 | 已放在正式仓库 `src/design-system/` 的单一公开入口；两个独立Demo只作为该源码的消费者。迁移后删除原活动源码副本或改成薄转出，不保留两套可编辑实现；冻结历史仍隔离展示 |
 | React基线 | 本次以正式项目React18/Router7为兼容基线。当前React Aria 1.22.1的本地peer范围包含React18；Demo Field/TextareaField把ref当普通参数，需要适配forwardRef并验证焦点。先做最小兼容接入，不把React19升级当自动前提 |
-| 基础交互 | 沿已采纳的React Aria方案；Pearl负责外观。当前Nova/Radix使用点允许短期适配，删除确认、模态、字段等在行为验证后统一退出重复基础实现 |
-| 样式 | 静态导入Pearl CSS；页面只负责内容排列。迁移期可有明确范围的旧token桥接，桥接不发展第二套颜色/材料；消费者退出后删除旧CSS与别名 |
+| 基础交互 | 沿已采纳的React Aria方案；Pearl负责外观。删除确认、模态、字段已统一；Nova/Radix在行为验证后退出重复基础实现 |
+| 样式 | 静态导入Pearl CSS；页面只负责内容排列。过渡期桥接已随消费者退出删除，不保留第二套颜色、材料或旧 CSS 别名 |
 | 主题/语言 | 复用正式偏好与账号生命周期，由同一适配器把主题映射到Pearl；不把Demo内存ThemeProvider覆盖正式偏好，不重置草稿。保留用户强调色、临床色和启动脚本/CSP完整性 |
 | 表单 | RHF/Zod承接新核对表单的字段与校验；现有串行编辑/提交队列继续决定保存，简单搜索维持局部state |
 | 已保存数据 | Query承接读取缓存与提交后的失效/更新；key含账号、模式、患者和资源。既有服务客户端、事务RPC和领域校验不复制，账号切换取消/丢弃迟到结果；草稿不放进已保存缓存 |
-| 图表和原件 | Recharts、PDF.js按需加载；数据和临床口径来自领域层，保留可读表格、PDF页码/缩放、失败恢复与释放 |
+| 图表和原件 | 正式临床 SVG 保留已有单位/范围、日期定位、等价表格与导出；Recharts 仅在独立预览有消费者。PDF.js 按需加载，保留页码/缩放、失败恢复与释放 |
 | 导出 | 先复用正式jsPDF/html2canvas-pro导出链；Pearl阅读外观和打印样式分开。独立Demo的本机Chromium导出服务不进入正式架构；文本可检索PDF属于另一个功能增量 |
 | 动效与其他候选 | CSS与现有Dock局部光学继续使用；Motion/拖拽/可调分栏/Zustand按已定触发条件评估，不为了完整技术栈预装 |
 | 品牌 | 正常导航为静态独角兽，16px保持单色；连续上行光效只按需展示，深浅主题与减少动态回退保留。PWA换图不改变应用身份与更新策略 |

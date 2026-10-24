@@ -46,14 +46,22 @@ export function Dialog({ title, trigger, children, className = '', closeLabel = 
   </ModalOverlay></DialogTrigger>
 }
 
-export function ModalDialog({ title, children, isOpen, onOpenChange, className = '', closeLabel = `关闭${title}`, isDismissable = true }: {
+export function ModalDialog({ title, children, isOpen, onOpenChange, className = '', closeLabel = `关闭${title}`, isDismissable = true, isBusy = false, actions }: {
   title: string; children: ReactNode; isOpen: boolean; onOpenChange: (open: boolean) => void
-  className?: string; closeLabel?: string; isDismissable?: boolean
+  className?: string; closeLabel?: string; isDismissable?: boolean; isBusy?: boolean; actions?: ReactNode
 }) {
-  return <ModalOverlay className="modal-overlay" isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={isDismissable}>
+  return <ModalOverlay className="modal-overlay" isOpen={isOpen} onOpenChange={open => { if (!isBusy) onOpenChange(open) }} isDismissable={isDismissable && !isBusy} isKeyboardDismissDisabled={isBusy}>
     <Modal className={`modal ${className}`}><AriaDialog>
-      <div className="modal-head"><Heading slot="title">{title}</Heading><Button kind="ghost" aria-label={closeLabel} onPress={() => onOpenChange(false)}><X size={20}/></Button></div>
+      <div className="modal-head"><Heading slot="title">{title}</Heading>{actions}<Button kind="ghost" isDisabled={isBusy} aria-label={closeLabel} onPress={() => onOpenChange(false)}><X size={20}/></Button></div>
       {children}
     </AriaDialog></Modal>
+  </ModalOverlay>
+}
+
+export function ConfirmationDialog({ title, children, isOpen, onCancel, isBusy = false }: {
+  title: string; children: ReactNode; isOpen: boolean; onCancel: () => void; isBusy?: boolean
+}) {
+  return <ModalOverlay className="modal-overlay" isOpen={isOpen} isKeyboardDismissDisabled={isBusy} onOpenChange={open => { if (!open && !isBusy) onCancel() }}>
+    <Modal className="modal pearl-confirmation"><AriaDialog role="alertdialog"><Heading slot="title">{title}</Heading>{children}</AriaDialog></Modal>
   </ModalOverlay>
 }

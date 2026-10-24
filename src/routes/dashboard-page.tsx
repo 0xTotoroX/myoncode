@@ -34,8 +34,8 @@ export function selectedPatientHref(id: string, task: string | null) {
 function DashboardStat({ label, value }: { label: string; value: string }) {
   return (
     <Card tone="blue" className="min-w-0 p-4 sm:p-5">
-      <p className="text-sm leading-6 text-[var(--ff-text-secondary)]">{label}</p>
-      <p className="mt-2 text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-none tabular-nums text-[var(--ff-text-primary)]">{value}</p>
+      <p className="text-sm leading-6 text-[var(--muted)]">{label}</p>
+      <p className="mt-2 text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-none tabular-nums text-[var(--text)]">{value}</p>
     </Card>
   )
 }
@@ -49,16 +49,16 @@ function DashboardSummary({ data, onRetry }: { data: DashboardData; onRetry: () 
       {data.unavailableSections.includes('followUp') ? <RecordLoadFeedback isLoading={false} message={`${getCopy(copy.followUp.title, locale)}：${getCopy(copy.dashboard.sectionUnavailable, locale)}`} onRetry={onRetry} /> : null}
       {data.nextVisit ? (
         <Link
-          className="t-control-press flex flex-wrap items-center justify-between gap-3 rounded-[var(--ff-radius-md)] bg-[color-mix(in_srgb,var(--ff-accent-primary)_10%,var(--ff-surface-panel))] px-5 py-4 transition-colors hover:bg-[color-mix(in_srgb,var(--ff-accent-primary)_16%,var(--ff-surface-panel))]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-note)] bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface-content))] px-5 py-4 transition-colors hover:bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface-content))]"
           data-testid="dashboard-next-visit"
           to={productPath(`/record/${data.nextVisit.patientId}/follow-up`)}
         >
           <div className="flex min-w-0 items-center gap-3">
-            <CalendarClockIcon aria-hidden="true" className="size-[22px] text-[var(--ff-accent-text)]" />
-            <span className="text-sm font-bold text-[var(--ff-text-primary)]">{getCopy(copy.followUp.nextVisitPrefix, locale)}</span>
-            <span className="font-[var(--ff-font-mono)] text-sm text-[var(--ff-text-secondary)]">{data.nextVisit.nextVisitOn}</span>
+            <CalendarClockIcon aria-hidden="true" className="size-[22px] text-[var(--accent)]" />
+            <span className="text-sm font-bold text-[var(--text)]">{getCopy(copy.followUp.nextVisitPrefix, locale)}</span>
+            <span className="font-[var(--font-mono)] text-sm text-[var(--muted)]">{data.nextVisit.nextVisitOn}</span>
           </div>
-          <span className="font-[var(--ff-font-display)] text-2xl font-semibold text-[var(--ff-accent-text)]">
+          <span className="font-[var(--font-sans)] text-2xl font-semibold text-[var(--accent)]">
             {data.nextVisit.daysUntil < 0 ? `${getCopy(copy.dashboard.visitDue, locale)} · ${Math.abs(data.nextVisit.daysUntil)} ${locale === 'zh' ? '天' : 'days'}` : data.nextVisit.daysUntil === 0 ? getCopy(copy.dashboard.visitToday, locale) : `${data.nextVisit.daysUntil} ${getCopy(copy.followUp.daysUntil, locale)}`}
           </span>
         </Link>
@@ -82,33 +82,33 @@ function DashboardClinicalSections({ data, onRetry }: { data: DashboardData; onR
   return (
     <div className="grid gap-4 lg:grid-cols-2">
         <section className="py-5">
-          <h2 className="font-[var(--ff-font-display)] text-xl font-semibold tracking-normal">{getCopy(copy.dashboard.abnormalTitle, locale)}</h2>
+          <h2 className="font-[var(--font-sans)] text-xl font-semibold tracking-normal">{getCopy(copy.dashboard.abnormalTitle, locale)}</h2>
           {data.unavailableSections.includes('labs') ? <RecordLoadFeedback isLoading={false} message={getCopy(copy.dashboard.sectionUnavailable, locale)} onRetry={onRetry} /> : data.abnormalReadings.length === 0 ? (
-            <p className="mt-4 text-sm text-[var(--ff-text-muted)]">{getCopy(copy.dashboard.abnormalEmpty, locale)}</p>
+            <p className="mt-4 text-sm text-[var(--muted)]">{getCopy(copy.dashboard.abnormalEmpty, locale)}</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {data.abnormalReadings.map((reading) => (
                 <li className="flex flex-wrap items-center justify-between gap-2" key={reading.itemId}>
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex items-center rounded-[var(--ff-radius-sm)] border px-1.5 py-0.5 font-[var(--ff-font-mono)] text-sm font-semibold ${
+                      className={`inline-flex items-center rounded-[var(--radius-field)] border px-1.5 py-0.5 font-[var(--font-mono)] text-sm font-semibold ${
                         reading.status === 'high'
-                          ? 'border-[color-mix(in_srgb,var(--ff-critical)_46%,transparent)] text-[var(--ff-critical)]'
-                          : 'border-[color-mix(in_srgb,var(--ff-low)_46%,transparent)] text-[var(--ff-low)]'
+                          ? 'border-[color-mix(in_srgb,var(--danger)_46%,transparent)] text-[var(--danger)]'
+                          : 'border-[color-mix(in_srgb,var(--clinical-low)_46%,transparent)] text-[var(--clinical-low)]'
                       }`}
                     >
                       {reading.status === 'high' ? getCopy(copy.dashboard.highLabel, locale) : getCopy(copy.dashboard.lowLabel, locale)}
                     </span>
-                    <span className="min-w-0 break-words text-base font-semibold [overflow-wrap:anywhere] text-[var(--ff-text-primary)]">{reading.itemName}</span>
+                    <span className="min-w-0 break-words text-base font-semibold [overflow-wrap:anywhere] text-[var(--text)]">{reading.itemName}</span>
                   </div>
-                  <div className="flex min-w-0 flex-wrap items-center gap-3 text-sm text-[var(--ff-text-secondary)]">
+                  <div className="flex min-w-0 flex-wrap items-center gap-3 text-sm text-[var(--muted)]">
                     <span>
                       {reading.value}
                       {reading.unit ? ` ${reading.unit}` : ''}
                     </span>
-                    {reading.reference ? <span className="text-[var(--ff-text-muted)]">{locale === 'zh' ? '参考范围' : 'Reference'} {reading.reference}</span> : null}
+                    {reading.reference ? <span className="text-[var(--muted)]">{locale === 'zh' ? '参考范围' : 'Reference'} {reading.reference}</span> : null}
                     <Link
-                      className="inline-flex min-h-11 items-center font-semibold text-[var(--ff-accent-text)] hover:underline"
+                      className="inline-flex min-h-11 items-center font-semibold text-[var(--accent)] hover:underline"
                       to={productPath(`/analytics/${reading.patientId}`)}
                     >
                       {getCopy(copy.dashboard.viewAnalytics, locale)}
@@ -122,10 +122,10 @@ function DashboardClinicalSections({ data, onRetry }: { data: DashboardData; onR
 
         <section className="py-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-[var(--ff-font-display)] text-xl font-semibold tracking-normal">{getCopy(copy.dashboard.recentSideEffectsTitle, locale)}</h2>
+            <h2 className="font-[var(--font-sans)] text-xl font-semibold tracking-normal">{getCopy(copy.dashboard.recentSideEffectsTitle, locale)}</h2>
             {data.recentSideEffects.length > 0 ? (
               <Link
-                className="t-control-press text-sm font-semibold text-[var(--ff-accent-text)] hover:underline"
+                className="text-sm font-semibold text-[var(--accent)] hover:underline"
                 to={productPath(`/record/${data.recentSideEffects[0].patientId}/side-effects`)}
               >
                 {getCopy(copy.dashboard.viewSideEffects, locale)}
@@ -133,19 +133,19 @@ function DashboardClinicalSections({ data, onRetry }: { data: DashboardData; onR
             ) : null}
           </div>
           {data.unavailableSections.includes('symptoms') ? <RecordLoadFeedback isLoading={false} message={getCopy(copy.dashboard.sectionUnavailable, locale)} onRetry={onRetry} /> : data.recentSideEffects.length === 0 ? (
-            <p className="mt-4 text-sm text-[var(--ff-text-muted)]">{getCopy(copy.dashboard.recentSideEffectsEmpty, locale)}</p>
+            <p className="mt-4 text-sm text-[var(--muted)]">{getCopy(copy.dashboard.recentSideEffectsEmpty, locale)}</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {data.recentSideEffects.map((entry) => (
                 <li className="flex flex-wrap items-center justify-between gap-2" key={entry.id}>
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex items-center rounded-[var(--ff-radius-sm)] border px-1.5 py-0.5 font-[var(--ff-font-mono)] text-sm font-semibold ${
+                      className={`inline-flex items-center rounded-[var(--radius-field)] border px-1.5 py-0.5 font-[var(--font-mono)] text-sm font-semibold ${
                         entry.severity === 'severe'
-                          ? 'border-[color-mix(in_srgb,var(--ff-critical)_46%,transparent)] text-[var(--ff-critical)]'
+                          ? 'border-[color-mix(in_srgb,var(--danger)_46%,transparent)] text-[var(--danger)]'
                           : entry.severity === 'moderate'
-                            ? 'border-[color-mix(in_srgb,var(--ff-accent-warning)_46%,transparent)] text-[var(--ff-accent-warning)]'
-                            : 'border-[color-mix(in_srgb,var(--ff-low)_46%,transparent)] text-[var(--ff-low)]'
+                            ? 'border-[color-mix(in_srgb,var(--clinical-warning)_46%,transparent)] text-[var(--clinical-warning)]'
+                            : 'border-[color-mix(in_srgb,var(--clinical-low)_46%,transparent)] text-[var(--clinical-low)]'
                       }`}
                     >
                       {entry.severity === 'severe'
@@ -154,15 +154,15 @@ function DashboardClinicalSections({ data, onRetry }: { data: DashboardData; onR
                           ? getCopy(copy.sideEffects.severityModerate, locale)
                           : getCopy(copy.sideEffects.severityMild, locale)}
                     </span>
-                    <span className="min-w-0 break-words text-base font-semibold [overflow-wrap:anywhere] text-[var(--ff-text-primary)]">{entry.symptom}</span>
+                    <span className="min-w-0 break-words text-base font-semibold [overflow-wrap:anywhere] text-[var(--text)]">{entry.symptom}</span>
                     {entry.overdue ? (
-                      <span className="inline-flex items-center rounded-[var(--ff-radius-sm)] border border-[color-mix(in_srgb,var(--ff-critical)_46%,transparent)] px-1.5 py-0.5 font-[var(--ff-font-mono)] text-sm font-bold text-[var(--ff-critical)]">
+                      <span className="inline-flex items-center rounded-[var(--radius-field)] border border-[color-mix(in_srgb,var(--danger)_46%,transparent)] px-1.5 py-0.5 font-[var(--font-mono)] text-sm font-bold text-[var(--danger)]">
                         {getCopy(copy.sideEffects.overdueBadge, locale)}
                       </span>
-                    ) : entry.ongoing ? <span className="font-[var(--ff-font-mono)] text-sm text-[var(--ff-text-muted)]">{getCopy(copy.sideEffects.ongoing, locale)}</span> : null}
+                    ) : entry.ongoing ? <span className="font-[var(--font-mono)] text-sm text-[var(--muted)]">{getCopy(copy.sideEffects.ongoing, locale)}</span> : null}
                   </div>
                   <Link
-                    className="inline-flex min-h-11 items-center text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-accent-text)]"
+                    className="inline-flex min-h-11 items-center text-sm text-[var(--muted)] hover:text-[var(--accent)]"
                     to={productPath(`/record/${entry.patientId}/side-effects`)}
                   >
                     {getCopy(copy.sideEffects.openFromRecord, locale)}
@@ -240,7 +240,7 @@ function DashboardPageContent({ userId }: { userId: string }) {
   return (
     <div className="mt-6 space-y-4">
       <DashboardRecords userId={userId} />
-      <details className="py-5"><summary className="cursor-pointer text-[var(--ff-text-secondary)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary>
+      <details className="py-5"><summary className="cursor-pointer text-[var(--muted)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary>
       <div className="mt-5 space-y-5">
       {resource.error ? <RecordLoadFeedback isLoading={false} message={getCopy(copy.dashboard.loadFailed, locale)} onRetry={resource.reload} />
         : resource.data ? <DashboardSummary data={resource.data} onRetry={resource.reload} />
@@ -260,7 +260,7 @@ export function DemoDashboardContent() {
   const selectionHref = (id: string) => selectedPatientHref(id, params.get('select'))
   return <div className="mt-6 space-y-4">
     <PatientRecordList locale={locale} isLoading={false} hasError={false} hasMore={false} onRetry={() => {}} onLoadMore={() => {}} emptyActionHref={productPath('/app')} records={demo.state.records.map((record) => ({ id: record.id!, name: record.basicInfo?.name ?? null, tumorType: record.basicInfo?.tumorType ?? null, updatedAt: '2026-10-01T08:00:00Z', recordHref: productPath(`/record/${record.id}`), analyticsHref: productPath(`/analytics/${record.id}`), intakeHref: productPath(`/add?patient=${record.id}`), overviewHref: productPath(selectionHref(record.id!)) }))} />
-    <details className="py-5"><summary className="cursor-pointer text-[var(--ff-text-secondary)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary><div className="mt-5 space-y-5"><DashboardSummary data={data} onRetry={() => {}} /><DashboardClinicalSections data={data} onRetry={() => {}} /></div></details>
+    <details className="py-5"><summary className="cursor-pointer text-[var(--muted)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary><div className="mt-5 space-y-5"><DashboardSummary data={data} onRetry={() => {}} /><DashboardClinicalSections data={data} onRetry={() => {}} /></div></details>
   </div>
 }
 

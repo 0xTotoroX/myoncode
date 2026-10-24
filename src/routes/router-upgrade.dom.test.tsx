@@ -15,6 +15,7 @@ import App from '@/App'
 const account = vi.hoisted(() => ({ signedIn: false }))
 vi.mock('@/lib/auth', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
+  useOptionalAuth: () => ({ user: account.signedIn ? { id: 'synthetic-owner' } : null }),
   useAuth: () => ({ isAuthenticated: account.signedIn, isAuthReady: true, isSigningOut: false, authError: null, signOut: vi.fn(), user: account.signedIn ? { id: 'synthetic-owner', email: 'owner@example.test' } : null }),
 }))
 vi.mock('@/lib/workspace/session', () => ({ WorkspaceSessionProvider: ({ children }: { children: ReactNode }) => children }))

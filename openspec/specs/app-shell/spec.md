@@ -69,10 +69,10 @@
 
 
 ### Requirement: Task-oriented patient navigation
-The system SHALL organize the product around current-patient status, medical record and follow-up, with a separate add-information action and access to all records and account settings.
+The system SHALL organize the product around current-patient overview, medical record, treatment, lab metrics and follow-up, with a separate add-information action and access to all records and account settings.
 
 #### Scenario: Canonical and compatible entries
-- **WHEN** a user opens `/home`, `/patients`, `/add` or the existing `/app` and `/dashboard` deep links
+- **WHEN** a user opens `/home`, `/patients`, `/add`, `/record/:id/treatment` or the existing `/app` and `/dashboard` deep links
 - **THEN** the relevant product task SHALL be reachable without silently selecting a different write target
 - **AND** record, lab and symptom links SHALL retain the explicit patient context
 - **AND** completed authentication SHALL enter `/home`

@@ -55,7 +55,7 @@ describe('optional persisted preferences', () => {
     expect(screen.getByTestId('preferences')).toHaveTextContent('light|#336699|en')
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
     expect(document.documentElement).toHaveAttribute('lang', 'en')
-    expect(document.documentElement.style.getPropertyValue('--ff-accent')).toBe('#336699')
+    expect(document.documentElement.style.getPropertyValue('--accent-fill')).toBe('#336699')
     fireEvent.click(screen.getByRole('button', { name: '切换语言' }))
     expect(document.documentElement).toHaveAttribute('lang', 'zh-CN')
   })

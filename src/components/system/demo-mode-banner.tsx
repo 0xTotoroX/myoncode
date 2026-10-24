@@ -4,7 +4,7 @@
  * [POS]: 所有 Demo 页面共用的会话提示，不接触真实账户。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button } from '@/components/ui/button'
+import { Button } from '@/design-system'
 import { useDemoSession } from '@/lib/demo-session'
 import { useLocale } from '@/lib/locale'
 import { useTheme } from '@/lib/theme'
@@ -14,10 +14,10 @@ export function DemoModeBanner() {
   const demo = useDemoSession()
   const { locale, setLocale } = useLocale()
   const { setTheme, setAccent } = useTheme()
-  return <section aria-label="演示模式" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-0 border-b border-[var(--ff-border-muted)] py-3 text-sm text-[var(--ff-text-secondary)]" data-testid="demo-mode-banner">
-    <strong className="text-[var(--ff-accent-text)]">{locale === 'zh' ? '演示模式' : 'Demo'}</strong>
+  return <section aria-label="演示模式" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-0 border-b border-[var(--border)] py-3 text-sm text-[var(--muted)]" data-testid="demo-mode-banner">
+    <strong className="text-[var(--accent)]">{locale === 'zh' ? '演示模式' : 'Demo'}</strong>
     <p className="min-w-0 flex-1 basis-52">{locale === 'zh' ? '虚构资料 · 固定 AI 示例 · 刷新后恢复' : 'Fictional data · Fixed AI examples · Resets on refresh'}</p>
-    <Button variant="ghost" className="min-h-[44px] font-semibold hover:underline" onClick={() => { demo?.session.reset(); setLocale('zh'); setTheme('dark'); setAccent(defaultAccentHex) }} type="button">{locale === 'zh' ? '重置演示' : 'Reset demo'}</Button>
+    <Button kind="ghost" className="min-h-[44px] font-semibold hover:underline" onPress={() => { demo?.session.reset(); setLocale('zh'); setTheme('dark'); setAccent(defaultAccentHex) }} type="button">{locale === 'zh' ? '重置演示' : 'Reset demo'}</Button>
     <a className="inline-flex min-h-[44px] items-center font-semibold hover:underline" href="/login">{locale === 'zh' ? '退出演示' : 'Exit demo'}</a>
   </section>
 }

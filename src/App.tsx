@@ -44,7 +44,7 @@ const WorkspacePage = lazy(() => import('@/routes/workspace-page').then((module)
 
 function AppBootScreen() {
   const { locale } = useLocale()
-  return <div role="status" className="flex min-h-screen items-center justify-center bg-[var(--ff-surface-base)] text-[var(--ff-text-secondary)]">{locale === 'zh' ? '正在打开…' : 'Opening…'}</div>
+  return <div role="status" className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-[var(--muted)]">{locale === 'zh' ? '正在打开…' : 'Opening…'}</div>
 }
 
 function ProductSession({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
@@ -114,7 +114,7 @@ function DemoPatientBoundary({ children }: { children: ReactNode }) {
   const { id } = useParams()
   const demo = useDemoSession()!
   if (demo.state.records.some((record) => record.id === id)) return children
-  return <main className="mx-auto max-w-3xl px-5 py-10 text-[var(--ff-text-primary)]"><DemoModeBanner /><h1 className="text-2xl font-bold">没有找到这份演示病历</h1><Link className="mt-6 inline-flex min-h-[44px] items-center font-semibold text-[var(--ff-accent-text)]" to="/demo/dashboard">返回总览选择病历</Link></main>
+  return <main className="mx-auto max-w-3xl px-5 py-10 text-[var(--text)]"><DemoModeBanner /><h1 className="text-2xl font-bold">没有找到这份演示病历</h1><Link className="mt-6 inline-flex min-h-[44px] items-center font-semibold text-[var(--accent)]" to="/demo/dashboard">返回总览选择病历</Link></main>
 }
 
 function RouteErrorBoundary({ children }: { children: ReactNode }) {

@@ -10,14 +10,14 @@ import { exportLabChart } from './lab-chart-export'
 
 afterEach(() => {
   vi.restoreAllMocks()
-  document.documentElement.style.removeProperty('--ff-critical')
+  document.documentElement.style.removeProperty('--danger')
 })
 
 describe('exportLabChart', () => {
   it('embeds the continuous-rise color and restores the standalone axis labels', async () => {
-    document.documentElement.style.setProperty('--ff-critical', '#a12828')
+    document.documentElement.style.setProperty('--danger', '#a12828')
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    svg.innerHTML = '<polyline stroke="var(--ff-critical)" points="0,20 10,10 20,0"/><text data-export-axis-label="true" display="none">20</text>'
+    svg.innerHTML = '<polyline stroke="var(--danger)" points="0,20 10,10 20,0"/><text data-export-axis-label="true" display="none">20</text>'
     let exportedBlob: Blob | undefined
     let downloadName = ''
     const create = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
@@ -32,8 +32,8 @@ describe('exportLabChart', () => {
     exportLabChart(svg, 'CA 15/3')
     expect(create).toHaveBeenCalledOnce()
     const exported = await exportedBlob!.text()
-    expect(exported).toContain('--ff-critical:#a12828')
-    expect(exported).toContain('stroke="var(--ff-critical)"')
+    expect(exported).toContain('--danger:#a12828')
+    expect(exported).toContain('stroke="var(--danger)"')
     expect(exported).not.toContain('display="none"')
     expect(svg.querySelector('[data-export-axis-label]')?.getAttribute('display')).toBe('none')
     expect(downloadName).toBe('CA-15-3-趋势图.svg')

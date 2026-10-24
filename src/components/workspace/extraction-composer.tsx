@@ -78,21 +78,21 @@ export function ExtractionComposer({
             <Button isDisabled={disabled || awaitingSave} data-input-tool="import-record-file"><FileUpIcon size={18} aria-hidden="true"/>{getCopy(copy.workspace.composer.importRecordFile, locale)}</Button>
           </FileTrigger>}
         <div className="flex items-center gap-3">
-          {extractionInput.length > MAX_EXTRACTION_INPUT_LENGTH * .9 ? <span className="text-sm tabular-nums text-[var(--ff-text-muted)]">{extractionInput.length} / {MAX_EXTRACTION_INPUT_LENGTH}</span> : null}
+          {extractionInput.length > MAX_EXTRACTION_INPUT_LENGTH * .9 ? <span className="text-sm tabular-nums text-[var(--muted)]">{extractionInput.length} / {MAX_EXTRACTION_INPUT_LENGTH}</span> : null}
           <Button kind="primary" tint="#6C9A80" isDisabled={disabled || awaitingSave || !extractionInput.trim() || extractionInput.length > MAX_EXTRACTION_INPUT_LENGTH} onPress={onExtract} type="button">{isExtracting ? <LoaderCircleIcon aria-hidden="true" className="animate-spin size-[18px]" /> : null}{extractLabel}</Button>
         </div>
       </div>
     </Card></DropZone>
-    {feedback ? <p className="mt-4 text-sm text-[var(--ff-accent-success)]" role="status">{feedback}</p> : null}
+    {feedback ? <p className="mt-4 text-sm text-[var(--clinical-success)]" role="status">{feedback}</p> : null}
     {isSaving || ocrState.isProcessing ? <p className="mt-4 text-sm" role="status">{isSaving ? getCopy(copy.workspace.composer.saving, locale) : (locale === 'zh' ? '正在识别文档…' : 'Reading the document…')}</p> : null}
-    {ocrState.error || error ? <p className="mt-4 text-sm leading-6 text-[var(--ff-critical)]" role="alert">{ocrState.error || error}</p> : null}
+    {ocrState.error || error ? <p className="mt-4 text-sm leading-6 text-[var(--danger)]" role="alert">{ocrState.error || error}</p> : null}
     {retryMode ? <Button className="mt-3" isDisabled={disabled} onPress={onRetry} type="button">{retryMode === 'save' ? (locale === 'zh' ? '重试保存病历' : 'Retry saving record') : retryMode === 'follow-up' ? getCopy(copy.workspace.composer.retryFollowUp, locale) : retryMode === 'edit' ? getCopy(copy.workspace.composer.retryEdit, locale) : getCopy(copy.workspace.composer.retryInitial, locale)}</Button> : null}
-    {ocrState.text ? <section className="mt-6 rounded-xl border border-[var(--ff-border-default)] p-5">
+    {ocrState.text ? <section className="mt-6 rounded-xl border border-[var(--border)] p-5">
       <h2 className="text-lg font-semibold">{locale === 'zh' ? '核对识别文字' : 'Review recognized text'}</h2>
       <SourceDocument file={sourceDocument} text={ocrState.text} initiallyOpen />
       <div className="mt-4 flex flex-wrap gap-3"><Button tint="#6C9A80" isDisabled={disabled} onPress={onConfirmOcrText} type="button">{locale === 'zh' ? '确认并提取' : 'Confirm and Extract'}</Button><Button kind="ghost" isDisabled={disabled} onPress={onDiscardOcrText} type="button">{locale === 'zh' ? '丢弃' : 'Discard'}</Button></div>
     </section> : null}
-    <details className="mt-4 text-sm text-[var(--ff-text-secondary)]">
+    <details className="mt-4 text-sm text-[var(--muted)]">
       <summary className="w-fit cursor-pointer py-3">{locale === 'zh' ? '整理选项' : 'Options'}</summary>
       <div className="flex flex-wrap gap-3">
         <Link className={button} data-testid="composer-model-settings-link" to={productPath('/models')}>{locale === 'zh' ? '模型设置' : 'Model settings'}</Link>

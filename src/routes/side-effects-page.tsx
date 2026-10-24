@@ -90,14 +90,14 @@ function severityCopy(severity: SideEffectSeverity, locale: 'zh' | 'en') {
 
 function severityChipClass(severity: SideEffectSeverity) {
   if (severity === 'severe') {
-    return 'border-[color-mix(in_srgb,var(--ff-critical)_46%,transparent)] text-[var(--ff-critical)]'
+    return 'border-[color-mix(in_srgb,var(--danger)_46%,transparent)] text-[var(--danger)]'
   }
 
   if (severity === 'moderate') {
-    return 'border-[color-mix(in_srgb,var(--ff-accent-warning)_46%,transparent)] text-[var(--ff-accent-warning)]'
+    return 'border-[color-mix(in_srgb,var(--clinical-warning)_46%,transparent)] text-[var(--clinical-warning)]'
   }
 
-  return 'border-[color-mix(in_srgb,var(--ff-low)_46%,transparent)] text-[var(--ff-low)]'
+  return 'border-[color-mix(in_srgb,var(--clinical-low)_46%,transparent)] text-[var(--clinical-low)]'
 }
 
 export function SideEffectsPage(props: SideEffectsPageProps) {
@@ -347,7 +347,7 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
                 <p>{entry.occurredOn} — {entry.resolvedOn || getCopy(copy.sideEffects.ongoing, locale)}</p>
                 {entry.lineId && <p>{lineLabel(entry.lineId)}</p>}
               </div><div className="pearl-actions"><Button kind="ghost" data-testid={`side-effect-edit-${entry.id}`} isDisabled={saving} onPress={() => startEdit(entry)}>{getCopy(copy.sideEffects.editButton, locale)}</Button><DeleteRecordButton disabled={saving} onDelete={() => handleDelete(entry.id)} testId={`side-effect-delete-${entry.id}`}/></div></div>
-              {isOverdue(entry) && <p className="text-sm text-[var(--ff-critical)]">{getCopy(copy.sideEffects.overdueBadge, locale)}</p>}
+              {isOverdue(entry) && <p className="text-sm text-[var(--danger)]">{getCopy(copy.sideEffects.overdueBadge, locale)}</p>}
               {(entry.medication || entry.notes) && <p className="clinical-entry-text">{[entry.medication, entry.notes].filter(Boolean).join('\n')}</p>}
             </li>)}</ul>}
         </section>

@@ -82,7 +82,10 @@
       "scopes": [
         "application"
       ],
-      "reason": "完整交互趋势按需加载；三点装饰微图可用原生 SVG。临床规则、单位与来源留在领域层。"
+      "reason": "独立布局预览的完整交互趋势；临床正式图保留已有 SVG、单位、范围、键盘定位与导出。",
+      "hosts": [
+        "demo"
+      ]
     },
     "documents": {
       "status": "active",
@@ -276,20 +279,6 @@
       ],
       "reason": "冻结快照导出与分页；保留失败恢复。"
     },
-    "legacyInteraction": {
-      "status": "active",
-      "provider": [
-        "radix-ui"
-      ],
-      "kind": "runtime",
-      "scopes": [
-        "application"
-      ],
-      "hosts": [
-        "product"
-      ],
-      "reason": "临时兼容未迁移消费者；完成React Aria行为替换后退出。"
-    },
     "nativeTooling": {
       "status": "active",
       "provider": [
@@ -344,21 +333,6 @@
         "product"
       ],
       "reason": "现有行为回归；测试依赖不进入运行产物。"
-    },
-    "legacyGenerator": {
-      "status": "active",
-      "provider": [
-        "shadcn"
-      ],
-      "kind": "tooling",
-      "scopes": [
-        "tooling",
-        "application"
-      ],
-      "hosts": [
-        "product"
-      ],
-      "reason": "旧源码生成器，迁移完成后退出；不作为Pearl底座。"
     },
     "pwa": {
       "status": "active",

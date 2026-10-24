@@ -38,3 +38,21 @@
 .intake-followup { display:grid; gap:18px; padding:20px 0; }
 .intake-followup>p { font-size:16px; line-height:1.8; }
 .intake-followup>.button { justify-self:start; }
+
+.intake-task-tabs { display:flex; flex-wrap:wrap; gap:4px; padding:4px; width:fit-content; border-radius:var(--radius-pill); background:var(--surface-soft); }
+.intake-task-tabs>.button[aria-pressed=true] { background:var(--glass-face),var(--glass-heavy); box-shadow:var(--lens-shadow); color:var(--text); }
+.review-change-list { display:grid; gap:16px; }
+.review-change-list dd { margin-top:6px; overflow-wrap:anywhere; }
+.review-change-list del { color:var(--muted); }
+.review-change-list ins { text-decoration:none; }
+.review-change-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-top:20px; }
+.source-dialog.modal { width:min(900px,100%); }
+@media(max-width:767px) {
+  .lab-review-table,.lab-review-table tbody,.lab-review-table tr,.lab-review-table td { display:block; width:100%; min-width:0; }
+  .lab-review-table thead { display:none; }
+  .lab-review-table tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:20px 0; }
+  .lab-review-table td { padding:0; }
+  .lab-review-table td:nth-child(1),.lab-review-table td:nth-child(2),.lab-review-table td:last-child { grid-column:1/-1; }
+  .lab-review-table td::before { content:attr(data-label); display:block; margin-bottom:6px; font-size:14px; color:var(--muted); }
+  .lab-review-table td:first-child::before { display:none; }
+}

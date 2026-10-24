@@ -21,7 +21,7 @@ export function middleware(context) {
   catch { return notFound(request) }
   const loginPage = path === '/login' || path === '/login/'
   const api = path === '/api' || path.startsWith('/api/')
-  const resource = ['/assets/', '/source/', '/licenses/', '/icons/', '/login/'].some(prefix => path.startsWith(prefix))
+  const resource = ['/assets/', '/source/', '/licenses/', '/icons/', '/brand/', '/login/'].some(prefix => path.startsWith(prefix))
   if (api || (resource && !loginPage && !assets.has(path))) {
     return notFound(request)
   }

@@ -1,12 +1,19 @@
 # Cloudflare Pages SPA fallback
 /login / 200
 /auth/callback / 200
+/auth/reset-password / 200
 /privacy / 200
 /app / 200
+/home / 200
+/patients / 200
+/follow-up / 200
+/add / 200
 /dashboard / 200
 /models / 200
 /record/* / 200
+/analytics / 200
 /analytics/* / 200
+/demo / 200
 /demo/* / 200
 /share/* / 200
 /brand-lockup-preview / 200

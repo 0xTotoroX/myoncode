@@ -11,7 +11,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import { LoginPageView, type LoginPageViewProps } from '@/components/login-page-view'
-import { ArchiveSideNav } from '@/components/system/sidebar-nav'
+import { BackgroundMusicToggle } from './background-music-toggle'
 import { copy, getCopy } from '@/lib/copy'
 import { BackgroundAudioProvider } from '@/lib/background-audio'
 import { LocaleProvider } from '@/lib/locale'
@@ -69,8 +69,8 @@ describe('BackgroundMusicToggle shell placement', () => {
 
   })
 
-  it('retains one direct audio toggle in the account menu', () => {
-    const markup = withProviders(<MemoryRouter><ArchiveSideNav dark /></MemoryRouter>)
+  it('provides one compact player for the account menu', () => {
+    const markup = withProviders(<MemoryRouter><BackgroundMusicToggle layout="compact" /></MemoryRouter>)
     expect(markup.match(/data-testid="background-music-toggle"/g)).toHaveLength(1)
     expect(markup).toContain('aria-label="背景音乐已暂停，点击继续播放"')
     expect(markup).toContain('aria-pressed="false"')

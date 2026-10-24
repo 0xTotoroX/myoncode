@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 export function SourceLicenseLink({ locale, className }: { locale: 'zh' | 'en'; className?: string }) {
   return (
     <a
-      className={cn('inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-sm text-[var(--ff-text-secondary)] underline decoration-[var(--ff-border-default)] underline-offset-4 hover:text-[var(--ff-text-primary)]', className)}
+      className={cn('inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-sm text-[var(--muted)] underline decoration-[var(--border)] underline-offset-4 hover:text-[var(--text)]', className)}
       data-source-license-link="true"
       href="/source/index.html"
       referrerPolicy="no-referrer"

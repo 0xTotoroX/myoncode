@@ -2,7 +2,7 @@
 
 设计入口为 [项目 DESIGN.md](../../DESIGN.md)。本文记录 Pearl 的组件接口、角色映射与用例，不另建 DESIGN 入口。唯一源码在正式仓库 src/design-system/，正式产品、5188 四页/组件预览和 5190 布局预览共同消费；未发布组件包。
 
-2026-10-24 柔白底面与容器层级已同步到根 DESIGN.md；下面按公共接口说明用法。设计演进按根 DESIGN.md 的 RSI 流程，不因模型升级或旧参考重新定义一套样式；规范同步不代表正式产品已接入。
+2026-10-24 柔白底面与容器层级已同步到根 DESIGN.md；下面按公共接口说明用法。设计演进按根 DESIGN.md 的 RSI 流程，不因模型升级或旧参考重新定义一套样式；正式 Web 与两个独立预览共用此公共入口；完成度以 INTEGRATION 的验证为准。
 
 [组件](http://127.0.0.1:5188/?view=components) · [公共布局](http://127.0.0.1:5188/?view=layouts) · [产品预览](http://127.0.0.1:5190/) · [历史](archive/README.md)
 
@@ -91,7 +91,7 @@ import { Button, Field, Card, Dialog } from '@pearl'
 </Dialog>
 ```
 
-这些是项目内源码组件，当前依赖 React Aria/Lucide，样式经 `styles.css` 静态装配，避免正式 CSP 下的内联样式表。预览已由本页承担；有新需求时按统一依赖规则评估工具，不把当前未引入的库写成永久禁令。全宿主维持 React 18，Button/Field/TextareaField 使用 forwardRef；正式偏好由 ThemeScope 受控适配，Demo ThemeProvider 仅管理内存。已有 Nova/Radix 消费者按接入清单退出，Demo 模拟数据层不进入真实分支。
+这些是项目内源码组件，当前依赖 React Aria/Lucide，样式经 `styles.css` 静态装配，避免正式 CSP 下的内联样式表。预览已由本页承担；有新需求时按统一依赖规则评估工具，不把当前未引入的库写成永久禁令。全宿主维持 React 18，Button/Field/TextareaField 使用 forwardRef；正式偏好由 ThemeScope 受控适配，Demo ThemeProvider 仅管理内存。原 Nova/Radix 消费者已完成替换并归档，Demo 模拟数据层不进入真实分支。
 
 ## 底面与容器层级
 
@@ -145,7 +145,7 @@ import { deriveAccentStyle } from '@pearl'
 </main>
 ```
 
-选择器使用已安装的 [React Aria RadioGroup](https://react-aria.adobe.com/RadioGroup)，保留单选语义与方向键导航；无需新增依赖。手机色点点击区至少 44px，名称通过无障碍标签提供。浅色/深色使用现有分段组件。Demo 四页暂不接入强调色，需在组件预览评审后再决定；正式项目未改动。
+选择器使用已安装的 [React Aria RadioGroup](https://react-aria.adobe.com/RadioGroup)，保留单选语义与方向键导航；无需新增依赖。手机色点点击区至少 44px，名称通过无障碍标签提供。浅色/深色使用现有分段组件。正式设置已接入八色及自定义强调色，调用原有偏好适配器；Demo 只使用会话内偏好，不读写真实用户设置。
 
 公共工作台在 ≤1180px 将 AI 区改为弹层，≤900px 收窄侧栏，≤700px 使用 Dock，≤370px 进一步缩小边距；四页内容自己的重排由 workflow.css 维护。不能把所有圆角或间距强制改成一个值；已有差异有布局用途时保留。
 
@@ -167,7 +167,7 @@ import { deriveAccentStyle } from '@pearl'
 - 非法外部 API 色值落回中性；预览输入保留最后有效颜色，失焦报错，修正即恢复。自定义取色与文本同步；色系、材质、透色参照仅存在预览内存，主题切换不丢选择。
 - “显示透色参照”只在预览卡片后放置灰/白参照条，帮助看玻璃与实色的差异；不进入四页。
 
-新组合尚未成为四页默认。原四张样例、病历阅读、表单、临床状态与 Dock 保留，后续应用范围由评审决定。
+卡片按内容需要显式选择色系，原四张样例不是枚举上限。正式摘要已消费同一 Card；病历阅读、表单、临床状态与 Dock 的角色保持独立。
 
 ## 如何迭代
 
@@ -212,3 +212,11 @@ React Aria 的受控选择接口与状态约定参考[官方 ToggleButtonGroup �
 ### 公开与账户流程
 
 PublicLayout提供品牌/操作/页脚插槽，不读取业务会话；公开读取、认证恢复与隐私页均消费它。ModalDialog承接受控阅读弹层；账户页面用平铺分区和已有Pearl控件，不复制另一套按钮或表面。
+
+## 受控确认与导出弹层
+
+`ModalDialog` 接收 `isOpen/onOpenChange`、`title/closeLabel`、可选 `actions` 和 `isBusy`。忙态阻止 Escape、外部点击和关闭按钮，冻结内容由业务层持有；原件/阅读继续允许正常关闭。
+
+`ConfirmationDialog` 接收 `isOpen/onCancel`、`title` 和 `isBusy`；使用 alertdialog，不点外部关闭。调用方提供取消/确认按钮、错误反馈和请求互斥，取消项优先自动焦点；不在公共组件里调用删除服务。
+
+临床状态读取 `--danger`、`--clinical-low/success/warning`，与用户强调色独立。业务 CSS 直接使用 Pearl 角色变量，正式源码不再加载 `--ff-*` 桥接。

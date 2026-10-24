@@ -51,8 +51,8 @@ export function LabTrendPanel(state: Props) {
         <>
           <div className="mb-4 flex shrink-0 flex-col gap-3">
             <div>
-              <h2 className="font-[var(--ff-font-display)] text-2xl font-black tracking-normal">{selectedRow.itemName}</h2>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[var(--ff-text-secondary)]">
+              <h2 className="font-[var(--font-sans)] text-2xl font-black tracking-normal">{selectedRow.itemName}</h2>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[var(--muted)]">
                 <span className="inline-flex items-center gap-1">
                   最新值
                   {formatValue(selectedRow.latestValue, selectedRow.unit)}
@@ -76,7 +76,7 @@ export function LabTrendPanel(state: Props) {
             <div
               aria-label="趋势图可横向滑动"
               className={cn(
-                'h-[328px] w-full max-w-full overflow-x-auto overflow-y-hidden pb-2 outline-none focus-visible:ring-1 focus-visible:ring-[var(--ff-accent-primary)]',
+                'h-[328px] w-full max-w-full overflow-x-auto overflow-y-hidden pb-2 outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]',
                 'select-none [touch-action:pan-y]',
                 isChartDragging ? 'cursor-grabbing' : 'cursor-grab',
                 scrollAreaClass,
@@ -103,8 +103,8 @@ export function LabTrendPanel(state: Props) {
           </div>
           <div className={cn('lab-trend-table', scrollAreaClass)} ref={chartTableRef}>
             <table className="min-w-full border-collapse text-left text-sm" data-testid="lab-chart-equivalent-table">
-              <thead className="sticky top-0 z-10 bg-[var(--ff-surface-panel)] text-sm font-semibold text-[var(--ff-text-muted)]">
-                <tr className="border-b border-[var(--ff-border-default)]">
+              <thead className="sticky top-0 z-10 bg-[var(--surface-content)] text-sm font-semibold text-[var(--muted)]">
+                <tr className="border-b border-[var(--border)]">
                   <th className="py-2 pr-3">日期</th>
                   <th className="py-2 pr-3">数值</th>
                   <th className="py-2 pr-3">参考范围</th>
@@ -116,7 +116,7 @@ export function LabTrendPanel(state: Props) {
                   <tr
                     aria-label={`定位到 ${point.date} 的趋势点`}
                     aria-pressed={selectedPointDate === point.date}
-                    className={cn('border-b border-[var(--ff-border-default)]', monitorRowClass, selectedPointDate === point.date ? 'bg-[color-mix(in_srgb,var(--ff-accent-primary)_10%,transparent)]' : null)}
+                    className={cn('border-b border-[var(--border)]', monitorRowClass, selectedPointDate === point.date ? 'bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]' : null)}
                     key={`${point.date}-${point.value}`}
                     data-chart-row-date={point.date}
                     onClick={() => selectChartPoint(point.date, { scrollChart: true })}
@@ -137,7 +137,7 @@ export function LabTrendPanel(state: Props) {
           </div>
         </>
       ) : (
-        <div className="flex min-h-[360px] items-center justify-center text-sm font-semibold text-[var(--ff-text-secondary)]">该分类暂无已保存读数</div>
+        <div className="flex min-h-[360px] items-center justify-center text-sm font-semibold text-[var(--muted)]">该分类暂无已保存读数</div>
       )}
     </Card>
   )

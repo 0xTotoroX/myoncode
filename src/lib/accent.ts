@@ -1,11 +1,12 @@
 /**
  * [INPUT]: 无运行时外部依赖。
  * [OUTPUT]: 对外提供强调色预设、校验、派生停档与 DOM 应用函数。
- * [POS]: lib 的单强调色真相源。换色只改 --ff-accent，strong/soft 由它派生；临床语义色不跟强调色走。
+ * [POS]: 用户偏好与导出的强调色适配；运行控件消费 Pearl，临床色来自设计系统。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 
-import { deriveAccentStyle } from '@/design-system'
+import { clinicalColors, deriveAccentStyle } from '@/design-system'
+export { clinicalColors } from '@/design-system'
 
 export const ACCENT_STORAGE_KEY = 'firefly-accent'
 
@@ -84,11 +85,6 @@ function readableText(accent: string, backgrounds: string[], target: string) {
   return target
 }
 
-export const clinicalColors = {
-  light: { critical: '#B42318', low: '#175CD3', success: '#18743F', warning: '#805400' },
-  dark: { critical: '#FF8A80', low: '#83B4FF', success: '#6FCF97', warning: '#E5B76A' },
-} as const
-
 export function deriveAccentStops(accent: string, theme: 'dark' | 'light') {
   const normalized = normalizeAccentHex(accent)
   const dark = theme === 'dark'
@@ -111,21 +107,8 @@ export function applyAccent(accent: string, theme: 'dark' | 'light' = 'dark') {
 
   const stops = deriveAccentStops(accent, theme)
   const root = document.documentElement
-  const properties = {
-    '--ff-accent': stops.accent,
-    '--ff-accent-primary': stops.primary,
-    '--ff-accent-foreground': stops.foreground,
-    '--ff-accent-text': stops.text,
-    '--ff-accent-strong': stops.strong,
-    '--ff-accent-soft': stops.soft,
-    '--ff-surface-accent': stops.soft,
-    '--ff-accent-warning': stops.warning,
-    '--ff-accent-success': stops.success,
-    '--ff-critical': stops.critical,
-    '--ff-low': stops.low,
-    '--ff-border-strong': stops.accent,
-  }
-  for (const [key, value] of Object.entries(properties)) root.style.setProperty(key, value)
+  // Clinical colors are theme roles; personal accents cannot change their meaning.
+  root.style.setProperty('--accent-fill', stops.accent)
   root.dataset.accent = stops.accent
   // Default retains the approved Pearl material; stored custom colors are mapped once.
   const custom = stops.accent !== defaultAccentHex.toUpperCase()

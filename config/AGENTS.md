@@ -8,7 +8,7 @@ dependency-policy.json: 统一依赖职责、宿主与当前/按需状态；正�
 vite.config.ts: Web 开发、生产构建、Vitest 与 PWA 清单；root、别名、环境文件和输出均以项目根定位，保留 SHA-256 缓存版本和 archive 测试排除；React/RAC去重，Query/RHF等共享运行依赖显式预打包，避免懒路由首次进入重建依赖图。
 pdfjs-assets.ts: 开发和构建提供 PDF.js 同源 CMap、标准字体和图像解码资源。
 edgeone-middleware.ts: 根据公开构建资产生成腾讯云中间件，保留缺失资源/API 的 404/no-store，通过同步 next 控制响应仅为真实 assets/icons 的 GET/HEAD 设置长期缓存，其余公开请求再验证。
-edgeone-middleware.test.ts: 同步控制 Response 验证 404/no-store、真实静态读取长期缓存、公开文件/登录透传及部署头的缓存归属。
+edgeone-middleware.test.ts: 同步控制 Response 验证 404/no-store、真实静态读取长期缓存、公开文件/登录透传、产品深链接直达及部署头的缓存归属。
 frontend.json: 已审核的公开 VITE_ 构建值；不保存服务端密钥，供腾讯云构建与 CI/CD 共用。
 build-frontend.ts: 读取 frontend.json 公开 VITE_ 变量构建腾讯云前端产物，复制 EdgeOne 配置，不复制私有配置或 Cloudflare 微信运行适配。
 source-distribution.ts: 构建对应源码归档、版本/内容摘要、运行依赖原始文件与许可收录，大包按 20 MiB 分卷并提供整体/分卷校验及公开/source/入口；源码白名单排除凭据、运行数据和历史私密资料，不执行发布。
@@ -21,9 +21,9 @@ tsconfig.cloudflare-functions.json: Cloudflare Pages Functions 的类型边界�
 tsconfig.supabase-functions.json: Supabase Edge Functions 的本地类型检查，覆盖 ../supabase/functions，不改变线上 Deno 配置。
 
 根入口
-- tsconfig.json 保留项目引用和 @/ 别名，供编辑器与 shadcn 自动定位。
+- tsconfig.json 保留项目引用和 @/ 别名，供编辑器与 TypeScript/Vite 定位。
 - npm scripts 显式选择本目录的 Vite/Vitest 配置；不要用没有 --config 的独立 vite/vitest 命令绕过它。
-- components.json 和 wrangler.jsonc 保留工具默认发现位置；服务端密钥、本机 .env.local/.dev.vars 不迁移到这里；公开构建值以 frontend.json 为准。
+- wrangler.jsonc 保留工具默认发现位置；旧 shadcn 的 components.json 已归档；服务端密钥、本机 .env.local/.dev.vars 不迁移到这里；公开构建值以 frontend.json 为准。
 - 相对 include/baseUrl/缓存路径以各配置文件所在目录解释；迁移时核对有效源码范围，避免空检查假通过。
 
 verify-deploy-ci.ts: 发布前只读查询精确 SHA 的可信 main CI 最新尝试及 validate job；失败、缺失、跳过或进行中均不允许部署，不输出 token。

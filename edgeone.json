@@ -104,6 +104,46 @@
     {
       "source": "/demo/models",
       "destination": "/index.html"
+    },
+    {
+      "source": "/home",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/patients",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/follow-up",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/add",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/record/:id/treatment",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/demo/home",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/demo/patients",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/demo/follow-up",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/demo/add",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/demo/record/:id/treatment",
+      "destination": "/index.html"
     }
   ],
   "headers": [

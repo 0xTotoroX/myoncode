@@ -9,8 +9,8 @@ import '@testing-library/jest-dom/vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps, ReactNode } from 'react'
-import { ThemeProvider, useTheme } from '@/lib/theme'
-import { ClinicalTopBar } from '@/components/system/topbar'
+import { ThemeProvider } from '@/lib/theme'
+import { ProductLayout } from '@/components/product/product-layout'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -93,16 +93,8 @@ function renderWorkspace(
   )
 }
 
-function readTopbarSource() {
-  return readFileSync(resolve(process.cwd(), 'src/components/system/topbar.tsx'), 'utf8')
-}
-
 function readLlmProviderSettingsPanelSource() {
   return readFileSync(resolve(process.cwd(), 'src/components/workspace/llm-provider-settings-panel.tsx'), 'utf8')
-}
-
-function readOriginStoryPaperSource() {
-  return readFileSync(resolve(process.cwd(), 'src/components/system/origin-story/origin-story-paper.tsx'), 'utf8')
 }
 
 function readOriginStoryContentSource() {
@@ -156,7 +148,6 @@ describe('WorkspacePage report shell', () => {
     expect(linkMarkup).toContain('模型设置')
     expect(linkMarkup).toContain('href="/models"')
 
-    expect(panelSource).toContain('setExpanded')
     expect(panelSource).toContain('data-llm-provider-settings="true"')
     expect(panelSource).toContain('系统内置（deepseek-v4-flash）')
     expect(panelSource).toContain('API 自提供')
@@ -307,19 +298,6 @@ describe('WorkspacePage report shell', () => {
     expect(enMarkup).not.toContain('System Ready')
   })
 
-  it('wires the life-story button to the origin story paper with a semantic icon', () => {
-    const topbarSource = readTopbarSource()
-
-    expect(topbarSource).toContain('OriginStoryPaper')
-    expect(topbarSource).toContain('originStoryOpen')
-    expect(topbarSource).toContain('originStoryButtonRef')
-    expect(topbarSource).toContain('<LeafIcon')
-    expect(topbarSource).toContain("title={locale === 'zh' ? `关于${brand.name.zh}` : `About ${brand.name.en}`}")
-    expect(topbarSource).toContain("aria-label={locale === 'zh' ? `关于${brand.name.zh}` : `About ${brand.name.en}`}")
-    expect(topbarSource).not.toContain('helpButtonRef')
-    expect(topbarSource).not.toContain('          help')
-  })
-
   it('keeps the origin story as a public-source summary', () => {
     const source = readOriginStoryContentSource()
 
@@ -327,15 +305,6 @@ describe('WorkspacePage report shell', () => {
     expect(source).toContain('https://www.youtube.com/post/Ugkx2pyfj6hZm_j7M4tjutIm7D9BFqg-mfyB')
     expect(source).toContain('originStorySourceLabel')
     expect(source).toContain('storyParagraphs')
-  })
-
-  it('keeps the public story close action and focus handling', () => {
-    const source = readOriginStoryPaperSource()
-
-    expect(source).toContain('aria-label="关闭创作初衷"')
-    expect(source).toContain('focusableSelector')
-    expect(source).toContain('document.body.style.overflow')
-    expect(source).not.toContain('<a ')
   })
 
   it('renders workspace support copy in English when locale is en', () => {
@@ -407,23 +376,15 @@ it('requires explicit OCR confirmation or discard and exposes model settings thr
   expect(screen.getByRole('link', { name: '模型设置' })).toHaveAttribute('href', '/models')
 })
 
-function ThemeTopbar() {
-  const { theme } = useTheme()
-  return <ClinicalTopBar theme={theme} title="整理" />
-}
-
-it('uses Router and Theme providers for the brand link, theme switch and exclusive overlays', async () => {
-  render(<MemoryRouter><ThemeProvider persist={false}><LocaleProvider persist={false}><BackgroundAudioProvider persist={false}><ThemeTopbar /></BackgroundAudioProvider></LocaleProvider></ThemeProvider></MemoryRouter>)
-  expect(screen.getByRole('link', { name: /知见/ })).toHaveAttribute('href', '/')
+it('keeps the product brand, theme switch and account actions reachable', async () => {
+  render(<MemoryRouter><ThemeProvider persist={false}><LocaleProvider persist={false}><BackgroundAudioProvider persist={false}><ProductLayout><p>整理</p></ProductLayout></BackgroundAudioProvider></LocaleProvider></ThemeProvider></MemoryRouter>)
+  expect(screen.getAllByRole('link', { name: /知见/ })[0]).toHaveAttribute('href', '/home')
   await userEvent.click(screen.getByRole('button', { name: '切换浅色' }))
-  expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+  await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'light'))
   expect(screen.getByRole('button', { name: '切换深色' })).toBeEnabled()
-  fireEvent.pointerEnter(screen.getByRole('button', { name: '联系我' }))
-  expect(screen.getByTestId('topbar-contact-card')).toBeVisible()
-  await userEvent.click(screen.getByRole('button', { name: '关于知见' }))
-  expect(screen.queryByTestId('topbar-contact-card')).toBeNull()
-  expect(screen.getByRole('button', { name: '关闭创作初衷' })).toBeVisible()
-  fireEvent.pointerEnter(screen.getByRole('button', { name: '联系我' }))
-  await waitFor(() => expect(screen.queryByRole('button', { name: '关闭创作初衷' })).toBeNull())
-  expect(screen.getByTestId('topbar-contact-card')).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name:'账号菜单' }))
+  expect(screen.getByRole('link', { name:'联系与反馈' })).toHaveAttribute('href','mailto:ghibli1024@gmail.com')
+  expect(screen.getByRole('link', { name:'关于知见' })).toHaveAttribute('href','/settings#about')
+  await userEvent.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).toBeNull()
 })

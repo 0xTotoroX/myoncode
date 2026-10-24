@@ -48,9 +48,9 @@ function TimelineTableContent({ disabled = false, onCommitField, record, theme }
   }
 
   return (
-    <section className="min-w-0 space-y-6 text-[var(--ff-timeline-shell-text)]">
+    <section className="min-w-0 space-y-6 text-[var(--text)]">
       <header>
-        <h1 className="font-[var(--ff-font-display)] text-2xl font-bold leading-tight text-[var(--ff-timeline-text-strong)] sm:text-3xl">
+        <h1 className="font-[var(--font-sans)] text-2xl font-bold leading-tight text-[var(--text)] sm:text-3xl">
           {getCopy(copy.timeline.tableKey, locale)}
         </h1>
       </header>
@@ -60,8 +60,8 @@ function TimelineTableContent({ disabled = false, onCommitField, record, theme }
         <TreatmentLineBlock {...shared} key={line.id ?? line.lineNumber} line={line} order={index + (record.initialOnset ? 2 : 1)} />
       ))}
       {!record.initialOnset && lines.length === 0 ? (
-        <div className="border-t border-[var(--ff-timeline-section-border)] py-6 text-[var(--ff-timeline-text-muted)]">
-          <h2 className="font-[var(--ff-font-display)] text-xl font-bold">{getCopy(copy.timeline.emptyTitle, locale)}</h2>
+        <div className="border-t border-[var(--border)] py-6 text-[var(--muted)]">
+          <h2 className="font-[var(--font-sans)] text-xl font-bold">{getCopy(copy.timeline.emptyTitle, locale)}</h2>
           <p className="mt-2 text-base leading-7">{getCopy(copy.timeline.emptyBody, locale)}</p>
         </div>
       ) : null}

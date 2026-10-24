@@ -112,9 +112,9 @@ function RecordEditToolbar({
   }[saveState.status]
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 text-sm font-semibold text-[var(--ff-text-secondary)]">
+    <div className="flex flex-wrap items-center justify-end gap-2 text-sm font-semibold text-[var(--muted)]">
       {statusText ? (
-        <span className={saveState.status === 'error' ? 'text-[var(--ff-accent-text)]' : 'text-[var(--ff-text-muted)]'} role={saveState.status === 'error' ? 'alert' : 'status'}>
+        <span className={saveState.status === 'error' ? 'text-[var(--accent)]' : 'text-[var(--muted)]'} role={saveState.status === 'error' ? 'alert' : 'status'}>
           {statusText}
         </span>
       ) : null}
