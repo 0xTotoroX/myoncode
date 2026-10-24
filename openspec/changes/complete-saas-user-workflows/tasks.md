@@ -12,7 +12,7 @@
 - [x] Support pending email confirmation, a complete password reset flow and actionable callback failures.
 - [x] Make all owned records discoverable from the dashboard and preserve patient context when returning to intake.
 - [x] Extend synthetic Demo to all core workflows without database writes.
-- [ ] Migrate selected production layouts to the black/white eight-accent design system after user selection.
+- [ ] Complete the adopted Pearl product migration; the sole detailed execution and evidence checklist is docs/design/INTEGRATION.md. Preserve product capabilities and user preferences; no push or release in this local scope.
 - [x] Verify browser workflows, both themes, narrow screens and actual export artifacts.
 - [x] Run lint, complete type checks, tests, build and database checks; review changes and save scoped commits.
 - [ ] Publish Codex Cloud environment and validate a fresh independent cloud task against the synchronized commit.

@@ -45,7 +45,7 @@
 
 #### Scenario: 真实用户首次进入工作区
 - **WHEN** 已认证或匿名用户访问 `/app` 且没有用户自有病历
-- **THEN** 工作区 SHALL 保持空白输入/预览状态
+- **THEN** 工作区 SHALL 呈现真实空态与创建或选择入口，布局依当前设计系统
 - **AND** 系统 SHALL NOT 自动创建 demo patient、demo treatment_lines、demo lab_results 或 demo record_shares
 
 #### Scenario: Demo 编辑不落库
@@ -80,15 +80,15 @@
 - **THEN** 导航 SHALL 保持在 `/demo` 范围内
 - **AND** 进入真实产品 SHALL 是明确标识的退出演示动作
 
-#### Scenario: Demo 病历页侧栏
+#### Scenario: Demo 病历页导航
 - **WHEN** 用户位于 Demo 病历页
-- **THEN** 侧栏病历入口 SHALL 指向 Demo 病历页
-- **AND** 侧栏统计入口 SHALL 指向 Demo 统计页
+- **THEN** 病历导航入口 SHALL 指向 Demo 病历页
+- **AND** 指标导航入口 SHALL 指向 Demo 统计页
 
-#### Scenario: Demo 统计页侧栏
+#### Scenario: Demo 统计页导航
 - **WHEN** 用户位于 Demo 统计页
-- **THEN** 侧栏病历入口 SHALL 指向 Demo 病历页
-- **AND** 侧栏统计入口 SHALL 指向 Demo 统计页
+- **THEN** 病历导航入口 SHALL 指向 Demo 病历页
+- **AND** 指标导航入口 SHALL 指向 Demo 统计页
 
 
 ### Requirement: Demo follows the adopted task structure

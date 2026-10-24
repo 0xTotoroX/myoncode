@@ -1,0 +1,131 @@
+{
+  "baseline": "3e27edd7cb0f6efd2f4529b3f8d0762701d799bb",
+  "entries": [
+    {
+      "source": "AGENTS.md",
+      "snapshot": "originals/AGENTS.md.snapshot",
+      "sha256": "c98fffbe89997e2fdc8796a2c5c19a9ed911e4304f2f9df74a7f05548767e0d2",
+      "bytes": 16979
+    },
+    {
+      "source": "DESIGN.md",
+      "snapshot": "originals/DESIGN.md.snapshot",
+      "sha256": "acb9676d9ef7b8c334835bb4958d1098542562a1dd89740177d3144a1ff2e93b",
+      "bytes": 14056
+    },
+    {
+      "source": "docs/design/INTEGRATION.md",
+      "snapshot": "originals/docs/design/INTEGRATION.md.snapshot",
+      "sha256": "541aa78ce2789a12585f3c6c725b841164db63658f846e0a1419d7740adfd7a1",
+      "bytes": 11244
+    },
+    {
+      "source": "docs/design/DEPENDENCIES.md",
+      "snapshot": "originals/docs/design/DEPENDENCIES.md.snapshot",
+      "sha256": "4dcde1c27d77f754a62fa092c27c9b2751998bec5b0a66143269b1706ed1a3a5",
+      "bytes": 8219
+    },
+    {
+      "source": "docs/design/AGENTS.md",
+      "snapshot": "originals/docs/design/AGENTS.md.snapshot",
+      "sha256": "de17c40247267a8ab7042a22f11d853d88d713af36c57b20988ca6f0a1babe0f",
+      "bytes": 2105
+    },
+    {
+      "source": "docs/design/PRODUCT-STRUCTURE-PROPOSAL.md",
+      "snapshot": "originals/docs/design/PRODUCT-STRUCTURE-PROPOSAL.md.snapshot",
+      "sha256": "8de8c4e7d3f3e1a1e8d36d73e2a79711e99f493ab435d5d08686e227ce52e226",
+      "bytes": 21116
+    },
+    {
+      "source": "docs/README.md",
+      "snapshot": "originals/docs/README.md.snapshot",
+      "sha256": "5a5a4bb2548d06a9fce6d2d99a3642352a691607f64fe67e34646afba9f56283",
+      "bytes": 3304
+    },
+    {
+      "source": "docs/products/core-scope.md",
+      "snapshot": "originals/docs/products/core-scope.md.snapshot",
+      "sha256": "b5da98b7d7a653b94c9a9a400cf07716f5972e7d1772699d43410767028b9bb2",
+      "bytes": 6337
+    },
+    {
+      "source": "docs/products/saas-acceptance.md",
+      "snapshot": "originals/docs/products/saas-acceptance.md.snapshot",
+      "sha256": "89181cd42345e673776ebd5a085bdffe3231745861a22955d049faeda256a8cf",
+      "bytes": 29154
+    },
+    {
+      "source": "openspec/README.md",
+      "snapshot": "originals/openspec/README.md.snapshot",
+      "sha256": "1f33af615dcdf286e28d32b9145ae622d35264679e4dccacd367f0e184000363",
+      "bytes": 3109
+    },
+    {
+      "source": "openspec/changes/complete-saas-user-workflows/tasks.md",
+      "snapshot": "originals/openspec/changes/complete-saas-user-workflows/tasks.md.snapshot",
+      "sha256": "0a7408fc7f7ea4a2f2b09746774ac49cabdb2694eb675554c8eea0078abdfa8b",
+      "bytes": 2210
+    },
+    {
+      "source": "openspec/changes/complete-saas-user-workflows/design.md",
+      "snapshot": "originals/openspec/changes/complete-saas-user-workflows/design.md.snapshot",
+      "sha256": "451dd4b3ea49a931a7ee5781484d4bfd688a377097bb6b6f0baf2a5c115678fe",
+      "bytes": 2483
+    },
+    {
+      "source": "src/lib/workspace/AGENTS.md",
+      "snapshot": "originals/src/lib/workspace/AGENTS.md.snapshot",
+      "sha256": "55d4de19676385e220666953d6562d5986e99df0799047c429902d5e8684c5da",
+      "bytes": 1601
+    },
+    {
+      "source": "src/components/workspace/AGENTS.md",
+      "snapshot": "originals/src/components/workspace/AGENTS.md.snapshot",
+      "sha256": "cfd3dc7fe5f225d548f457dd8229b4024f2f1a34f930c406e0da4d468efce3cb",
+      "bytes": 2179
+    },
+    {
+      "source": "openspec/changes/add-account-profiles/proposal.md",
+      "snapshot": "originals/openspec/changes/add-account-profiles/proposal.md.snapshot",
+      "sha256": "457d264b8456ea09d180732a2ed0461e55bb62c831a7bd4dd3a416f5e100b82d",
+      "bytes": 2310
+    },
+    {
+      "source": "openspec/changes/add-account-profiles/specs/account-profiles/spec.md",
+      "snapshot": "originals/openspec/changes/add-account-profiles/specs/account-profiles/spec.md.snapshot",
+      "sha256": "1b380059ce6275cb684292c1ed2a0cbc557a7f53c98af517d960df5e696743bf",
+      "bytes": 1818
+    },
+    {
+      "source": "openspec/specs/auth/spec.md",
+      "snapshot": "originals/openspec/specs/auth/spec.md.snapshot",
+      "sha256": "a21115c7bd5373b7e63829fd5585103523b35848d5db163a8a9ec2b12d196599",
+      "bytes": 15475
+    },
+    {
+      "source": "openspec/specs/demo-mode/spec.md",
+      "snapshot": "originals/openspec/specs/demo-mode/spec.md.snapshot",
+      "sha256": "7552c881e004cabc9ca37d1625134a29da1034822f5880b81337ccf73063839b",
+      "bytes": 5643
+    },
+    {
+      "source": "openspec/changes/fix-authenticated-empty-navigation/specs/app-shell/spec.md",
+      "snapshot": "originals/openspec/changes/fix-authenticated-empty-navigation/specs/app-shell/spec.md.snapshot",
+      "sha256": "daf285e04af1694c85492f1c11849e376b0feec19bd48d459edc56593e36b9ce",
+      "bytes": 2593
+    },
+    {
+      "source": "openspec/specs/export/spec.md",
+      "snapshot": "originals/openspec/specs/export/spec.md.snapshot",
+      "sha256": "6a416c909c2172ae59131b0f0f27c827a29210f1fe8d59ce76a07c317dd8f15d",
+      "bytes": 4778
+    },
+    {
+      "source": "/Users/Totoro/Documents/Projects/myoncode-layout-preview/output/pearl-product-plan-20261024.md",
+      "snapshot": "accepted-plan.md.snapshot",
+      "sha256": "c50df9030f418980f374f5f707215845ba9b7af4f82e3d53d7b72fd9a6707cf5",
+      "bytes": 23952
+    }
+  ]
+}

@@ -22,7 +22,7 @@
 
 ## 2026-10-24 设计重规划
 
-[全产品结构方案](../docs/design/PRODUCT-STRUCTURE-PROPOSAL.md)已采纳并授权正式 Web 本地实施。唯一执行清单与检查证据见 [INTEGRATION.md](../docs/design/INTEGRATION.md)。`integrate-ai-native-workspace` 保留未完成的人工确认/事务保存等能力清单，不固定整理页为首页，也不执行发布项。
+完整 Pearl 方案已采纳并整体授权正式 Web 本地连续实施；唯一结构、六阶段清单与检查证据见 [INTEGRATION.md](../docs/design/INTEGRATION.md)，此前实施原文已归档。`integrate-ai-native-workspace` 保留未完成的人工确认/事务保存等能力清单，不固定整理页为首页，也不执行发布项。
 
 以下四份历史方案已实际移入 archive，以“旧设计已被取代”归档，没有把旧视觉 delta 重新合入 baseline：
 

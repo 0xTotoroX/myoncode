@@ -1,6 +1,6 @@
 # Design
 
-Reuse the current React, Radix, Supabase client and existing lab ingestion RPC. Keep OCR review as an explicit workflow bound to a persisted patient rather than rerunning initial record extraction. Saved data and a failed post-save reload must be separate states.
+Reuse the existing domain controllers, Supabase client and lab ingestion RPC. Pearl supplies the new UI; interaction-library choices and migration boundaries are maintained in docs/design/DEPENDENCIES.md, not fixed by this historical implementation note. Keep OCR review as an explicit workflow bound to a persisted patient rather than rerunning initial record extraction. Saved data and a failed post-save reload must be separate states.
 
 Initial saves carry a stable draft request UUID. The database returns the original record after a successful write whose response was lost, without replacing later edits. Explicit Data API grants complement RLS instead of depending on platform default privileges.
 

@@ -3,7 +3,7 @@
 定义正式病历档案页的 PDF/PNG 导出能力、文件命名、loading 状态与失败处理边界，入口由新信息架构决定，不固定在旧页面或视图中。
 ## Requirements
 ### Requirement: PDF 导出
-系统 SHALL 支持在正式病历档案页将完整病历内容导出为 PDF 文件，使用 html2canvas 截图后经 jsPDF 生成，文件名包含当前日期。
+系统 SHALL 支持在正式病历档案页将完整病历内容导出为 PDF 文件，文件名包含当前日期。
 
 #### Scenario: PDF 导出入口归属档案详情
 - **WHEN** 用户访问真实 `/record/:id` 档案详情页
@@ -19,7 +19,7 @@
 - **THEN** 生成的 PDF SHALL 包含完整病历内容，不得截断任何行或列
 
 ### Requirement: PNG 图片导出
-系统 SHALL 支持在正式病历档案页将完整病历内容导出为 PNG 图片，使用 html2canvas 截图，文件名包含当前日期。
+系统 SHALL 支持在正式病历档案页将完整病历内容导出为 PNG 图片，文件名包含当前日期。
 
 #### Scenario: PNG 导出入口归属档案详情
 - **WHEN** 用户访问真实 `/record/:id` 档案详情页
@@ -49,7 +49,7 @@
 系统 SHALL 在正式病历档案页导出失败时向用户展示错误提示，不得静默失败。
 
 #### Scenario: 导出异常提示
-- **WHEN** html2canvas 或 jsPDF 抛出异常
+- **WHEN** 导出渲染或文件生成失败
 - **THEN** 系统 SHALL 向用户展示可读的错误信息；保留预览供重试，诊断不得泄露病历正文或凭据
 
 ### Requirement: Alternate record views preserve dossier export

@@ -10,7 +10,7 @@
 - 新增 `security definer` 触发器 `on_auth_user_created`：每个新注册用户自动建档（`on conflict do nothing`），不引入 service role key。
 - 新增 `src/lib/profile-settings.ts` 客户端仓库层：`getUserProfile` / `saveUserProfile`；`007` 迁移未应用时读取降级为「无档案」不阻塞页面；错误经 OnlineRequiredError 归一。
 - 新增 `/settings` 账户设置页（登录守卫）：账户身份展示（邮箱 / 匿名会话）、显示名称、界面语言偏好、外观主题偏好；偏好变更即时生效（LocaleProvider / ThemeProvider）并持久化到 profiles，档案服务不可用时降级为仅本机生效并明示。
-- 侧栏新增固定「设置」入口（Material `settings` 图标），`public/_redirects` 增加 `/settings` SPA 重写。
+- 提供清楚可达的「设置」入口（位置与图标依当前 DESIGN.md），`public/_redirects` 增加 `/settings` SPA 重写。
 - 顶栏「设置占位」合同测试范围收窄到 topbar 源码：产品现在有真实设置入口，全局 markup 不再禁止 `settings` 字样。
 
 # Capabilities
@@ -21,4 +21,4 @@
 
 ## Modified Capabilities
 
-- `app-shell`: ArchiveSideNav SHALL 提供固定 `/settings` 导航入口；`/settings` SHALL 加入认证路由与 Cloudflare Pages SPA 重写。
+- `app-shell`: 应用 SHALL 提供可达的 `/settings` 导航入口，布局由当前设计系统决定；`/settings` SHALL 加入认证路由与 Cloudflare Pages SPA 重写。

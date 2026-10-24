@@ -1,3 +1,5 @@
+> 历史阶段方案：当前完整 Pearl 结构与执行状态见 [INTEGRATION.md](INTEGRATION.md)，本文件保留此前决定，不作为并行任务清单。
+
 # 知见 / MyOncode：产品结构与交互方案
 
 状态：2026-10-24 此方案曾获采纳并用于正式 Web 本地实施，结果见 [INTEGRATION.md](INTEGRATION.md)。后续公共布局、品牌与 RSI 的当前决定以根 [DESIGN.md](../../DESIGN.md) 为准；任务与内容保留，本文的页面结构不是不可调整的模板。当前阶段在独立 Demo 验证，不修改正式运行代码、不发布。

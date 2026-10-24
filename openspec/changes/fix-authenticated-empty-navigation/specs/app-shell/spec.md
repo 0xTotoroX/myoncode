@@ -16,23 +16,23 @@
 
 #### Scenario: 统计入口激活态
 - **WHEN** 用户位于真实指标管理统计页面
-- **THEN** 侧栏 `统计` 项 SHALL 呈现激活态
+- **THEN** 当前指标目的地 SHALL 呈现可识别的选中状态
 - **AND** 当前页面 SHALL 有可访问的激活态；位置与形状由新设计决定
 
 ### Requirement: 壳层区分真实数据入口与 Demo 入口
 系统 SHALL 在应用壳层中明确区分真实用户数据入口和 Demo 入口，避免无记录状态把演示数据伪装成用户自己的病历。
 
-#### Scenario: 无真实病历时侧栏不进入 Demo
+#### Scenario: 无真实病历时导航不进入 Demo
 - **WHEN** 已认证或匿名用户在 `/app` 中尚无用户自有病历
 - **THEN** 病历和指标入口 SHALL 保持真实用户上下文
 - **AND** 页面 SHALL 清楚表达当前没有资料，并提供适合该状态的可达操作
 - **AND** 空态布局、入口形式与文案 SHALL 依据新设计，不固定旧空白输入/预览面板
 - **AND** 壳层 SHALL NOT 将这两个入口链接到公开 `/demo/*` 路由
 
-#### Scenario: 有真实病历时侧栏进入真实记录
+#### Scenario: 有真实病历时导航进入真实记录
 - **WHEN** 已认证或匿名用户在 `/app` 中已有用户自有病历
-- **THEN** 侧栏病历入口 SHALL 指向 `/record/:id`
-- **AND** 侧栏统计入口 SHALL 指向 `/analytics/:id`
+- **THEN** 病历导航入口 SHALL 指向 `/record/:id`
+- **AND** 指标导航入口 SHALL 指向 `/analytics/:id`
 
 #### Scenario: 公共 Demo 模式保持独立闭环
 - **WHEN** 用户位于公开 Demo 模式

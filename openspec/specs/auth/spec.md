@@ -190,10 +190,9 @@
 系统 SHALL 在微信开放平台、Supabase provider、回调域名与 session 恢复完成 live verification 前，将微信登录作为占位能力展示，不得发起真实微信 OAuth。
 
 #### Scenario: 微信占位显示
-- **WHEN** 用户打开认证弹层并查看社交入口
+- **WHEN** 用户打开认证界面并查看社交入口
 - **THEN** 系统 MAY 展示微信占位
 - **AND** 该占位 SHALL 显示 `微信` 与 `敬请期待`
-- **AND** 微信图标 SHALL 直接使用自身绿色图标，不套用白色圆底
 
 #### Scenario: 微信 OAuth 不启动
 - **WHEN** 微信登录仍处于占位状态

@@ -17,7 +17,7 @@
 | 延后 | 微信正式登录、小程序、商业套餐、团队协作、跨设备协同编辑、新视觉上线。明确需求和验收再实施。 |
 | 已移除 | `/design-preview`、`/brand-lockup-preview` 及只供它们使用的组件、CSS、测试；统计页无法落库的临时编辑；逐表删除重建式保存；重复的深浅主题工作台入口；进程内额度计数及先查询后记账路径。 |
 
-设计入口为根 [DESIGN.md](../../DESIGN.md)。2026-10-24 按用户要求从产品内容与用户任务重规划全产品页面和交互；[整体方案](../design/PRODUCT-STRUCTURE-PROPOSAL.md)待评审，已授权正式 Web 本地实施，状态见设计接入记录。原 current 输入与旧视觉约束已[归档](../design/archive/2026-10-24-superseded-constraints/README.md)。v0.6 提供已确认的视觉基调，不固定页面结构。保留产品身份、主题偏好、可读性与完整内容；图标继续暂停，原生与小程序分别验收。域名和上线事实以[命名记录](product-naming.md)及最新运维证据为准。
+设计入口为根 [DESIGN.md](../../DESIGN.md)。2026-10-24 用户已采纳 Pearl 全产品结构并整体授权正式 Web 本地改造；[唯一执行清单](../design/INTEGRATION.md)记录六阶段和17项能力映射，不逐页审批，不推送、不发布。Pearl 保留中性底色、低饱和玻璃与手机 Dock；独角兽 `unicorn-sign` 已选定。旧视觉与此前实施原文在[归档](../design/archive/README.md)。保留内容、主题偏好和业务行为，原生与小程序分别验收；域名和上线事实以[命名记录](product-naming.md)及运维证据为准。
 
 ## 复用与结构
 

@@ -12,7 +12,7 @@ report-preview-frame.tsx: 平面草稿预览，组合基本信息、完整治疗
 report-preview-field.tsx: 字段阅读/编辑和保存/取消；处理期间锁住输入和提交。
 report-preview-field.dom.test.tsx: 字段提交、取消和异步锁定行为回归。
 
-法则: feature 层承载页面业务结构块；/app 做输入、提取与草稿预览；模型设置归 /models，正式导出属于 /record/:id。
+法则: feature 层承载任务内容，展示结构由 Pearl 统一；输入、提取、核对和导出按新流程组合，模型设置与完整病历导出仍可达。/app 等旧地址作为兼容入口，不固定页面分工。
 
 edit-review.tsx: 展示自然语言修改前后的字段值及阶段，确认/放弃由工作台动作执行。
 source-document.tsx: 图片/PDF 分页缩放与文字核对；按需加载 PDF.js，关闭/切换释放资源，手机原文弹层保留焦点返回。

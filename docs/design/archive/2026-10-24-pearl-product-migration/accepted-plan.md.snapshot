@@ -1,0 +1,147 @@
+# MyOncode 全产品 Pearl 改造方案与残留核查
+
+2026-10-24 · 只读评审与实施方案
+
+本文是供本次整体评审的交付物，存放在独立 Demo 的 output 中；没有修改正式源码或正式设计文档，不是第二份生效设计合同。设计唯一入口仍为 [DESIGN.md](/Users/Totoro/Documents/Projects/myoncode/DESIGN.md)。整体实施获授权后，将本方案的执行内容并入唯一 [INTEGRATION.md](/Users/Totoro/Documents/Projects/myoncode/docs/design/INTEGRATION.md)，原阶段记录按原文归档。
+
+## 1. 结论与改造性质
+
+旧参考资料与一批旧约束已经归档，正式产品的旧界面实现尚未全部退出；下游地图、活动规范、测试和状态导航仍存在未清理条目。因此不能把目前状态称为“旧设计已彻底清理”，也不能仅凭根入口声明新规则优先就认定下游清理完成。
+
+接下来是以已采纳 Pearl 为基线的全产品前端重构：现有配色、低饱和玻璃、Dock、柔白阅读面、独角兽和排版原则继续采用；围绕完整产品内容补齐页面结构与任务交互，然后接回现有业务能力。尚未在 Demo 覆盖的设置、账户、分享等需要完成同一体系下的设计，不能照搬旧页面，也不重新开展一轮风格、图标或库选型竞赛。
+
+工程分阶段是为了处理依赖、验证和回滚；它们不构成逐页、逐组件的用户审批关卡。授权整个本地改造范围后，由 Agent 连续完成实施、检查、修复、文档同步和本地提交，阶段中汇报结果而不默认停工。
+
+## 2. 残留核查
+
+| 类别 | 实际状态 | 处理决定 |
+| --- | --- | --- |
+| 根设计入口与协作原则 | DESIGN.md/根AGENTS.md 已明确内容优先、旧外观不冻结新结构、RSI、当前品牌及Demo/正式边界 | 保留唯一入口；实施时同步实际落地阶段，不复制另一套设计合同 |
+| 历史设计、参考布局与规则 | 已集中归档；本次只读核对4份清单的135、28、55、12项摘要，全部匹配 | 保持原件和来源/许可；历史目录不进入运行依赖、不再成为当前任务指令 |
+| 活动文档的滞后措辞 | SaaS验收交付边界仍写最终图标/完整布局未定稿；workspace地图仍有“页面只组合现有组件”等表述 | 第一阶段同步为“现状说明/历史阶段”，移除对新组件和页面划分的误约束；不能改写历史验收事实 |
+| 正式主题与样式 | main.tsx 仍加载 index.css；后者继续导入 motion.css、material.css、product.css | 由Pearl承接角色和视觉后，逐项退出旧变量/选择器/导入；禁止只再叠一层覆盖CSS |
+| 正式组件与导航 | 仍有 system 顶栏/导航、Nova衍生基础控件及现有record/workspace展示树 | 保留有效数据/动作逻辑，按新页面职责组合Pearl；旧展示组件在替代消费者完成后删除 |
+| 正式品牌资源 | 正式favicon/PWA仍为旧灯塔系列；旧BrandMark/BrandWordmark源码已无当前Web消费者，实际顶栏直接显示文字；独角兽已在两个独立Demo采用 | 统一新的品牌组件、favicon、apple-touch和PWA普通/maskable资源，退出孤立旧组件；仅改图形和可见品牌，不重置安装身份或缓存安全机制 |
+| 未使用的旧素材 | 历史登录资源等仍可能留在public，部分会随构建复制 | 核对源码、CSS、HTML、清单、动态路径和构建引用后移出运行目录；在归档保留许可与恢复路径 |
+| 旧布局测试 | 一些测试仍以源码字符串、类名、组件形状校验外观 | 改成可观察的导航/焦点/保存/来源/导出行为；有有效替代证据后删除过时外观断言，不整体删测试 |
+| 业务和兼容标识 | 事务、权限、患者/账号隔离、草稿、深链接、主题存储键等仍有效 | 明确保留；firefly名称出现在稳定存储键或app id中不自动等于设计残留 |
+
+归档入口：[设计历史](/Users/Totoro/Documents/Projects/myoncode/docs/design/archive/README.md)、[RSI清理原文](/Users/Totoro/Documents/Projects/myoncode/docs/design/archive/2026-10-24-rsi-rule-cleanup/README.md)、[独立Demo源码/参考归档](/Users/Totoro/Documents/Projects/myoncode-interactive-demo/archive/README.md)。归档完整和运行代码已替换是两项不同验收。
+
+### 明确待清理的证据
+
+| 来源 | 发现 | 进入实施后的处理 |
+| --- | --- | --- |
+| [workspace地图](/Users/Totoro/Documents/Projects/myoncode/src/lib/workspace/AGENTS.md:4) / [组件地图](/Users/Totoro/Documents/Projects/myoncode/src/components/workspace/AGENTS.md:15) | “页面只组合现有组件”和固定/app页面分工 | 保留服务/领域边界，解除现有展示组件和旧页面结构限制 |
+| [SaaS验收](/Users/Totoro/Documents/Projects/myoncode/docs/products/saas-acceptance.md:14) / [产品范围](/Users/Totoro/Documents/Projects/myoncode/docs/products/core-scope.md:20) | “图标尚未定稿”“图标继续暂停” | 同步为独角兽已选、Demo已接入、正式资源待迁移 |
+| [账户档案proposal](/Users/Totoro/Documents/Projects/myoncode/openspec/changes/add-account-profiles/proposal.md:13) / [spec](/Users/Totoro/Documents/Projects/myoncode/openspec/changes/add-account-profiles/specs/account-profiles/spec.md:30) | Material settings图标、固定侧栏/settings入口 | 保留设置可达和既有URL；图标/位置由Pearl决定，账户与权限合同保留 |
+| [认证spec](/Users/Totoro/Documents/Projects/myoncode/openspec/specs/auth/spec.md:193) | 认证弹层前提、微信图标颜色/底形硬要求 | 删除纯外观条件；未接入认证渠道的不可用语义保留 |
+| [Demo spec](/Users/Totoro/Documents/Projects/myoncode/openspec/specs/demo-mode/spec.md:48) / [空态变更](/Users/Totoro/Documents/Projects/myoncode/openspec/changes/fix-authenticated-empty-navigation/specs/app-shell/spec.md:19) | 固定输入/预览双区、侧栏统计入口 | 改为真实空态、任务可发现、模式内导航；保留虚构资料和真实服务隔离 |
+| [SaaS技术说明](/Users/Totoro/Documents/Projects/myoncode/openspec/changes/complete-saas-user-workflows/design.md:3) / [导出spec](/Users/Totoro/Documents/Projects/myoncode/openspec/specs/export/spec.md:6) | Radix、html2canvas/jsPDF写入固定实现要求 | 库名归到当前依赖决定；内容、快照、分页和失败恢复仍是必须行为，不为清文档顺手卸载导出库 |
+| [文档入口](/Users/Totoro/Documents/Projects/myoncode/docs/README.md:11) / [OpenSpec入口](/Users/Totoro/Documents/Projects/myoncode/openspec/README.md:25) / [SaaS任务](/Users/Totoro/Documents/Projects/myoncode/openspec/changes/complete-saas-user-workflows/tasks.md:15) | 旧正式实施、当前Pearl与旧待定视觉任务混列 | 历史阶段单列；新执行清单按当前授权，旧待验项不虚假勾完 |
+| [指标预览测试](/Users/Totoro/Documents/Projects/myoncode/src/routes/workspace-page-metrics.test.tsx:149) / [指标Dashboard测试](/Users/Totoro/Documents/Projects/myoncode/src/components/analytics/lab-analytics-dashboard.test.tsx:74) / [Gantt测试](/Users/Totoro/Documents/Projects/myoncode/src/components/timeline/TreatmentGanttView.test.tsx:53) | 锁五列/三列、边框class、固定grid和双套DOM | 用完整字段、可读等价数据、可达操作及实际响应式检查替代外观字符串 |
+| [菜单测试](/Users/Totoro/Documents/Projects/myoncode/src/components/system/sidebar-nav.test.tsx:26) / [工作台生命周期测试](/Users/Totoro/Documents/Projects/myoncode/src/routes/workspace-state.test.tsx:227) | `closest('details')`将行为绑定到旧原生展开结构 | 查询改用新控件语义；菜单关闭、追问、草稿保护和请求互斥仍继续验证 |
+| [旧品牌组件](/Users/Totoro/Documents/Projects/myoncode/src/components/system/brand-mark.tsx:14) / [旧SidebarShell](/Users/Totoro/Documents/Projects/myoncode/src/components/system/surfaces.tsx:45) | 当前Web引用图无消费者 | 可列为源码清理项；不可由此删除整个surfaces文件或仍被favicon/PWA引用的资源 |
+| [index.css](/Users/Totoro/Documents/Projects/myoncode/src/index.css:238) / [product.css](/Users/Totoro/Documents/Projects/myoncode/src/styles/product.css:27) | 旧登录装饰、部分nav-more/review-layout选择器无当前消费者，邻近选择器仍在用 | 按选择器和动态路径退出；导出克隆使用的CSS必须保留或等价迁移 |
+| [正式CSP](/Users/Totoro/Documents/Projects/myoncode/edgeone.json:135) / [Demo样式装配](/Users/Totoro/Documents/Projects/myoncode-interactive-demo/src/Review.tsx:97) | 正式`style-src 'self'`与Demo内联style方式不同 | 使用打包后的样式资源，不为搬Demo放宽正式CSP |
+
+原生边界：`public/login`六张图在当前Web不再引用，但Git忽略的旧Android/iOS同步包仍保留这些图，且登录chunk引用其中四张背景图。它们属于旧构建产物，不代表新Web需要保留登录故事；本次Web改造不自动删除/同步原生壳，不声称原生也已清理。导出相关CSS仍由export-record的克隆/分页流程消费，需等价承接。
+
+## 3. 全产品结构
+
+桌面采用左侧产品导航、中间当前任务、右侧按需AI协作。总览、账号设置、登录与公开分享不出现无任务依据的AI栏。平板将AI移为弹层，手机保持单任务主体和玻璃Dock。
+
+| 页面/区域 | 默认呈现与主要操作 | 手机组织及必须保留 |
+| --- | --- | --- |
+| 总览 | 当前治疗阶段、近期变化、下一步、最新关键指标；每块直接进入对应内容，不铺满功能按钮 | 当前阶段和下一步优先；不出现AI栏/入口；无患者时给创建/选择入口，失败不伪装为空 |
+| 病历工作区 | 完整病历、已有报告/来源、待核对项目；按日期和内容类别定位，支持连续阅读与既有表格视图 | 列表→正文→原件按任务展开；正文保持18px/1.95，不把段落拆成卡片；保留全部字段 |
+| 治疗 | 由现有初发与治疗线生成阶段、时间线和既有Gantt能力；选中阶段查看方案、病理/IHC/基因资料 | 局部时间线滚动或阶段列表；检测仍绑定所属阶段，不移到无来源的全局摘要 |
+| 指标 | 从lab_results读数显示趋势、单位、参考范围、日期与来源；筛选和可读表格并存 | 先选指标再看趋势，表格局部滚动；不同单位不合并，未知/缺失范围保持可见 |
+| 随访 | 下一次安排、历史就诊、待办、要问医生的问题、按日期范围生成的事实摘要 | 问题和输入直接排布，去掉冗余外卡；保留创建/编辑/删除、日期校验、采用/撤销与失败恢复 |
+| 症状/副作用 | 在随访下提供明确入口，保留所属患者/治疗线、程度、起止时间与记录编辑 | 列表和表单不并挤；不能因主菜单减少而隐藏现有能力，旧直达地址继续可用 |
+| 添加资料 | 统一入口选择文字、报告/化验、症状、随访；明确当前患者，支持已有文件队列与原文 | 主操作始终可见；相机/文件能力按现有支持，长文件名、多页PDF可处理；不把示例选择当真实上传 |
+| 人工核对 | 原件与可编辑字段对照；缺失/异常/重复报告就地反馈；核对与保存分开 | 原件/结果可切换且保留字段；批次逐份确认；失败仅重试所需步骤，已成功的OCR不重复调用 |
+| 导出预览 | 从已保存快照形成可读文档；选择现有支持的内容、预览并下载PDF/PNG | 工具栏不遮正文；正文分页和长内容完整；有待保存/失败修改时阻止导出旧值或先完成保存 |
+| 全部病历/患者切换 | 上下文入口选择患者，独立全量列表保留分页、统计、删除确认 | 长名称和多患者可辨认；切换时处理未保存内容，迟到响应不得污染新患者 |
+| AI协作 | 当前患者/任务作为明确上下文；承接已有提取、追问、字段修改差异和辅助分析；结果先核对/采用 | 独立弹层，关闭返回触发点；输入区避开键盘与安全区；不自动把生成内容保存进病历 |
+| 设置/模型与用量 | 身份、显示名、语言、主题、强调色、模型目录/BYOK、用量；低频操作有明确分组 | 不堆成巨长控制面板；保存失败保留输入，Demo不碰真实偏好/Key |
+| 分享 | 病历内创建/复制/撤销/有效期；公开页只读一份脱敏病历 | 过期/撤销/错误独立反馈；公开页不复用带编辑/AI/账号信息的完整工作台 |
+| 登录/认证/隐私/支持 | 简洁认证表单、回调/重置/错误恢复、公开隐私和源码许可；已有捐赠/反馈/背景音入口保留适当位置 | 不恢复旧长故事登录流程；不暗示未配置的邮件、支付或模型已经可用 |
+
+导航决定：桌面主菜单为总览、病历、治疗、指标、随访；添加是独立操作。手机Dock沿用现有材质，补齐同样五个主目的地，避免随访只能绕经总览；320px需保证每项至少44px触控范围，不靠缩小必要文字适配。账号、全部患者、模型、许可等进入清楚可达的上下文/账号菜单。
+
+路由决定：保留 `/home`、`/record/:id`、`/analytics/:id`、`/record/:id/follow-up`、`/record/:id/side-effects`、`/add`、`/patients` 及公开认证/分享地址。治疗可增加独立子路由但读取原PatientRecord；核对/导出先保留会话步骤与受控预览，不制造必须持久化的新后端任务。旧 `/app`、`/dashboard` 和Demo别名保持兼容。菜单名称和URL不要求一一重命名。
+
+## 4. 公共组件与依赖实施决定
+
+| 决定 | 实施方式与退出条件 |
+| --- | --- |
+| 一份Pearl源码 | 最终放在正式仓库 `src/design-system/` 的单一公开入口；两个独立Demo只作为该源码的消费者。迁移后删除原活动源码副本或改成薄转出，不保留两套可编辑实现；冻结历史仍隔离展示 |
+| React基线 | 本次以正式项目React18/Router7为兼容基线。当前React Aria 1.22.1的本地peer范围包含React18；Demo Field/TextareaField把ref当普通参数，需要适配forwardRef并验证焦点。先做最小兼容接入，不把React19升级当自动前提 |
+| 基础交互 | 沿已采纳的React Aria方案；Pearl负责外观。当前Nova/Radix使用点允许短期适配，删除确认、模态、字段等在行为验证后统一退出重复基础实现 |
+| 样式 | 静态导入Pearl CSS；页面只负责内容排列。迁移期可有明确范围的旧token桥接，桥接不发展第二套颜色/材料；消费者退出后删除旧CSS与别名 |
+| 主题/语言 | 复用正式偏好与账号生命周期，由同一适配器把主题映射到Pearl；不把Demo内存ThemeProvider覆盖正式偏好，不重置草稿。保留用户强调色、临床色和启动脚本/CSP完整性 |
+| 表单 | RHF/Zod承接新核对表单的字段与校验；现有串行编辑/提交队列继续决定保存，简单搜索维持局部state |
+| 已保存数据 | Query承接读取缓存与提交后的失效/更新；key含账号、模式、患者和资源。既有服务客户端、事务RPC和领域校验不复制，账号切换取消/丢弃迟到结果；草稿不放进已保存缓存 |
+| 图表和原件 | Recharts、PDF.js按需加载；数据和临床口径来自领域层，保留可读表格、PDF页码/缩放、失败恢复与释放 |
+| 导出 | 先复用正式jsPDF/html2canvas-pro导出链；Pearl阅读外观和打印样式分开。独立Demo的本机Chromium导出服务不进入正式架构；文本可检索PDF属于另一个功能增量 |
+| 动效与其他候选 | CSS与现有Dock局部光学继续使用；Motion/拖拽/可调分栏/Zustand按已定触发条件评估，不为了完整技术栈预装 |
+| 品牌 | 正常导航为静态独角兽，16px保持单色；连续上行光效只按需展示，深浅主题与减少动态回退保留。PWA换图不改变应用身份与更新策略 |
+
+预览中的固定回答、固定资料计数、保存成功提示、示例原件和演示数据层都不进入真实业务分支。搜索先实现现有数据范围内的明确检索；不顺带承诺跨全部患者的语义搜索。AI不新建长期聊天数据库、不扩大真实患者内容的发送范围，先呈现已有服务能完成的任务。
+
+## 5. 连续实施顺序与每阶段交付
+
+以下阶段构成同一次整体改造。通过受影响检查即进入下一阶段；用户可随时纠正，但默认无需回复“继续”。
+
+| 阶段 | 工作范围 | 可检查交付 / 进入下一阶段条件 |
+| --- | --- | --- |
+| A：收口与迁移准备 | 核实干净工作区/恢复点；归档旧INTEGRATION阶段；统一当前清单与17项能力映射；修正滞后规则/测试分类；确认唯一源码与React兼容边界 | 全产品任务、页面、服务、测试及待退休文件有对应关系；本地恢复点清楚，未删除有效行为 |
+| B：公共基础和壳层 | Pearl源码迁入唯一位置；主题/语言/强调色桥接；ref/表单/焦点适配；桌面侧栏、无AI总览模式、手机Dock、品牌与系统反馈 | 组件预览与正式/demo宿主同源；320/390px、深浅主题、键盘、减少动态可用；无第二份主题真相 |
+| C：核心闭环 | 总览＋文字/报告输入→OCR/提取→人工核对→保存→病历→导出；将现有控制器和服务接入新展示 | 同一虚构病例从输入到真实生成的PDF/PNG内容一致；失败重试、重复报告、未保存保护和身份隔离不退化 |
+| D：完整治疗管理 | 治疗、指标、症状、随访、全部患者/统计；把已有AI能力放入上下文协作区 | 17项能力映射无遗漏；阶段内资料、单位/范围、日期边界、分页、AI确认与患者切换检查通过 |
+| E：外围与公共流程 | 登录、回调、密码重置、设置、模型/BYOK、用量、隐私、分享、许可、支持；Demo与真实模式保持边界 | 公开/账户页面不漏旧壳；权限和失败反馈保留；主题偏好和Demo隔离通过 |
+| F：旧实现退出与全量验收 | 清理无消费者旧组件/CSS/依赖/资产；更新地图和行为合同；检查构建资源、来源许可、PWA/导出完整性；完整回归与本地可预览构建 | 满足下方完成标准；交付统一版本、验证记录、前后对照、回滚点和少量真实外部服务待验项 |
+
+本地提交按可回退的阶段/功能边界组织，不按每个组件拆成大量提交。避免新旧布局长期并存，也不创建第二套长期产品仓库。正式发布、远端推送/部署、数据库迁移与原生签名保持单独范围。
+
+## 6. 不得丢失的行为
+
+- 文字/文件→识别→人工核对→明确保存；OCR文字确认、必要追问、未知指标、重复报告确认仍可完成。
+- 字段队列按账号/病历串行；主题/语言、同账号跨页不丢草稿；切患者/账号/模式使旧请求失效。退出、未提交字段、保存失败和返回时记录版本冲突有保护。
+- 病历/化验仍由既有事务和幂等机制保存；失败后只重试写入或读回，不重复调用模型、不重复建档。
+- 三种患者形态、初发/治疗线、阶段内病理/IHC/基因、lab_results、临床备注和关键缺失提示完整。
+- 读取失败、真实空态、未配置服务、额度429和服务故障503分别呈现；不以空白/假成功遮盖错误。
+- 病历、图表、导出使用已保存快照；长正文/表格/多页导出完整；切账号后旧导出任务不得触发下载。
+- 分享capability、到期/撤销、脱敏、owner-only；公开页不泄漏患者所有者、私有来源或账号状态。
+- 登录/恢复凭据/回调、隐私门控、账户JSON导出和注销确认继续有效；不借UI重构改变认证、RLS或服务端密钥边界。
+- Demo保持完全虚构、内存会话、刷新恢复，不挂真实Auth、不调用真实OCR/LLM/支付/注销、不读真实偏好或Key。
+- PWA只缓存允许的静态壳，不缓存带病历/认证/分享凭据的响应；源码分发、SHA/CSP/能力码摘要和许可不被清理误删。
+
+## 7. 完成标准与验证矩阵
+
+“完成”不是首页像Demo，也不是构建一次成功。必须同时满足：
+
+1. 17项既有能力均能从新信息架构到达，已保存内容完整，没有因减少菜单而删能力。
+2. 正式真实与虚构模式都消费Pearl公共源码；正常路由不再依赖退役旧壳/旧品牌/第二套材质。迁移桥接有零消费者证明并退出；历史源码只留在归档。
+3. 新旧控件同职责不长期重复引入；依赖表、manifest/lock、实际import和构建产物相符。公共组件不认识患者/数据库，原生属性、ref和可访问交互有效。
+4. 320、390、430、768、1280及宽桌面检查关键页面；不整页横向溢出，复杂表/时间线允许局部滚动。触控至少44px，正文/字段保持可读，键盘与安全区不遮关键操作。
+5. 浅/深主题、用户强调色、减少动态/透明度、焦点/弹层/Escape/返回焦点检查；16px独角兽与favicon/PWA资源核对。
+6. 同一份虚构病例完成输入、人工修改、保存、读取、指标、症状/随访、分享界面与导出；同时覆盖空态、长文件名、多页原件、长病历、重复导入、读取失败、保存失败、冲突、快速切患者/账号。
+7. 分阶段运行相关行为测试/lint/类型；因本次跨模块重构，最终运行正式全量回归和发布形态构建。数据库合同未变不重复全量数据库验证；确实触及数据/权限时补相应隔离合成检查。
+8. 实际查看生成PDF/PNG与源数据一致；公开分享、认证、保存链路的真实服务验收与本地模拟分别记录，不能把测试总数或浏览器视口当作生产/真机通过。
+9. DESIGN、依赖表、组件API、AGENTS地图、唯一INTEGRATION和需要变化的行为规范同步；旧规则原文归档可恢复、活动入口无过时待定和冲突措辞。
+
+清理旧源码的判定顺序：静态import/动态路径/HTML与CSS/manifest与构建脚本/测试与许可交叉核对→对应行为由新实现承接→验证通过→退出活动目录→检查构建不再带入。出现旧名称不能单凭文本全局替换。
+
+## 8. 授权与交付方式
+
+整体本地改造授权可覆盖：上述页面和公共模块、必要依赖整合、测试适配、旧设计归档/退出、文档地图同步、本地分支或提交和验证。默认保持已采纳视觉、业务数据/接口、安全合同，不进行生产发布。
+
+无需逐步询问的事项：组件拆分、文件组织、兼容适配、库的已采纳职责接入、空态/错误态、页面内必要布局、受影响测试与修复、旧展示实现的可证明退役。
+
+仅在出现超出整体范围的实质变化时停在相关动作前：丢弃或不兼容迁移已有数据、减少既有能力、改动线上服务/权限、发起支付或发布、与已采纳设计方向明显相反的产品决定。能独立推进的其他部分继续；需要用户选择的问题集中列出，并给出具体建议和可查看结果。
+
+阶段进度只报告已完成、发现的问题、下一步；最终一次提交可运行的全产品结果、前后对照与实际验收。发布与外部服务缺口单列，不以此阻塞已授权的本地前端重构，也不把本地完工说成产品已上线。
+
+本次只读核查没有发现必须由用户重新决定的视觉方向；待决定的是是否将既有“仅独立Demo”的范围整体扩展为本方案的正式项目本地实施。用户提出本次问题不自动撤销此前“不改正式项目”的限制，因此此文先完成具体方案与核查证据，未开始改正式代码。
