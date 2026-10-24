@@ -6,9 +6,7 @@
  */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { PanelSurface } from '@/components/system/surfaces'
+import { Button, NativeInput as Input, Card } from '@/design-system'
 import { RecordLoadFeedback } from './record-load-feedback'
 import { useAsyncResource } from '@/lib/async-resource'
 import { calendarDateOffset, isCalendarDate, localCalendarDate } from '@/lib/calendar-date'
@@ -17,12 +15,10 @@ import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import type { FollowUpVisit } from '@/lib/follow-up-storage'
 import { loadSideEffects } from '@/lib/side-effect-storage'
 import { useLocale } from '@/lib/locale'
-import { useTheme } from '@/lib/theme'
 import type { PatientRecord } from '@/types/patient'
 
 export function VisitPreparation({ patientId, record, visits }: { patientId: string; record: PatientRecord; visits: FollowUpVisit[] }) {
   const { locale } = useLocale()
-  const { theme } = useTheme()
   const demo = useDemoSession()
   const productPath = useProductPath()
   const zh = locale === 'zh'
@@ -56,14 +52,14 @@ export function VisitPreparation({ patientId, record, visits }: { patientId: str
     ...visitEntries.map((visit) => [visit.visitedOn, visit.location, visit.doctor, visit.conclusion, visit.nextPlan].filter(Boolean).join(' · ')),
   ].filter(Boolean).join('\n')
   const nextDate = latest?.nextVisitOn
-  return <PanelSurface theme={theme} tint="mint" className="mb-7 p-5 sm:p-7">
+  return <Card tone="sage" className="p-5 sm:p-7">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{zh ? '复诊准备' : 'Prepare for your visit'}</h2>{nextDate ? <time className="text-lg tabular-nums">{nextDate}</time> : null}</div>
     {latest?.nextPlan ? <p className="mt-3 whitespace-pre-wrap leading-7">{latest.nextPlan}</p> : null}
-    <div className="mt-6 grid gap-4 sm:grid-cols-2"><label className="grid gap-2 text-sm">{zh ? '开始日期' : 'From'}<Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setCopied(null) }} /></label><label className="grid gap-2 text-sm">{zh ? '结束日期' : 'To'}<Input type="date" min={from} value={to} onChange={(event) => { setTo(event.target.value); setCopied(null) }} /></label></div>
+    <div className="mt-6 pearl-field-grid"><label className="grid gap-2 text-sm">{zh ? '开始日期' : 'From'}<Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setCopied(null) }} /></label><label className="grid gap-2 text-sm">{zh ? '结束日期' : 'To'}<Input type="date" min={from} value={to} onChange={(event) => { setTo(event.target.value); setCopied(null) }} /></label></div>
     {!valid ? <p className="mt-4 text-[var(--ff-critical)]" role="alert">{zh ? '请填写有效的起止日期。' : 'Enter a valid date range.'}</p> : symptoms.error ? <RecordLoadFeedback isLoading={false} message={zh ? '症状未读取成功，暂不生成摘要' : 'Symptoms are unavailable; the summary is not ready'} onRetry={symptoms.reload} /> : symptoms.isLoading ? <p className="mt-4" role="status">{zh ? '正在读取资料…' : 'Loading information…'}</p> : <>
-      <details className="mt-5"><summary className="cursor-pointer py-3 font-medium">{zh ? '查看复诊摘要' : 'Read visit summary'}</summary><pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-[var(--ff-surface-panel)] p-5 font-[var(--ff-font-ui)] text-base leading-7">{summary}</pre></details>
-      <div className="mt-4 flex flex-wrap gap-3"><Button variant="outline" onClick={() => void writeClipboardText(summary).then((ok) => setCopied(ok ? summary : 'error'))}>{copied === summary ? (zh ? '已复制' : 'Copied') : (zh ? '复制复诊摘要' : 'Copy visit summary')}</Button><Button variant="outline" asChild><Link to={productPath(`/record/${patientId}?export=1`)}>{zh ? '预览完整病历' : 'Preview full record'}</Link></Button></div>
+      <details className="mt-5"><summary className="cursor-pointer py-3 font-medium">{zh ? '查看复诊摘要' : 'Read visit summary'}</summary><pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words py-4 font-[var(--font-sans)] text-base leading-7">{summary}</pre></details>
+      <div className="mt-4 flex flex-wrap gap-3"><Button onPress={() => void writeClipboardText(summary).then((ok) => setCopied(ok ? summary : 'error'))}>{copied === summary ? (zh ? '已复制' : 'Copied') : (zh ? '复制复诊摘要' : 'Copy visit summary')}</Button><Link className="intake-link" to={productPath(`/record/${patientId}?export=1`)}>{zh ? '预览完整病历' : 'Preview full record'}</Link></div>
       {copied === 'error' ? <p role="alert" className="mt-3">{zh ? '复制失败，请从展开的摘要中手动复制。' : 'Copy failed. Select and copy the expanded summary.'}</p> : null}
     </>}
-  </PanelSurface>
+  </Card>
 }

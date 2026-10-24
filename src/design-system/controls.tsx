@@ -52,6 +52,17 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaFieldProps>
   </TextField>
 })
 
+// 原生表单接入：保留浏览器日期/选择器、原生事件和ref，与组合Field共用样式角色。
+export const NativeInput = forwardRef<HTMLInputElement, ComponentProps<'input'>>(function NativeInput({ className = '', ...props }, ref) {
+  return <input {...props} ref={ref} className={`pearl-native-input ${className}`}/>
+})
+export const NativeTextarea = forwardRef<HTMLTextAreaElement, ComponentProps<'textarea'>>(function NativeTextarea({ className = '', ...props }, ref) {
+  return <textarea {...props} ref={ref} className={`pearl-native-input pearl-native-textarea ${className}`}/>
+})
+export const NativeSelect = forwardRef<HTMLSelectElement, ComponentProps<'select'>>(function NativeSelect({ className = '', ...props }, ref) {
+  return <select {...props} ref={ref} className={`pearl-native-input pearl-native-select ${className}`}/>
+})
+
 type CheckboxProps = Omit<ComponentProps<typeof AriaCheckbox>, 'children'> & { children: ReactNode }
 export function Checkbox({ children, className, ...props }: CheckboxProps) {
   return <AriaCheckbox {...props} className={composeRenderProps(className, value => `checkbox ${value ?? ''}`)}>

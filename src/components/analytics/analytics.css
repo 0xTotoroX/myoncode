@@ -1,0 +1,26 @@
+/* Pearl指标工作区；临床图形/表格继续消费同一份读数。 */
+.lab-workspace { display:grid; gap:24px; container-type:inline-size; min-width:0; }
+.lab-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.lab-summary { padding:22px; }
+.lab-main { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; min-width:0; }
+.lab-status-toggle { display:flex; justify-content:flex-end; }
+.lab-selection { display:flex; flex-direction:column; min-width:0; gap:16px; }
+.lab-categories { flex-wrap:nowrap; overflow:auto; padding:4px; }
+.lab-categories .button { flex-shrink:0; }
+.lab-categories [aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
+.lab-indicators { display:grid; gap:4px; max-height:260px; overflow:auto; padding:3px; scrollbar-width:thin; }
+.lab-indicator.button { display:flex; width:100%; justify-content:space-between; align-items:center; min-height:72px; padding:12px; border-radius:14px; gap:12px; text-align:left; }
+.lab-indicator[aria-pressed=true] { background:var(--accent-soft); }
+.lab-indicator strong { display:block; font-size:16px; font-weight:550; }
+.lab-indicator-meta { display:block; margin-top:5px; color:var(--muted); font-size:13px; }
+.lab-indicator-value { flex-shrink:0; text-align:right; font-variant-numeric:tabular-nums; font-size:14px; }
+.lab-trend { min-width:0; padding:24px; }
+.lab-trend-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.lab-range-select { display:flex; gap:8px; align-items:center; font-size:14px; }
+.lab-range-select select { width:auto; }
+.lab-trend-table { margin-top:24px; overflow:auto; max-height:360px; }
+.lab-monitors { display:grid; gap:32px; margin-top:16px; }
+.lab-monitors section { min-width:0; }
+.lab-disclaimer,.lab-empty { font-size:14px; line-height:1.75; color:var(--muted); }
+@container (min-width:860px) { .lab-main { grid-template-columns:300px minmax(0,1fr); } .lab-indicators { max-height:650px; } .lab-monitors { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container (max-width:550px) { .lab-summary-grid { grid-template-columns:1fr; gap:10px; } .lab-summary { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:16px 20px; } .lab-summary>div:last-child { margin:0; white-space:nowrap; font-size:24px; } .lab-trend { padding:18px 14px; } .lab-indicator.button { flex-wrap:wrap; } }

@@ -36,7 +36,7 @@ describe('analytics navigation', () => {
   it('selects a rise alert and clears its highlight when changing category', () => {
     const { container } = renderAnalytics()
     fireEvent.keyDown(screen.getByRole('button', { name: '查看 肿瘤标志物 CA15-3 趋势图并标出连续上涨段' }), { key: 'Enter' })
-    expect(screen.getByRole('button', { name: '状态文字显示：显示' }).getAttribute('aria-pressed')).toBe('true')
+    expect((screen.getByRole('switch', { name: '显示状态文字' }) as HTMLInputElement).checked).toBe(true)
     expect(screen.getByRole('heading', { name: 'CA15-3' })).toBeTruthy()
     expect(container.querySelectorAll('[data-rise-highlight-date]').length).toBe(3)
     expect(screen.getByRole('button', { name: '定位到 2025-03-01 的趋势点' }).getAttribute('aria-pressed')).toBe('true')
@@ -67,7 +67,7 @@ describe('analytics navigation', () => {
 
   it('keeps empty search recoverable and preserves the patient upload destination', () => {
     const { unmount } = renderAnalytics()
-    const search = screen.getByRole('textbox', { name: '搜索指标名称' })
+    const search = screen.getByRole('searchbox', { name: '搜索指标名称' })
     fireEvent.change(search, { target: { value: '不存在的指标' } })
     expect(screen.getByText('没有匹配的指标')).toBeTruthy()
     fireEvent.change(search, { target: { value: 'wbc' } })

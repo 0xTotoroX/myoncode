@@ -11,6 +11,7 @@
   --muted: #657078;
   --border: #e1e5e6;
   --accent: #3c6260;
+  --accent-on-fill: #ffffff;
   --accent-hover: #2d4e4c;
   --accent-soft: #eaf1ef;
   --status-confirmed: #3c6260;
@@ -87,6 +88,7 @@
   --muted: #afb7bb;
   --border: #ffffff18;
   --accent: #a9cbc3;
+  --accent-on-fill: #17191c;
   --accent-hover: #c5ded8;
   --accent-soft: #31413e;
   --status-confirmed: #a9cbc3;

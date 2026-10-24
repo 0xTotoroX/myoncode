@@ -202,3 +202,9 @@ React Aria 的受控选择接口与状态约定参考[官方 ToggleButtonGroup �
 ## 内容视图
 
 `ContentTabs` 用于完整病历/表格/治疗进程等同一任务的内容切换：传入 `label`、`value`、`items`、`onChange`、当前 `children`，`trailing` 可放当前任务动作。React Aria提供tab/tabpanel关联、方向键、Home/End和焦点；普通开关继续用SegmentedControl，不以Button强行覆写role来模拟页签。
+
+### 原生表单接入
+
+`NativeInput`、`NativeTextarea`、`NativeSelect` 保留原生属性、事件和ref；已有受控表单不为换外观重写保存逻辑。标签通过label关联，输入16px；`pearl-field-grid`、`pearl-field-wide`、`pearl-actions`负责排列，窄屏单列。组合Field继续由React Aria提供验证和可访问能力。
+
+临床趋势图保留现有SVG、参考范围、读数表、定位与SVG下载；少量读数适应容器，长历史局部滚动。不是第二套控件主题，颜色/底面/操作均由Pearl提供。

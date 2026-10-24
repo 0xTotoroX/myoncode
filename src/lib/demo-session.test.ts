@@ -23,11 +23,17 @@ describe('fictional demo session', () => {
 
   it('updates symptoms, follow-ups and dashboard from one session and restores on reset', async () => {
     const session = createDemoSession()
+    const originalVisits = structuredClone(session.getState().visits)
+    const originalSymptoms = structuredClone(session.getState().symptoms)
     const symptom = await session.createSymptom('demo-early', { occurredOn: '2026-10-02', symptom: '演示症状', severity: 'moderate' })
     await session.updateSymptom(symptom.id, { occurredOn: '2026-10-02', symptom: '更新后的症状', severity: 'mild', resolvedOn: '2026-10-03' })
     expect(getDemoDashboard(session.getState()).recentSideEffects[0]).toMatchObject({ symptom: '更新后的症状', ongoing: false })
     const visit = await session.createVisit('demo-early', { visitedOn: '2026-10-02', nextVisitOn: '2026-10-12', conclusion: '演示记录' })
     await session.updateVisit(visit.id, { visitedOn: '2026-10-02', nextVisitOn: '2026-10-13', conclusion: '已核对' })
+    expect(originalVisits.map(item => item.id)).not.toContain(visit.id)
+    expect(originalSymptoms.map(item => item.id)).not.toContain(symptom.id)
+    for (const original of originalVisits) expect(session.getState().visits.find(item => item.id === original.id)).toEqual(original)
+    for (const original of originalSymptoms) expect(session.getState().symptoms.find(item => item.id === original.id)).toEqual(original)
     expect((await session.loadVisits('demo-early'))[0].conclusion).toBe('已核对')
     expect(getDemoDashboard(session.getState()).nextVisit?.patientId).toBe('demo-early')
     await session.setFollowUpStatus('demo-early', 'paused')

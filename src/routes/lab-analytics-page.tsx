@@ -4,14 +4,13 @@
  * [POS]: 指标页路由编排；演示与正式页面使用同一展示组件，文件录入归工作区。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button } from '@/components/ui/button'
+import { WorkspaceHeading } from '@/design-system'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 
 import { ProductLayout } from '@/components/product/product-layout'
 import { demoLabAnalyticsRecord } from '@/components/analytics/demo-lab-analytics'
 import { LabAnalyticsDashboard } from '@/components/analytics/lab-analytics-dashboard'
-import { ClinicalRecordNav } from '@/components/record/clinical-record-nav'
 import { useAsyncResource } from '@/lib/async-resource'
 import { useLocale } from '@/lib/locale'
 import { getOnlineRequiredMessage, isOnlineRequiredError } from '@/lib/network-status'
@@ -65,13 +64,11 @@ export function LabAnalyticsPage({ isSigningOut, onSignOut, userIsAnonymous, use
       : null
 
   return (
-    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : undefined)} title="指标管理">
+    <ProductLayout patientName={record?.basicInfo?.name} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : undefined)} title="指标管理">
 
         <div className="product-page">
 
-          <div className="ff-task-heading"><div><h1>{record?.basicInfo?.name || (locale === 'zh' ? '检查' : 'Results')}</h1><p className="mt-2 text-[var(--ff-text-secondary)]">{[record?.basicInfo?.tumorType, record?.basicInfo?.stage].filter(Boolean).join(' · ')}</p></div></div>
-          <ClinicalRecordNav active="labs" locale={locale} patientId={id} />
-          {record ? <Button variant="outline" asChild className="my-3"><Link to={productPath(`/add?patient=${encodeURIComponent(id)}&task=labs`)}>{locale === 'zh' ? '为当前患者上传化验报告' : 'Upload this patient’s lab report'}</Link></Button> : null}
+          <WorkspaceHeading title={locale === 'zh' ? '指标' : 'Results'} trailing={record && labResults.length > 0 && <Link className="intake-link" to={productPath(`/add?patient=${encodeURIComponent(id)}&task=labs`)}>{locale === 'zh' ? '上传化验报告' : 'Upload lab report'}</Link>} />
           <LabAnalyticsDashboard
             isLoading={resource.isLoading}
             labResults={labResults}

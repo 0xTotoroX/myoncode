@@ -43,6 +43,6 @@ describe('analytics loading and recovery', () => {
     await waitFor(() => expect(screen.getAllByText('白细胞').length).toBeGreaterThan(0))
     expect(mocks.load.mock.calls).toEqual([['patient-a'], ['patient-a']])
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.getByRole('link', { name: '为当前患者上传化验报告' }).getAttribute('href')).toBe('/add?patient=patient-a&task=labs')
+    expect(screen.getByRole('link', { name: '上传化验报告' }).getAttribute('href')).toBe('/add?patient=patient-a&task=labs')
   })
 })

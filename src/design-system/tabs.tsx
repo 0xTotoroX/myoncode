@@ -23,6 +23,6 @@ export function ContentTabs({ label, value, items, onChange, trailing, children 
       </TabList>
       {trailing}
     </div>
-    <TabPanel className="pearl-tab-panel" id={value}>{children}</TabPanel>
+    <TabPanel className="pearl-tab-panel" key={value} id={value}>{children}</TabPanel>
   </Tabs>
 }

@@ -119,7 +119,7 @@ describe('SideEffectsPage', () => {
     expect(screen.getAllByText('中度').length).toBeGreaterThan(0)
     expect(screen.getAllByText(/L2/).length).toBeGreaterThan(0)
     expect(screen.getByText(/自行服用止吐药/)).toBeVisible()
-    expect(screen.getByText(/未缓解/)).toBeVisible()
+    expect(screen.getAllByText(/未缓解/).length).toBeGreaterThan(0)
   })
 
   it('creates an entry from the form and reloads the list', async () => {
@@ -157,6 +157,7 @@ describe('SideEffectsPage', () => {
 
     expect(await screen.findByText(/超过 7 天未缓解/)).toBeVisible()
 
+    await userEvent.click(screen.getByTestId('side-effect-summary-card').querySelector('summary')!)
     fireEvent.change(screen.getByTestId('side-effect-summary-from'), { target: { value: '2026-08-01' } })
     await userEvent.click(screen.getByTestId('side-effect-summary-generate'))
 

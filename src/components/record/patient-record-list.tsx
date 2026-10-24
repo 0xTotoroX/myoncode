@@ -4,7 +4,7 @@
  * [POS]: 可注入真实或 Demo 数据的纯展示列表；不读取身份、Supabase 或全量病历正文。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button } from '@/components/ui/button'
+import { Button } from '@/design-system'
 import { Link } from 'react-router-dom'
 import { copy, getCopy } from '@/lib/copy'
 import type { Locale } from '@/lib/locale'
@@ -32,8 +32,8 @@ const actionClass = 'inline-flex min-h-[44px] items-center rounded-[var(--ff-rad
 
 export function PatientRecordList({ records, locale, isLoading, hasError, hasMore, onLoadMore, onRetry, emptyActionHref = '/add' }: PatientRecordListProps) {
   return (
-    <section aria-labelledby="records-heading" className="scroll-mt-24 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-5" id="records">
-      <h2 className="font-[var(--ff-font-display)] text-xl font-bold" id="records-heading">{getCopy(copy.dashboard.recordsTitle, locale)}</h2>
+    <section aria-labelledby="records-heading" className="scroll-mt-24" id="records">
+      <h2 className="sr-only" id="records-heading">{getCopy(copy.dashboard.recordsTitle, locale)}</h2>
       {records.length > 0 ? (
         <ul className="mt-2 divide-y divide-[var(--ff-border-default)]">
           {records.map((record) => (
@@ -61,11 +61,11 @@ export function PatientRecordList({ records, locale, isLoading, hasError, hasMor
       {hasError ? (
         <div className="mt-4 flex flex-wrap items-center gap-3" role="alert">
           <p className="text-sm leading-6">{getCopy(records.length ? copy.dashboard.recordsMoreFailed : copy.dashboard.recordsLoadFailed, locale)}</p>
-          <Button variant="ghost" className={actionClass} disabled={isLoading} onClick={onRetry} type="button">{getCopy(copy.dashboard.recordsRetry, locale)}</Button>
+          <Button kind="ghost" isDisabled={isLoading} onPress={onRetry} type="button">{getCopy(copy.dashboard.recordsRetry, locale)}</Button>
         </div>
       ) : null}
       {isLoading ? <p className="mt-4 text-sm text-[var(--ff-text-secondary)]" role="status">{getCopy(copy.dashboard.recordsLoading, locale)}</p> : null}
-      {hasMore && !hasError ? <Button variant="outline" className={`${actionClass} mt-3 border border-[var(--ff-border-default)] disabled:opacity-60`} disabled={isLoading} onClick={onLoadMore} type="button">{getCopy(copy.dashboard.recordsLoadMore, locale)}</Button> : null}
+      {hasMore && !hasError ? <Button className="mt-3" isDisabled={isLoading} onPress={onLoadMore} type="button">{getCopy(copy.dashboard.recordsLoadMore, locale)}</Button> : null}
     </section>
   )
 }

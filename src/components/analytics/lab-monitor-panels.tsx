@@ -5,7 +5,6 @@
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md。
  */
 import type { KeyboardEvent } from 'react'
-import { SectionSurface } from '@/components/system/surfaces'
 import { LAB_CATEGORY_LABELS } from '@/lib/labs/lab-dictionary'
 import type { Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -24,7 +23,7 @@ type Props = Pick<
   | 'selectRiseAlert'
 > & { theme: Theme }
 
-export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRiseWindow, showStatusText, selectIndicator, selectRiseAlert, theme }: Props) {
+export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRiseWindow, showStatusText, selectIndicator, selectRiseAlert }: Props) {
   function handleMonitorRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, category: LabResultCategory, itemCode: string) {
     if (event.key !== 'Enter' && event.key !== ' ') {
       return
@@ -35,8 +34,8 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <SectionSurface className="min-h-[360px] p-4 sm:p-5" theme={theme} tone="panel">
+    <div className="lab-monitors">
+      <section>
         <h2 className="font-[var(--ff-font-display)] text-xl font-black tracking-normal">最近异常读数</h2>
         <div className={cn('mt-4 overflow-x-auto', scrollAreaClass)}>
           {abnormalReadings.length > 0 ? (
@@ -74,9 +73,9 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
             <div className="rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] p-3 text-sm font-semibold text-[var(--ff-text-secondary)]">当前最近一次检查未发现可计算异常指标</div>
           )}
         </div>
-      </SectionSurface>
+      </section>
 
-      <SectionSurface className="min-h-[360px] p-4 sm:p-5" theme={theme} tone="panel">
+      <section>
         <h2 className="font-[var(--ff-font-display)] text-xl font-black tracking-normal text-[var(--ff-accent-text)]">肿瘤标志物连续上涨提醒</h2>
         <div className={cn('mt-4 overflow-x-auto', scrollAreaClass)}>
           {riseAlerts.length > 0 ? (
@@ -124,7 +123,7 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
             <div className="rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] p-3 text-sm font-semibold text-[var(--ff-text-secondary)]">暂无满足连续两次上涨超过 20% 的肿瘤标志物</div>
           )}
         </div>
-      </SectionSurface>
+      </section>
     </div>
   )
 }

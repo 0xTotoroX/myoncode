@@ -4,15 +4,15 @@
  * [POS]: components/analytics 的趋势图渲染层，承接横向 SVG 折线、参考范围、点位选择、连续上涨段高亮与时间标签密度控制，让 Dashboard 只负责状态编排。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { type KeyboardEvent, type MouseEvent } from 'react'
+import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from 'react'
 
 import type { LabChartPoint } from '@/lib/labs/lab-results'
 
 import { formatNumber, formatStatusLabel, formatValue } from './lab-analytics-format'
 
 export const timeLabelDisplayOptions = [
-  { label: '显示', value: 'all' },
-  { label: '隐藏', value: 'none' },
+  { label: '显示日期', value: 'all' },
+  { label: '隐藏日期', value: 'none' },
 ] as const
 
 export type TimeLabelDisplay = (typeof timeLabelDisplayOptions)[number]['value']
@@ -27,6 +27,15 @@ type LabTrendChartProps = {
 }
 
 export function LabTrendChart({ highlightedDates = [], onSelectDate, points, selectedDate, shouldSuppressSelect, timeLabelDisplay }: LabTrendChartProps) {
+  const host = useRef<HTMLDivElement>(null)
+  const [availableWidth, setAvailableWidth] = useState(320)
+  useEffect(() => {
+    const parent = host.current?.parentElement
+    if (!parent || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(entries => { const width = entries[0]?.contentRect.width; if (width) setAvailableWidth(width) })
+    observer.observe(parent)
+    return () => observer.disconnect()
+  }, [points.length])
   if (points.length < 2) {
     return <div className="flex h-full items-center justify-center rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] text-sm font-semibold text-[var(--ff-text-secondary)]">需要更多读数才能形成趋势线</div>
   }
@@ -36,14 +45,15 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
   const max = Math.max(...values)
   const span = max - min || 1
   const ticks = Array.from({ length: 5 }, (_, index) => max - (index * span) / 4)
-  const chartLeft = Math.max(56, ...ticks.map((tick) => formatNumber(tick).length * 8 + 16))
-  const chartRight = Math.max(690, chartLeft + Math.max(points.length - 1, 1) * 86)
+  const axisWidth = Math.max(44, ...ticks.map((tick) => formatNumber(tick).length * 8 + 12))
+  const chartLeft = axisWidth + 30
+  const chartRight = Math.max(availableWidth - 32, chartLeft + Math.max(points.length - 1, 1) * 70)
   const chartTop = 34
   const chartBottom = 284
   const chartWidth = chartRight - chartLeft
   const chartHeight = chartBottom - chartTop
-  const svgWidth = chartRight + 96
-  const svgHeight = 314
+  const svgWidth = chartRight + 32
+  const svgHeight = 346
   const dateLabelY = chartBottom + 18
   const referenceLow = points.find((point) => point.referenceLow !== undefined)?.referenceLow
   const referenceHigh = points.find((point) => point.referenceHigh !== undefined)?.referenceHigh
@@ -101,31 +111,24 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
   }
 
   return (
-    <div className="relative" style={{ height: svgHeight, minWidth: '100%', width: svgWidth }}>
+    <div ref={host} className="relative" style={{ height: svgHeight, minWidth: '100%', width: svgWidth }}>
       <svg
         aria-hidden="true"
         className="pointer-events-none sticky left-0 top-0 z-10 block"
-        style={{ height: svgHeight, marginBottom: -svgHeight, width: chartLeft }}
-        viewBox={`0 0 ${chartLeft} ${svgHeight}`}
+        style={{ height: svgHeight, marginBottom: -svgHeight, width: axisWidth }}
+        viewBox={`0 0 ${axisWidth} ${svgHeight}`}
       >
-        <rect fill="var(--ff-surface-inset)" height={svgHeight} width={chartLeft} x="0" y="0" />
-        <rect fill="url(#lab-axis-fade)" height={svgHeight} width={chartLeft} x="0" y="0" />
-        <defs>
-          <linearGradient id="lab-axis-fade" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="72%" stopColor="var(--ff-surface-inset)" />
-            <stop offset="100%" stopColor="transparent" />
-          </linearGradient>
-        </defs>
+        <rect fill="var(--ff-surface-inset)" height={svgHeight} width={axisWidth} x="0" y="0" />
         {ticks.map((tick) => {
           const y = yForValue(tick)
 
           return (
-            <text fill="var(--ff-text-muted)" fontSize="13" key={tick} textAnchor="end" x={chartLeft - 10} y={y + 4}>
+            <text fill="var(--ff-text-muted)" fontSize="13" key={tick} textAnchor="end" x={axisWidth - 6} y={y + 4}>
               {formatNumber(tick)}
             </text>
           )
         })}
-        <line stroke="var(--ff-border-default)" x1={chartLeft - 1} x2={chartLeft - 1} y1={chartTop} y2={chartBottom} />
+        <line stroke="var(--ff-border-default)" x1={axisWidth - 1} x2={axisWidth - 1} y1={chartTop} y2={chartBottom} />
       </svg>
       <svg
         aria-label="选中指标趋势折线图"
@@ -155,7 +158,7 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
           return (
             <g key={tick}>
               <line stroke="var(--ff-border-default)" strokeOpacity="0.55" x1={chartLeft} x2={chartRight} y1={y} y2={y} />
-              <text data-export-axis-label="true" display="none" fill="var(--ff-text-muted)" fontSize="13" textAnchor="end" x={chartLeft - 10} y={y + 4}>
+              <text data-export-axis-label="true" display="none" fill="var(--ff-text-muted)" fontSize="13" textAnchor="end" x={axisWidth - 6} y={y + 4}>
                 {formatNumber(tick)}
               </text>
             </g>
@@ -225,15 +228,9 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
           </text>
         </g>
         {referenceLow !== undefined && referenceHigh !== undefined ? (
-          <g>
-            <line stroke="var(--ff-border-default)" x1={chartRight + 16} x2={chartRight + 16} y1={yForValue(referenceHigh)} y2={yForValue(referenceLow)} />
-            <text fill="var(--ff-text-secondary)" fontSize="13" x={chartRight + 24} y={(yForValue(referenceHigh) + yForValue(referenceLow)) / 2 - 5}>
-              参考范围
-            </text>
-            <text fill="var(--ff-text-secondary)" fontSize="13" x={chartRight + 24} y={(yForValue(referenceHigh) + yForValue(referenceLow)) / 2 + 12}>
-              {formatNumber(referenceLow)} - {formatNumber(referenceHigh)}
-            </text>
-          </g>
+          <text fill="var(--ff-text-secondary)" fontSize="12" textAnchor="end" x={chartRight} y={svgHeight - 12}>
+            参考范围 {formatNumber(referenceLow)}–{formatNumber(referenceHigh)} {latestPoint.unit}
+          </text>
         ) : null}
       </svg>
     </div>

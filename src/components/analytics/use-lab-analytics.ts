@@ -19,7 +19,7 @@ export function useLabAnalytics(labResults: LabResult[]) {
   const [selectedPointDate, setSelectedPointDate] = useState<string | null>(null)
   const [selectedPointLimit, setSelectedPointLimit] = useState(defaultChartPointLimit)
   const [highlightedRiseWindow, setHighlightedRiseWindow] = useState<HighlightedRiseWindow | null>(null)
-  const [timeLabelDisplay, setTimeLabelDisplay] = useState<TimeLabelDisplay>('none')
+  const [timeLabelDisplay, setTimeLabelDisplay] = useState<TimeLabelDisplay>('all')
   const chartScrollRef = useRef<HTMLDivElement>(null)
   const trendRows = useMemo(() => buildLabTrendRows(labResults), [labResults])
   const abnormalSummaries = useMemo(() => summarizeLatestAbnormalByCategory(labResults), [labResults])

@@ -69,3 +69,6 @@ product-queries.tsx: 每个产品会话独立的Query缓存，仅存已保存事
 product-queries.dom.test.tsx: 患者/账号迟到结果隔离，以及显式保存后才刷新缓存的生命周期回归。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md。
+
+use-record-analysis.ts · use-record-analysis.dom.test.tsx：病历/随访共用的显式任务分析；同步请求锁、已保存病历变化及卸载后的迟到结果隔离，Demo固定结果零真实调用。分析本身不持久化。
+Demo内存编号生成会避开fixture及已有患者/治疗线/化验/症状/随访编号；新增和编辑不覆盖其他样例，reset仍按原合同恢复。

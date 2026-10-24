@@ -16,7 +16,7 @@ function renderGantt(record: PatientRecord) {
 }
 
 describe('TreatmentGanttView', () => {
-  it('renders fixed side columns and a scrollable treatment timeline', () => {
+  it('renders every stage once with its dates, evidence, and a keyboard-accessible time axis', () => {
     const markup = renderGantt({
       initialOnset: {
         immunohistochemistry: 'Luminal B；ER90%+，PR90%+，HER2 0，AR30%，Ki67 60%。',
@@ -48,20 +48,14 @@ describe('TreatmentGanttView', () => {
 
     expect(markup).not.toContain('>甘特图<')
     expect(markup).toContain('治疗方案')
-    expect(markup).toContain('data-testid="treatment-gantt-compact-list"')
-    expect(markup).toContain('data-testid="treatment-gantt-desktop-grid"')
-    expect(markup).toContain('hidden lg:grid')
-    expect(markup).toContain('lg:hidden')
+    expect(markup.match(/data-gantt-row-state=/g)?.length).toBe(4)
+    expect(markup.match(/骨转/g)?.length).toBe(1)
     expect(markup).toContain('时间 / 治疗方案')
     expect(markup).toContain('补充信息')
     expect(markup).toContain('PFS=15个月')
     expect(markup).toContain('PFS=7个月')
     expect(markup).toContain('PFS=进行中')
     expect(markup).toContain('2025.10.01-至今')
-    expect(markup).toContain('>BL</span>')
-    expect(markup).toContain('>L1</span>')
-    expect(markup).toContain('>L3</span>')
-    expect(markup).toContain('>L9</span>')
     expect(markup).not.toContain('>00</div>')
     expect(markup).not.toContain('>01</div>')
     expect(markup).not.toContain('>03</div>')
@@ -71,9 +65,7 @@ describe('TreatmentGanttView', () => {
     expect(markup).toContain('氟唑帕利 + 哌柏西利 + 托瑞米芬')
     expect(markup).toContain('data-testid="treatment-gantt-scroll"')
     expect(markup).toContain('aria-label="可拖动或用左右方向键移动的治疗时间轴"')
-    expect(markup).toContain('data-scroll-hint="true"')
     expect(markup.match(/data-testid="treatment-gantt-bar"/g)?.length).toBe(4)
-    expect(markup).toContain('t-gantt-grow')
     expect(markup).not.toContain('当前线')
     expect(markup).not.toContain('当前治疗线')
     expect(markup).not.toContain('无效进展</span>')
@@ -87,7 +79,7 @@ describe('TreatmentGanttView', () => {
       ],
     })
 
-    expect(markup.match(/日期待补充/g)?.length).toBe(4)
+    expect(markup.match(/日期待补充/g)?.length).toBe(2)
     expect(markup).not.toContain('data-testid="treatment-gantt-bar"')
   })
 

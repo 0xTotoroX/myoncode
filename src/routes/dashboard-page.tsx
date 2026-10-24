@@ -8,6 +8,7 @@ import { CalendarClock as CalendarClockIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 
+import { Card, WorkspaceHeading } from '@/design-system'
 import { ProductLayout } from '@/components/product/product-layout'
 import { PatientRecordList } from '@/components/record/patient-record-list'
 import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
@@ -19,12 +20,23 @@ import { copy, getCopy } from '@/lib/copy'
 import { useLocale } from '@/lib/locale'
 import { loadDashboardData, type DashboardData } from '@/lib/dashboard-data'
 
+export function selectedPatientHref(id: string, task: string | null) {
+  const patient = encodeURIComponent(id)
+  if (task === 'labs') return `/add?patient=${patient}&task=labs`
+  if (task === 'metrics') return `/analytics/${patient}`
+  if (task === 'symptoms') return `/record/${patient}/side-effects#new-entry`
+  if (task === 'follow-up' || task === 'followup') return `/record/${patient}/follow-up`
+  if (task === 'treatment') return `/record/${patient}/treatment`
+  if (task === 'records') return `/record/${patient}`
+  return `/home?patient=${patient}`
+}
+
 function DashboardStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-[var(--ff-radius-md)] bg-[var(--ff-surface-inset)] p-4 sm:p-5">
+    <Card tone="blue" className="min-w-0 p-4 sm:p-5">
       <p className="text-sm leading-6 text-[var(--ff-text-secondary)]">{label}</p>
       <p className="mt-2 text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-none tabular-nums text-[var(--ff-text-primary)]">{value}</p>
-    </div>
+    </Card>
   )
 }
 
@@ -69,7 +81,7 @@ function DashboardClinicalSections({ data, onRetry }: { data: DashboardData; onR
   if (data.patientCount === 0) return null
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-5">
+        <section className="py-5">
           <h2 className="font-[var(--ff-font-display)] text-xl font-semibold tracking-normal">{getCopy(copy.dashboard.abnormalTitle, locale)}</h2>
           {data.unavailableSections.includes('labs') ? <RecordLoadFeedback isLoading={false} message={getCopy(copy.dashboard.sectionUnavailable, locale)} onRetry={onRetry} /> : data.abnormalReadings.length === 0 ? (
             <p className="mt-4 text-sm text-[var(--ff-text-muted)]">{getCopy(copy.dashboard.abnormalEmpty, locale)}</p>
@@ -108,7 +120,7 @@ function DashboardClinicalSections({ data, onRetry }: { data: DashboardData; onR
           )}
         </section>
 
-        <section className="rounded-[var(--ff-radius-md)] bg-[var(--ff-surface-panel)] p-5">
+        <section className="py-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-[var(--ff-font-display)] text-xl font-semibold tracking-normal">{getCopy(copy.dashboard.recentSideEffectsTitle, locale)}</h2>
             {data.recentSideEffects.length > 0 ? (
@@ -167,8 +179,7 @@ function DashboardClinicalSections({ data, onRetry }: { data: DashboardData; onR
 export function DashboardRecords({ userId }: { userId: string }) {
   const { locale } = useLocale()
   const [params] = useSearchParams()
-  const selectedTask = params.get('select')
-  const selectionHref = (id: string) => selectedTask === 'labs' ? `/add?patient=${id}&task=labs` : selectedTask === 'symptoms' ? `/record/${id}/side-effects#new-entry` : selectedTask === 'follow-up' ? `/record/${id}/follow-up` : `/home?patient=${id}`
+  const selectionHref = (id: string) => selectedPatientHref(id, params.get('select'))
   const requestRef = useRef(0)
   const loadingRef = useRef(false)
   const [state, setState] = useState<{ records: PatientRecordSummary[]; cursor: PatientRecordCursor | null; isLoading: boolean; hasError: boolean }>({
@@ -246,7 +257,7 @@ export function DemoDashboardContent() {
   const productPath = useProductPath()
   const data = getDemoDashboard(demo.state)
   const [params] = useSearchParams()
-  const selectionHref = (id: string) => params.get('select') === 'labs' ? `/add?patient=${id}&task=labs` : params.get('select') === 'symptoms' ? `/record/${id}/side-effects#new-entry` : params.get('select') === 'follow-up' ? `/record/${id}/follow-up` : `/home?patient=${id}`
+  const selectionHref = (id: string) => selectedPatientHref(id, params.get('select'))
   return <div className="mt-6 space-y-4">
     <PatientRecordList locale={locale} isLoading={false} hasError={false} hasMore={false} onRetry={() => {}} onLoadMore={() => {}} emptyActionHref={productPath('/app')} records={demo.state.records.map((record) => ({ id: record.id!, name: record.basicInfo?.name ?? null, tumorType: record.basicInfo?.tumorType ?? null, updatedAt: '2026-10-01T08:00:00Z', recordHref: productPath(`/record/${record.id}`), analyticsHref: productPath(`/analytics/${record.id}`), intakeHref: productPath(`/add?patient=${record.id}`), overviewHref: productPath(selectionHref(record.id!)) }))} />
     <details className="py-5"><summary className="cursor-pointer text-[var(--ff-text-secondary)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary><div className="mt-5 space-y-5"><DashboardSummary data={data} onRetry={() => {}} /><DashboardClinicalSections data={data} onRetry={() => {}} /></div></details>
@@ -269,7 +280,7 @@ export function DashboardPage({ isSigningOut, onSignOut, userIsAnonymous, userLa
     <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.dashboard.title, locale)}>
 
         <div className="product-page">
-          <div className="ff-task-heading"><h1>{locale === 'zh' ? '全部病历' : 'All records'}</h1><Link className="ff-menu-item text-[var(--ff-accent-text)]" to={demo ? '/demo/add' : '/add'}>{locale === 'zh' ? '建立病历' : 'New record'}</Link></div>
+          <WorkspaceHeading title={locale === 'zh' ? '全部病历' : 'All records'} trailing={<Link className="intake-link" to={demo ? '/demo/add' : '/add'}>{locale === 'zh' ? '建立病历' : 'New record'}</Link>}/>
           {demo ? <DemoDashboardContent /> : <DashboardPageContent key={user?.id} userId={user?.id ?? ''} />}
         </div>
 

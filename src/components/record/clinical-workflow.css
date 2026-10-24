@@ -1,0 +1,23 @@
+.clinical-workspace { max-width:1000px; margin-inline:auto; display:grid; gap:28px; }
+.clinical-form { padding-block:24px; border-top:1px solid var(--border); scroll-margin-top:24px; }
+.clinical-form h2,.clinical-history h2 { font-size:24px; font-weight:600; margin:0 0 24px; }
+.clinical-form .pearl-actions { margin-top:24px; }
+.clinical-history ul { margin:0; padding:0; list-style:none; }
+.clinical-history li { padding-block:24px; border-top:1px solid var(--border); }
+.clinical-entry-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; }
+.clinical-entry-head p { color:var(--muted); margin:6px 0 0; }
+.clinical-entry-text { font-size:18px; line-height:1.9; white-space:pre-wrap; overflow-wrap:anywhere; }
+.clinical-next-plan { padding:16px 20px; border-radius:var(--radius-note); background:var(--accent-soft); margin-top:16px; }
+.clinical-next-plan p { margin:8px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.8; }
+.clinical-status { padding:12px 0; }
+.clinical-status summary { padding:8px 0; cursor:pointer; color:var(--muted); }
+.clinical-status .button[aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
+.visit-questions { list-style:none; padding:0; }
+.visit-questions li { padding:16px 0; border-bottom:1px solid var(--border); }
+.visit-questions p { margin:0 0 8px; }
+.symptom-severity { display:flex; flex-wrap:wrap; gap:8px; }
+.symptom-severity .button { flex:1; }
+.symptom-severity .button[aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
+.clinical-summary { margin-top:24px; padding-top:24px; border-top:1px solid var(--border); }
+.clinical-summary pre { margin-top:16px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:400px; overflow:auto; font:inherit; font-size:16px; line-height:1.8; }
+@media(max-width:500px) { .clinical-form h2,.clinical-history h2 { font-size:22px; } .clinical-workspace { gap:20px; } }

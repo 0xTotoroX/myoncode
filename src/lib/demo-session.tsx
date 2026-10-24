@@ -29,7 +29,15 @@ export function createDemoSession(onChange: (state: DemoState) => void = () => {
   let state = initialState()
   let sequence = 0
   const commit = (patch: Partial<DemoState>) => { state = { ...state, ...patch, revision: state.revision + 1 }; onChange(state) }
-  const id = (kind: string) => `demo-${kind}-${++sequence}`
+  const id = (kind: string) => {
+    const used = new Set([
+      ...state.records, ...state.batches, ...state.symptoms, ...state.visits,
+      ...state.records.flatMap(record => [...record.treatmentLines, ...(record.labResults ?? [])]),
+    ].map(item => item.id))
+    let value: string
+    do { value = `demo-${kind}-${++sequence}` } while (used.has(value))
+    return value
+  }
   const requireRecord = (patientId: string) => {
     const record = state.records.find((item) => item.id === patientId)
     if (!record) throw new Error('演示病历不存在，请从总览选择病历。')

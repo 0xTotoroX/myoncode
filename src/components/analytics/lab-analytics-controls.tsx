@@ -5,6 +5,7 @@
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import type { LucideIcon } from 'lucide-react'
+import { Card } from '@/design-system'
 
 import type { TumorMarkerRiseAlert } from '@/lib/labs/lab-results'
 import { cn } from '@/lib/utils'
@@ -32,7 +33,7 @@ export type HighlightedRiseWindow = {
 
 export function SummaryCard({ Icon, label, tone, value }: { Icon: LucideIcon; label: string; tone?: 'alert' | 'safe'; value: string }) {
   return (
-    <div className="rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-4 sm:p-5">
+    <Card tone={tone === 'alert' ? 'peach' : 'blue'} className="lab-summary">
       <div className="flex items-start gap-2 text-sm font-semibold leading-6 text-[var(--ff-text-secondary)]">
         <Icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={2} />
         <span>{label}</span>
@@ -40,7 +41,7 @@ export function SummaryCard({ Icon, label, tone, value }: { Icon: LucideIcon; la
       <div className={cn('mt-3 text-3xl font-semibold tabular-nums', tone === 'safe' ? 'text-[var(--ff-text-primary)]' : 'text-[var(--ff-critical)]')}>
         {value}
       </div>
-    </div>
+    </Card>
   )
 }
 

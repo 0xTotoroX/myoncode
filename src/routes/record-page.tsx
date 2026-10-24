@@ -17,7 +17,8 @@ import { demoClinicalAnalysisResult, demoLabAnalyticsRecord } from '@/components
 import type { RecordSharePanelState } from '@/components/record/RecordSharePanel'
 import { labels } from '@/components/record/record-copy'
 import type { ExportFormat } from '@/components/record/types'
-import { analyzePatientRecord, ClinicalAnalysisParseError, type ClinicalAnalysisResult } from '@/lib/clinical-analysis'
+import type { ClinicalAnalysisResult } from '@/lib/clinical-analysis'
+import { useRecordAnalysis } from '@/lib/use-record-analysis'
 import { useLocale } from '@/lib/locale'
 import { getOnlineRequiredMessage, isOnlineRequiredError } from '@/lib/network-status'
 import { createRecordEditQueue } from '@/lib/records/record-edit-queue'
@@ -73,14 +74,6 @@ function getDemoSharePreviewState(): RecordSharePanelState {
         patientId: 'demo',
       },
     ],
-  }
-}
-
-function getInitialClinicalAnalysisState(demoRoute: boolean) {
-  return {
-    error: null,
-    isLoading: false,
-    result: demoRoute ? demoClinicalAnalysisResult : null,
   }
 }
 
@@ -142,15 +135,10 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
     isExporting: false,
   })
   const [loadAttempt, setLoadAttempt] = useState(0)
-  const [recordViewMode, setRecordViewMode] = useState<RecordViewMode>(() => location.pathname.endsWith('/treatment') ? 'gantt' : 'dossier')
+  const [recordViewMode, setRecordViewMode] = useState<RecordViewMode>('dossier')
   const [isChartEditing, setIsChartEditing] = useState(false)
   const [demoRecord, setDemoRecord] = useState<PatientRecord>(() => demoSession?.getState().records.find((record) => record.id === id) ?? demoLabAnalyticsRecord)
   const [saveState, setSaveState] = useState<RecordSaveState>({ error: null, status: 'idle' })
-  const [clinicalAnalysisState, setClinicalAnalysisState] = useState<{
-    error: string | null
-    isLoading: boolean
-    result: ClinicalAnalysisResult | null
-  }>(() => getInitialClinicalAnalysisState(demoRoute))
   const [shareState, setShareState] = useState<{
     createdUrl: string | null
     error: string | null
@@ -228,6 +216,8 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
   const activeRecordLoadState = getActiveRecordLoadState({ demoRoute, id, recordLoadState })
   const exportSeenRef = useRef(false)
   const exportRecord = demoRoute ? demoRecord : activeRecordLoadState.record
+  const clinicalAnalysisState = useRecordAnalysis(exportRecord, locale, demoRoute, demoClinicalAnalysisResult)
+  const handleClinicalAnalyze = clinicalAnalysisState.analyze
   useEffect(() => {
     if (new URLSearchParams(location.search).get('export') !== '1' || !exportRecord || exportSeenRef.current) return
     exportSeenRef.current = true
@@ -235,10 +225,6 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
   }, [location.search, exportRecord])
   const shareRecordId = demoRoute ? undefined : activeRecordLoadState.record?.id
   const visibleShareState = demoRoute ? getDemoSharePreviewState() : shareRecordId ? shareState : undefined
-
-  useEffect(() => {
-    setClinicalAnalysisState(getInitialClinicalAnalysisState(demoRoute))
-  }, [demoRoute, id])
 
   useEffect(() => {
     if (!shareRecordId) {
@@ -394,40 +380,6 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
     } finally { if (scope === actionScope.current) exportBusyRef.current = false }
   }
 
-  function getClinicalAnalysisError(error: unknown) {
-    if (isOnlineRequiredError(error)) {
-      return getOnlineRequiredMessage(locale)
-    }
-
-    if (error instanceof ClinicalAnalysisParseError) {
-      return locale === 'zh' ? 'AI 返回内容无法解析，请稍后重试。' : 'The AI response could not be parsed. Please retry.'
-    }
-
-    if (error instanceof Error) {
-      return locale === 'zh' ? `AI 分析失败：${error.message}` : `AI analysis failed: ${error.message}`
-    }
-
-    return locale === 'zh' ? 'AI 分析失败，请稍后重试。' : 'AI analysis failed. Please retry.'
-  }
-
-  async function handleClinicalAnalyze() {
-    if (demoRoute || !activeRecordLoadState.record || clinicalAnalysisState.isLoading) {
-      return
-    }
-
-    const scope = actionScope.current
-    setClinicalAnalysisState({ error: null, isLoading: true, result: null })
-
-    try {
-      const result = await analyzePatientRecord(activeRecordLoadState.record)
-      if (scope !== actionScope.current) return
-      setClinicalAnalysisState({ error: null, isLoading: false, result })
-    } catch (error) {
-      if (scope !== actionScope.current) return
-      setClinicalAnalysisState({ error: getClinicalAnalysisError(error), isLoading: false, result: null })
-    }
-  }
-
   function getShareActionError(error: unknown) {
     if (isOnlineRequiredError(error)) {
       return getOnlineRequiredMessage(locale)
@@ -520,6 +472,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
         >
 
           <RecordPageContent
+            treatmentMode={location.pathname.endsWith('/treatment')}
             activeRecordLoadState={activeRecordLoadState}
             clinicalAnalysisState={clinicalAnalysisState}
             demoRecord={demoRecord}

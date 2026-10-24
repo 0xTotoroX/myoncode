@@ -4,9 +4,12 @@
  * [POS]: /record/:id/follow-up 的前端编排；读取失败不伪装为空态，保存成功后重新读取。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Input } from '@/components/ui/input'
+import { Button, WorkspaceHeading, NativeInput as Input, NativeTextarea as Textarea } from '@/design-system'
+import { VisitQuestions } from '@/components/record/visit-questions'
+import { useRecordAnalysis } from '@/lib/use-record-analysis'
+import { useInvalidateSavedPatient } from '@/lib/product-queries'
+import { demoClinicalAnalysisResult } from '@/components/analytics/demo-lab-analytics'
+import '@/components/record/clinical-workflow.css'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -23,7 +26,6 @@ import { useLocale } from '@/lib/locale'
 import { loadPatientRecordById } from '@/lib/records/patient-record-storage'
 import type { FollowUpStatus } from '@/types/patient'
 
-const LABEL_CLASS = 'text-sm font-semibold text-[var(--ff-text-secondary)]'
 const STATUS_OPTIONS = ['treating', 'paused', 'completed', 'lost'] as const
 const STATUS_COPY = { treating: copy.followUp.statusTreating, paused: copy.followUp.statusPaused, completed: copy.followUp.statusCompleted, lost: copy.followUp.statusLost }
 
@@ -37,7 +39,7 @@ const FIELDS = [
   { key: 'location', label: copy.followUp.locationLabel, type: 'text', maxLength: 120 },
   { key: 'doctor', label: copy.followUp.doctorLabel, type: 'text', maxLength: 120 },
   { key: 'conclusion', label: copy.followUp.conclusionLabel, type: 'textarea', maxLength: 2000 },
-  { key: 'nextPlan', label: copy.followUp.nextPlanLabel, type: 'text', maxLength: 2000 },
+  { key: 'nextPlan', label: copy.followUp.nextPlanLabel, type: 'textarea', maxLength: 2000 },
 ] as const
 
 type FollowUpPageProps = { isSigningOut?: boolean; onSignOut?: () => void; userIsAnonymous?: boolean; userLabel?: string }
@@ -54,6 +56,10 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
   const recordResource = useAsyncResource(() => (demo ? demo.session.loadRecord : loadPatientRecordById)(patientId), [patientId])
   const visitsResource = useAsyncResource(() => (demo ? demo.session.loadVisits : loadFollowUpVisits)(patientId), [patientId])
   const [form, setForm] = useState(blankVisit)
+  const [adoption, setAdoption] = useState<{ before: string; after: string } | null>(null)
+  const [adoptionError, setAdoptionError] = useState<string | null>(null)
+  const invalidateSaved = useInvalidateSavedPatient()
+  const analysis = useRecordAnalysis(recordResource.data ?? null, locale, Boolean(demo), demoClinicalAnalysisResult)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [operation, setOperation] = useState<'save' | 'status' | 'delete' | null>(null)
   const [dateError, setDateError] = useState(false)
@@ -70,11 +76,14 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
 
   function resetForm() {
     setEditingId(null)
+    setAdoption(null)
+    setAdoptionError(null)
     setForm(blankVisit())
     setDateError(false)
   }
 
   function startEdit(visit: FollowUpVisit) {
+    setAdoption(null)
     setEditingId(visit.id)
     setForm({ visitedOn: visit.visitedOn, nextVisitOn: visit.nextVisitOn ?? '', location: visit.location ?? '', doctor: visit.doctor ?? '', conclusion: visit.conclusion ?? '', nextPlan: visit.nextPlan ?? '' })
     setError(null)
@@ -96,6 +105,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
       else await (demo ? demo.session.createVisit : createFollowUpVisit)(patientId, form)
       resetForm()
       setFeedback(getCopy(copy.followUp.savedFeedback, locale))
+      invalidateSaved(patientId)
       visitsResource.reload()
     } catch {
       setError(getCopy(copy.followUp.saveFailedFeedback, locale))
@@ -111,6 +121,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
       await (demo ? demo.session.deleteVisit : deleteFollowUpVisit)(visitId)
       if (editingId === visitId) resetForm()
       setFeedback(getCopy(copy.clinicalWorkflow.deleted, locale))
+      invalidateSaved(patientId)
       visitsResource.reload()
     } finally {
       setOperation(null)
@@ -125,6 +136,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
     try {
       await (demo ? demo.session.setFollowUpStatus : setFollowUpStatus)(patientId, next)
       setFeedback(getCopy(copy.followUp.statusSavedFeedback, locale))
+      invalidateSaved(patientId)
       recordResource.reload()
     } catch {
       setError(getCopy(copy.followUp.saveFailedFeedback, locale))
@@ -133,80 +145,63 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
     }
   }
 
-  return (
-    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.followUp.title, locale)}>
-
-        <div className="t-route-reveal mx-auto mt-6 w-full max-w-3xl">
-          <div className="ff-task-heading"><div><h1>{locale === 'zh' ? '随访' : 'Visits'}</h1><p className="mt-2 text-[var(--ff-text-secondary)]">{recordResource.data?.basicInfo?.name}</p></div><Button variant="outline" asChild><Link to={productPath(`/record/${patientId}`)}>{locale === 'zh' ? '查看病历' : 'Read record'}</Link></Button></div>
-
-          {feedback ? <p className="my-3 text-sm text-[var(--ff-accent-success)]" role="status">{feedback}</p> : null}
-          {error ? <p className="my-3 text-sm text-[var(--ff-critical)]" role="alert">{error}</p> : null}
-          {!ready ? (
-            <RecordLoadFeedback isLoading={loading} message={getCopy(recordResource.error || !recordResource.data ? copy.clinicalWorkflow.recordUnavailable : copy.followUp.loadFailedFeedback, locale)} onRetry={() => { recordResource.reload(); visitsResource.reload() }} />
-          ) : (
-            <>
-              <VisitPreparation patientId={patientId} record={recordResource.data!} visits={visits} />
-              <details className="my-7"><summary className="cursor-pointer py-2 text-[var(--ff-text-secondary)]">{getCopy(copy.followUp.statusLabel, locale)}</summary>
-              <fieldset className="mt-4" disabled={Boolean(operation)}>
-                <legend className={LABEL_CLASS}>{getCopy(copy.followUp.statusLabel, locale)}</legend>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {[null, ...STATUS_OPTIONS].map((option) => (
-                    <Button variant="outline" aria-pressed={status === option} className="t-control-press min-h-[44px] rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-3 text-sm font-semibold aria-pressed:border-[var(--ff-accent-text)] aria-pressed:bg-[var(--ff-accent-soft)] aria-pressed:text-[var(--ff-accent-text)] disabled:opacity-60" data-testid={`follow-up-status-${option ?? 'auto'}`} key={option ?? 'auto'} onClick={() => void handleStatusChange(option)} type="button">
-                      {getCopy(option ? STATUS_COPY[option] : copy.followUp.statusAuto, locale)}
-                    </Button>
-                  ))}
-                </div>
-                {operation === 'status' ? <p className="mt-2 text-sm" role="status">{getCopy(copy.clinicalWorkflow.savedStatus, locale)}</p> : null}
-              </fieldset></details>
-              <form id="new-entry" className="scroll-mt-24 rounded-[var(--ff-radius-lg)] bg-[var(--ff-surface-panel)] p-4 sm:p-6" noValidate onSubmit={(event) => { event.preventDefault(); void handleSave() }}>
-                <h2 className="text-xl font-bold outline-none" ref={formHeading} tabIndex={-1}>{getCopy(editingId ? copy.clinicalWorkflow.editVisit : copy.followUp.formTitle, locale)}</h2>
-                <fieldset className="mt-5 grid gap-5 sm:grid-cols-2" disabled={Boolean(operation)}>
-                  {FIELDS.map((field) => (
-                    <div className={field.key === 'conclusion' || field.key === 'nextPlan' ? 'sm:col-span-2' : ''} key={field.key}>
-                      <label className={LABEL_CLASS} htmlFor={`visit-${field.key}`}>{getCopy(field.label, locale)}</label>
-                      {field.type === 'textarea' ? (
-                        <Textarea className={`min-h-[100px] resize-y`} id={`visit-${field.key}`} maxLength={field.maxLength} onChange={(event) => setForm({ ...form, [field.key]: event.target.value })} value={form[field.key]} />
-                      ) : (
-                        <Input aria-describedby={dateError && field.type === 'date' ? 'visit-date-error' : undefined} aria-invalid={dateError && field.type === 'date' ? true : undefined} data-testid={'testId' in field ? field.testId : undefined} id={`visit-${field.key}`} maxLength={'maxLength' in field ? field.maxLength : undefined} min={field.key === 'nextVisitOn' ? form.visitedOn : undefined} onChange={(event) => { setForm({ ...form, [field.key]: event.target.value }); setDateError(false) }} required={field.key === 'visitedOn'} type={field.type} value={form[field.key]} />
-                      )}
-                    </div>
-                  ))}
-                </fieldset>
-                {dateError ? <p className="mt-3 text-sm text-[var(--ff-critical)]" id="visit-date-error" role="alert">{getCopy(copy.clinicalWorkflow.invalidDate, locale)}</p> : null}
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Button variant="default" tint="mint" data-testid="follow-up-save-button" disabled={Boolean(operation)} type="submit">
-                    {getCopy(operation === 'save' ? copy.followUp.savingButton : copy.followUp.saveButton, locale)}
-                  </Button>
-                  {editingId ? <Button variant="outline" className="min-h-[46px] rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-4 text-sm font-semibold" disabled={Boolean(operation)} onClick={resetForm} type="button">{getCopy(copy.followUp.cancelButton, locale)}</Button> : null}
-                </div>
-              </form>
-              <section className="mt-8">
-                <h2 className="text-xl font-bold">{getCopy(copy.followUp.title, locale)}</h2>
-                {visits.length === 0 ? <p className="mt-3 text-sm leading-6 text-[var(--ff-text-muted)]">{getCopy(copy.followUp.empty, locale)}</p> : (
-                  <ul className="mt-3 divide-y divide-[var(--ff-border-default)]" data-testid="follow-up-list">
-                    {visits.map((visit) => (
-                      <li className="py-5" key={visit.id}>
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <time className="font-[var(--ff-font-mono)] text-sm font-semibold" dateTime={visit.visitedOn}>{visit.visitedOn}</time>
-                            <p className="mt-1 break-words text-sm text-[var(--ff-text-secondary)]">{[visit.location, visit.doctor].filter(Boolean).join(' · ')}</p>
-                          </div>
-                          <div className="flex gap-1">
-                            <Button variant="ghost" className="min-h-[44px] rounded-[var(--ff-radius-md)] px-3 text-sm font-semibold text-[var(--ff-accent-text)]" data-testid={`follow-up-edit-${visit.id}`} disabled={Boolean(operation)} onClick={() => startEdit(visit)} type="button">{getCopy(copy.followUp.editButton, locale)}</Button>
-                            <DeleteRecordButton disabled={Boolean(operation)} onDelete={() => handleDelete(visit.id)} testId={`follow-up-delete-${visit.id}`} />
-                          </div>
-                        </div>
-                        {visit.conclusion ? <p className="mt-3 whitespace-pre-wrap break-words text-base leading-7">{visit.conclusion}</p> : null}
-                        {visit.nextVisitOn || visit.nextPlan ? <div className="mt-3 rounded-[var(--ff-radius-md)] bg-[var(--ff-surface-inset)] px-3 py-2 text-sm leading-6"><span className="font-semibold">{getCopy(copy.followUp.nextVisitPrefix, locale)}{visit.nextVisitOn ? ` · ${visit.nextVisitOn}` : ''}</span>{visit.nextPlan ? <p className="whitespace-pre-wrap break-words text-[var(--ff-text-secondary)]">{visit.nextPlan}</p> : null}</div> : null}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </>
-          )}
-        </div>
-
-    </ProductLayout>
-  )
+  function adoptQuestion(question: string) {
+    const line = `${locale === 'zh' ? '问医生' : 'Ask doctor'}：${question}`
+    if (form.nextPlan.includes(line)) return
+    if (form.nextPlan.length + line.length + 1 > 2000) {
+      setAdoptionError(locale === 'zh' ? '加入后将超过2000字，请先精简待问问题。' : 'This would exceed 2,000 characters. Shorten the draft first.')
+      return
+    }
+    setAdoptionError(null)
+    const after = [form.nextPlan, line].filter(Boolean).join('\n')
+    setAdoption({ before: form.nextPlan, after })
+    setForm({ ...form, nextPlan: after })
+  }
+  return <ProductLayout patientName={recordResource.data?.basicInfo?.name} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel}
+    title={getCopy(copy.followUp.title, locale)} assistant={ready && <VisitQuestions locale={locale} {...analysis} error={adoptionError ?? analysis.error} disabled={Boolean(operation)} adoptedQuestions={analysis.result?.followUpQuestions.filter(question => form.nextPlan.includes(question))} onAnalyze={demo ? undefined : analysis.analyze} onAdopt={adoptQuestion}/> }>
+    <div className="clinical-workspace">
+      <WorkspaceHeading title={locale === 'zh' ? '随访' : 'Visits'} trailing={<div className="pearl-actions">
+        <Link className="intake-link" to={productPath(`/record/${patientId}/side-effects`)}>{locale === 'zh' ? '症状记录' : 'Symptoms'}</Link>
+        <Link className="intake-link" to={productPath(`/record/${patientId}`)}>{locale === 'zh' ? '查看病历' : 'Read record'}</Link>
+      </div>}/>
+      {feedback && <p role="status">{feedback}</p>}
+      {error && <p className="error-banner" role="alert">{error}</p>}
+      {!ready ? <RecordLoadFeedback isLoading={loading} message={getCopy(recordResource.error || !recordResource.data ? copy.clinicalWorkflow.recordUnavailable : copy.followUp.loadFailedFeedback, locale)} onRetry={() => { recordResource.reload(); visitsResource.reload() }}/> : <>
+        <VisitPreparation patientId={patientId} record={recordResource.data!} visits={visits}/>
+        <form id="new-entry" className="clinical-form" noValidate onSubmit={event => { event.preventDefault(); void handleSave() }}>
+          <h2 ref={formHeading} tabIndex={-1}>{getCopy(editingId ? copy.clinicalWorkflow.editVisit : copy.followUp.formTitle, locale)}</h2>
+          <fieldset className="pearl-field-grid" disabled={Boolean(operation)}>
+            {FIELDS.map(field => <label className={field.type === 'textarea' ? 'pearl-field-wide' : ''} key={field.key} htmlFor={`visit-${field.key}`}>
+              {field.key === 'nextPlan' ? (locale === 'zh' ? '下次安排与待问问题' : 'Next steps and questions') : getCopy(field.label, locale)}
+              {field.type === 'textarea' ? <Textarea id={`visit-${field.key}`} maxLength={field.maxLength} value={form[field.key]} onChange={event => setForm({ ...form, [field.key]: event.target.value })}/> :
+                <Input aria-describedby={dateError && field.type === 'date' ? 'visit-date-error' : undefined} aria-invalid={dateError && field.type === 'date' || undefined}
+                  data-testid={'testId' in field ? field.testId : undefined} id={`visit-${field.key}`} type={field.type} required={field.key === 'visitedOn'}
+                  min={field.key === 'nextVisitOn' ? form.visitedOn : undefined} maxLength={'maxLength' in field ? field.maxLength : undefined}
+                  value={form[field.key]} onChange={event => { setForm({ ...form, [field.key]: event.target.value }); setDateError(false) }}/>
+              }
+            </label>)}
+          </fieldset>
+          {adoption && <Button kind="ghost" isDisabled={Boolean(operation) || form.nextPlan !== adoption.after} onPress={() => { setForm({ ...form, nextPlan: adoption.before }); setAdoption(null) }}>{locale === 'zh' ? '撤销采用' : 'Undo adoption'}</Button>}
+          {dateError && <p className="error-banner" id="visit-date-error" role="alert">{getCopy(copy.clinicalWorkflow.invalidDate, locale)}</p>}
+          <div className="pearl-actions"><Button tint="#879D96" data-testid="follow-up-save-button" isDisabled={Boolean(operation)} type="submit">{getCopy(operation === 'save' ? copy.followUp.savingButton : copy.followUp.saveButton, locale)}</Button>
+            {editingId && <Button isDisabled={Boolean(operation)} onPress={resetForm}>{getCopy(copy.followUp.cancelButton, locale)}</Button>}
+          </div>
+        </form>
+        <section className="clinical-history">
+          <h2>{locale === 'zh' ? '就诊记录' : 'Visit history'}</h2>
+          {visits.length === 0 ? <p>{getCopy(copy.followUp.empty, locale)}</p> : <ul data-testid="follow-up-list">{visits.map(visit => <li key={visit.id}>
+            <div className="clinical-entry-head"><div><time dateTime={visit.visitedOn}>{visit.visitedOn}</time><p>{[visit.location, visit.doctor].filter(Boolean).join(' · ')}</p></div>
+              <div className="pearl-actions"><Button kind="ghost" data-testid={`follow-up-edit-${visit.id}`} isDisabled={Boolean(operation)} onPress={() => startEdit(visit)}>{getCopy(copy.followUp.editButton, locale)}</Button><DeleteRecordButton disabled={Boolean(operation)} onDelete={() => handleDelete(visit.id)} testId={`follow-up-delete-${visit.id}`}/></div>
+            </div>
+            {visit.conclusion && <p className="clinical-entry-text">{visit.conclusion}</p>}
+            {(visit.nextVisitOn || visit.nextPlan) && <div className="clinical-next-plan"><strong>{getCopy(copy.followUp.nextVisitPrefix, locale)}{visit.nextVisitOn ? ` · ${visit.nextVisitOn}` : ''}</strong>{visit.nextPlan && <p>{visit.nextPlan}</p>}</div>}
+          </li>)}</ul>}
+        </section>
+        <details className="clinical-status"><summary>{getCopy(copy.followUp.statusLabel, locale)}</summary>
+          <div className="pearl-actions" role="group" aria-label={getCopy(copy.followUp.statusLabel, locale)}>{[null, ...STATUS_OPTIONS].map(option => <Button key={option ?? 'auto'} aria-pressed={status === option} isDisabled={Boolean(operation)} data-testid={`follow-up-status-${option ?? 'auto'}`} onPress={() => void handleStatusChange(option)}>{getCopy(option ? STATUS_COPY[option] : copy.followUp.statusAuto, locale)}</Button>)}</div>
+          {operation === 'status' && <p role="status">{getCopy(copy.clinicalWorkflow.savedStatus, locale)}</p>}
+        </details>
+      </>}
+    </div>
+  </ProductLayout>
 }

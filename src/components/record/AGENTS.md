@@ -16,9 +16,9 @@ record-dossier.tsx: 连续阅读档案，按概要、各治疗阶段及所属证
 record-dossier-sections.tsx: 可编辑字段、概要与连续治疗阶段展示；日期只呈现一次，阶段证据不汇入全局摘要，保留原字段/范围提交。
 reading.css: 病历连续正文、概要与阶段排版；18px/1.95阅读，稳定Pearl底面；纸张模式独立浅色，保留导出标记。
 record-dossier.test.tsx: 章节锚点、阶段跳转、导出排除与不可用状态回归。
-patient-record-list.tsx: 可注入真实或 Demo 摘要与链接的纯展示列表，渲染姓名、病种、更新时间、病历/指标/录入入口及分页、空态和失败重试。
+patient-record-list.tsx: Pearl平面病历列表；保留姓名、病种、更新时间、任务链接、稳定分页、空态和失败重试。
 
-clinical-record-nav.tsx: 按 patientId 与 locale 连接病历、指标、症状、随访的共享导航，包含当前页语义
+clinical-record-nav.tsx: 历史患者子导航；主任务已由Pearl侧栏/Dock承接，F阶段核对消费者后退出。
 
 delete-record-button.tsx: Radix 删除确认，提供焦点管理、请求锁、失败重试和窄屏布局
 
@@ -31,3 +31,9 @@ visit-preparation.tsx: 按日期组合已保存的检查、症状和随访事实
 visit-preparation.dom.test.tsx: 日期范围内治疗、检查、症状摘要的来源和失败重试回归。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。
+
+D阶段接入：
+- treatment-workspace.tsx · treatment.css：阶段/时间轴切换，支持#baseline、#line-N深链接；共享原字段队列，检测不跨阶段汇总。
+- treatment-workspace.dom.test.tsx：深链接、证据归属、字段保存目标与页签/面板关系。
+- visit-questions.tsx：随访任务AI问题，明确采用后才进入草稿；已采用反馈、关闭手机面板不丢草稿。
+- clinical-workflow.css：随访/症状的表单、历史、计划和事实摘要，阅读与表单底面使用Pearl角色。

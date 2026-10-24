@@ -5,6 +5,17 @@
 .button-primary { min-height:var(--action-height); }
 .field>label { font-size:var(--text-sm);line-height:1.5; }
 .input-wrap { min-height:var(--action-height); }
+.pearl-native-input { width:100%; min-width:0; min-height:var(--action-height); padding:10px var(--space-3); border:1px solid color-mix(in srgb,var(--border) 80%,transparent); border-radius:var(--radius-field); background:var(--surface-input); color:var(--text); font:inherit; font-size:var(--text-md); box-shadow:inset 0 1px 2px #00000003; }
+.pearl-native-input:focus-visible { outline:0; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+.pearl-native-input:disabled { opacity:.5; cursor:not-allowed; }
+.pearl-native-input[aria-invalid=true] { border-color:var(--amber); }
+.pearl-native-textarea { min-height:112px; line-height:1.75; resize:vertical; }
+.pearl-native-select { padding-right:28px; }
+.pearl-field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.pearl-field-grid label { display:grid; gap:8px; font-size:14px; color:var(--muted); }
+.pearl-field-wide { grid-column:1 / -1; }
+.pearl-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+@media(max-width:500px) { .pearl-field-grid { grid-template-columns:minmax(0,1fr); } }
 .input-wrap>input,.note-field textarea { font-size:var(--text-md); }
 .field[data-disabled],.checkbox[data-disabled],.react-aria-Switch[data-disabled] { opacity:.45;cursor:default; }
 .field[data-invalid] .input-wrap,.note-field[data-invalid] textarea { border-color:var(--amber); }

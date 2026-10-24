@@ -15,9 +15,10 @@ import { LocaleProvider } from '@/lib/locale'
 import { ThemeProvider } from '@/lib/theme'
 import { FollowUpPage } from './follow-up-page'
 
-const storage = vi.hoisted(() => ({ loadPatientRecordById: vi.fn(), loadFollowUpVisits: vi.fn(), createFollowUpVisit: vi.fn(), updateFollowUpVisit: vi.fn(), deleteFollowUpVisit: vi.fn(), setFollowUpStatus: vi.fn(), loadSideEffects: vi.fn() }))
+const storage = vi.hoisted(() => ({ loadPatientRecordById: vi.fn(), loadFollowUpVisits: vi.fn(), createFollowUpVisit: vi.fn(), updateFollowUpVisit: vi.fn(), deleteFollowUpVisit: vi.fn(), setFollowUpStatus: vi.fn(), loadSideEffects: vi.fn(), analyzePatientRecord: vi.fn() }))
 vi.mock('@/lib/records/patient-record-storage', () => ({ loadPatientRecordById: storage.loadPatientRecordById }))
 vi.mock('@/lib/follow-up-storage', () => storage)
+vi.mock('@/lib/clinical-analysis', () => ({ analyzePatientRecord: storage.analyzePatientRecord }))
 vi.mock('@/lib/side-effect-storage', () => ({ loadSideEffects: storage.loadSideEffects }))
 const localState = new Map<string, string>()
 const localStorageMock = { getItem: (key: string) => localState.get(key) ?? null, setItem: (key: string, value: string) => { localState.set(key, value) }, removeItem: (key: string) => { localState.delete(key) }, clear: () => localState.clear() }
@@ -112,4 +113,21 @@ it('clears an edit draft when the patient route changes', async () => {
   await userEvent.click(screen.getByRole('link', { name: 'Switch patient' }))
   expect(await screen.findByLabelText('结论 / 备注')).toHaveValue('')
   expect(storage.loadFollowUpVisits).toHaveBeenLastCalledWith('p2')
+})
+
+it('adopts an AI question into the draft, preserves typed content, and supports undo before saving', async () => {
+  storage.analyzePatientRecord.mockResolvedValue({ treatmentSummary: [], labTrendSummary: [], attentionPoints: [], followUpQuestions: ['下次复查要带什么资料？'], disclaimer: '仅供沟通' })
+  renderPage()
+  const plan = await screen.findByLabelText('下次安排与待问问题')
+  await userEvent.type(plan, '带上原始报告')
+  const open = screen.queryByRole('button', { name: '打开 AI 协作' })
+  if (open) await userEvent.click(open)
+  await userEvent.click(screen.getByRole('button', { name: '整理待问问题' }))
+  await userEvent.click(await screen.findByRole('button', { name: '采用问题：下次复查要带什么资料？' }))
+  const close = screen.queryByRole('button', { name: '关闭 AI 协作' })
+  if (close) await userEvent.click(close)
+  expect(plan).toHaveValue('带上原始报告\n问医生：下次复查要带什么资料？')
+  expect(storage.createFollowUpVisit).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: '撤销采用' }))
+  expect(plan).toHaveValue('带上原始报告')
 })

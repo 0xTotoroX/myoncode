@@ -17,6 +17,8 @@ import { RecordDossier, RecordUnavailableDossier } from '@/components/record/rec
 import type { ExportFormat } from '@/components/record/types'
 import { TimelineTable } from '@/components/timeline/TimelineTable'
 import { TreatmentGanttView } from '@/components/timeline/TreatmentGanttView'
+import { TreatmentWorkspace } from '@/components/record/treatment-workspace'
+import { EditableTextValue } from '@/components/record/record-dossier-sections'
 import type { Locale } from '@/lib/locale'
 import type { Theme } from '@/lib/theme'
 import type { PatientFieldTarget, PatientRangeTarget, PatientRecord } from '@/types/patient'
@@ -61,6 +63,7 @@ type RecordPageContentProps = {
   shareState?: RecordSharePanelState
   theme: Theme
   viewMode: RecordViewMode
+  treatmentMode?: boolean
 }
 
 const switchCopy = {
@@ -155,14 +158,22 @@ export function RecordPageContent({
   shareState,
   theme,
   viewMode,
+  treatmentMode = false,
 }: RecordPageContentProps) {
   const productPath = useProductPath()
   const ganttRecord = getGanttRecord(demoRoute, activeRecordLoadState, demoRecord)
   if (!ganttRecord) return <RecordUnavailableDossier
     isLoading={activeRecordLoadState.isLoading} onRetry={onRetryLoad} locale={locale}
     message={activeRecordLoadState.isLoading ? labels[locale].loadingRecord : activeRecordLoadState.error ?? labels[locale].missingRecord}/>
+  if (treatmentMode) return <>
+    <WorkspaceHeading title={locale === 'zh' ? '治疗' : 'Treatment'} trailing={<div className="treatment-heading-actions">
+      <RecordEditToolbar isChartEditing={isChartEditing} locale={locale} onChartEditingChange={onChartEditingChange} onRetrySave={onRetrySave} saveState={saveState}/>
+      <Link className="intake-link" to={productPath(`/add?patient=${encodeURIComponent(ganttRecord.id ?? '')}`)}>{locale === 'zh' ? '补充资料' : 'Add information'}</Link>
+    </div>}/>
+    <TreatmentWorkspace key={ganttRecord.id} record={ganttRecord} locale={locale} isEditable={isChartEditing} onCommitField={onCommitField} onCommitRange={onCommitRange}/>
+  </>
   return <>
-    <WorkspaceHeading title={ganttRecord.basicInfo?.name || (locale === 'zh' ? '病历' : 'Patient record')}
+    <WorkspaceHeading title={<EditableTextValue ariaLabel={locale === 'zh' ? '编辑姓名' : 'Edit name'} isEditable={isChartEditing} target={{ section: 'basicInfo', field: 'name' }} onCommitField={onCommitField}>{ganttRecord.basicInfo?.name || (locale === 'zh' ? '病历' : 'Patient record')}</EditableTextValue>}
       trailing={ganttRecord.id && <Link className="intake-link" to={productPath(`/add?patient=${encodeURIComponent(ganttRecord.id)}`)}>{locale === 'zh' ? '补充资料' : 'Add information'}</Link>}/>
     <p className="record-context">{[ganttRecord.basicInfo?.tumorType, ganttRecord.basicInfo?.stage].filter(Boolean).join(' · ')}</p>
     <ContentTabs label={locale === 'zh' ? '病历详情视图切换' : 'Record detail view switch'} value={viewMode}

@@ -23,16 +23,16 @@ demo-mode.logic.ts: 默认虚构病历的兼容读取入口，不接触 Supabase
 demo-mode.logic.test.ts: 默认 fixture 的独立副本读取回归。
 record-page.logic.ts: 病例详情 route 逻辑层，复用 patient-record-storage 的 patients/treatment_lines/lab_results 读取，并保留 active load-state 归一，不导出 React 组件
 record-page.tsx: 真实/演示病历编排，共享字段编辑队列、档案/表格/Gantt、保存屏障后的固定快照预览/导出与患者导航；Demo 保存到内存，AI 和分享只作预览。
-record-page.view.tsx: 档案/表格/Gantt 与编辑、分享、失败反馈的组合；真实和 Demo 共用正文装配，仅服务能力分流。
+record-page.view.tsx: 病历三视图与独立治疗阶段浏览；共享原编辑队列、失败反馈和导出。病历姓名可直接编辑，阶段深链接由treatment-workspace承接。
 record-page.test.tsx: 档案/表格/Gantt 三视图、完整字段及逐线资料、Demo 边界、患者导航与导出职责回归。
 shared-record-page.tsx: 公开只读分享页，对应 /share/:code，通过授权码状态加载单份 PatientRecord，复用 RecordDossier 但禁用编辑、导出和 AI 分析动作，页面根节点只消费 route reveal
 shared-record-page.test.tsx: 分享页源码合同测试，约束 /share/:code 公开装配、授权码加载、过期/撤销/错误反馈与只读能力边界
 
-follow-up-page.tsx: 随访状态与就诊记录的患者隔离页面，包含表单验证、保存重试、删除确认和上下文导航
+follow-up-page.tsx: Pearl复诊准备、就诊历史与无外围白卡的表单；上下文AI问题可采用/撤销到草稿，原随访状态、校验、重试、删除和患者隔离保留。
 
 follow-up-page.dom.test.tsx: 随访编辑、日期逆序、读取/写入失败、删除确认与患者切换的 DOM 回归
 
-side-effects-page.tsx: 可恢复症状表单与记录列表；复诊摘要按持续时间相交取数，条件变化清空旧摘要
+side-effects-page.tsx: 随访下的Pearl症状表单/历史；症状预设、患者/治疗线、日期和严重程度保留；事实摘要按需展开，条件变化清空旧摘要。
 
 side-effects-page.dom.test.tsx: 症状 CRUD、摘要范围与失效、数据不完整、日期验证和患者切换的 DOM 回归
 
@@ -58,3 +58,5 @@ home-page.tsx · home-page.css: /home 无AI的Pearl总览和 /follow-up 选择�
 
 router-upgrade.dom.test.tsx: 真实 BrowserRouter 验证匿名守卫、患者链接、公开分享与认证回调。
 升级兼容：SettingsPage 同时绑定 Demo 会话和真实账号，普通重渲染保留草稿，身份变化清空旧档案；症状摘要随范围/源数据/语言条件变化清除。
+
+D阶段：全部病历的治疗/指标选择返回正确任务；分区统计与稳定分页继续复用原服务。测试不再冻结旧双DOM、边框或类名，仍验证数据/来源/可达操作。

@@ -4,13 +4,11 @@
  * [POS]: components/analytics 的趋势展示层，图表交互和 SVG 导出通过独立边界实现。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md。
  */
-import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { Button, NativeSelect, Card, SegmentedControl } from '@/design-system'
 import { Download } from 'lucide-react'
-import { SectionSurface } from '@/components/system/surfaces'
 import type { Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
-import { LabTimelineDragHint, monitorRowClass, scrollAreaClass } from './lab-analytics-controls'
+import { monitorRowClass, scrollAreaClass } from './lab-analytics-controls'
 import { formatValue, StatusLabel } from './lab-analytics-format'
 import { exportLabChart } from './lab-chart-export'
 import { LabTrendChart, timeLabelDisplayOptions } from './lab-trend-chart'
@@ -35,7 +33,7 @@ type Props = Pick<
   | 'setSelectedPointDate'
 > & { theme: Theme }
 
-export function LabTrendPanel({ theme, ...state }: Props) {
+export function LabTrendPanel(state: Props) {
   const {
     chartScrollRef, selectedRow, showStatusText, timeLabelDisplay, setTimeLabelDisplay,
     setSelectedPointLimit, effectivePointLimit, latestSeriesYear, latestYearPointLimit,
@@ -48,7 +46,7 @@ export function LabTrendPanel({ theme, ...state }: Props) {
   } = useLabChartNavigation(state)
 
   return (
-    <SectionSurface className="flex min-w-0 flex-col overflow-hidden p-4 sm:p-5 xl:h-[760px]" theme={theme} tone="panel">
+    <Card tone="reading" className="lab-trend">
       {selectedRow ? (
         <>
           <div className="mb-4 flex shrink-0 flex-col gap-3">
@@ -64,60 +62,14 @@ export function LabTrendPanel({ theme, ...state }: Props) {
                 <span>· 参考 {selectedRow.referenceRangeLabel}</span>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--ff-text-muted)]">
-              <div aria-label="选择时间点显示方式" className="inline-flex min-h-11 items-center overflow-hidden rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)]">
-                <span className="px-3 text-[var(--ff-text-muted)]">时间点：</span>
-                {timeLabelDisplayOptions.map((option) => (
-                  <Button variant="outline"
-                    aria-label={`时间点显示：${option.label}`}
-                    aria-pressed={timeLabelDisplay === option.value}
-                    className={cn(
-                      'min-h-11 border-l border-[var(--ff-border-default)] px-3 font-bold text-[var(--ff-text-secondary)] hover:text-[var(--ff-accent-text)]',
-                      timeLabelDisplay === option.value ? 'bg-[color-mix(in_srgb,var(--ff-accent-primary)_12%,transparent)] text-[var(--ff-accent-text)]' : null,
-                    )}
-                    key={option.value}
-                    onClick={() => setTimeLabelDisplay(option.value)}
-                    type="button"
-                  >
-                    {option.label}
-                  </Button>
-                ))}
-              </div>
-              <div aria-label="选择趋势数据范围" className="inline-flex min-h-11 items-center overflow-hidden rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)]">
-                <label className="inline-flex min-h-11 items-center gap-2 px-3">
-                  <span>最近</span>
-                  <NativeSelect
-                    aria-label="选择趋势数据范围"
-                    className="bg-transparent font-[var(--ff-font-mono)] text-[var(--ff-text-primary)] outline-none"
-                    onChange={(event) => setSelectedPointLimit(Number(event.target.value))}
-                    value={effectivePointLimit}
-                  >
-                    {Array.from({ length: maxPointLimit }, (_, index) => index + 1).map((option) => (
-                      <option key={option} value={option}>{option}</option>
-                    ))}
-                  </NativeSelect>
-                  <span>次数据</span>
-                </label>
-                <Button variant="outline"
-                  className="min-h-11 border-l border-[var(--ff-border-default)] px-3 font-bold text-[var(--ff-text-secondary)] hover:text-[var(--ff-accent-text)]"
-                  disabled={!latestSeriesYear}
-                  onClick={() => setSelectedPointLimit(latestYearPointLimit)}
-                  type="button"
-                >
-                  {latestSeriesYear ? `${latestSeriesYear} 年` : '无日期'}
-                </Button>
-                <Button variant="outline"
-                  className="min-h-11 border-l border-[var(--ff-border-default)] px-3 font-bold text-[var(--ff-text-secondary)] hover:text-[var(--ff-accent-text)]"
-                  onClick={() => setSelectedPointLimit(maxPointLimit)}
-                  type="button"
-                >
-                  全部
-                </Button>
-              </div>
-              <Button variant="outline" className="inline-flex min-h-11 items-center gap-1 rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-[var(--ff-text-secondary)] hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)] disabled:cursor-not-allowed disabled:opacity-50" disabled={visibleSeriesPoints.length < 2} onClick={() => exportLabChart(chartScrollRef.current?.querySelector<SVGSVGElement>('svg[aria-label="选中指标趋势折线图"]'), selectedRow.itemName)} type="button">
-                <Download aria-hidden="true" className="h-4 w-4" />
-                导出图表
-              </Button>
+            <div className="lab-trend-controls">
+              <SegmentedControl label="选择时间点显示方式" value={timeLabelDisplay} onChange={value => setTimeLabelDisplay(value as typeof timeLabelDisplay)} items={timeLabelDisplayOptions.map(option => ({ id: option.value, label: option.label }))}/>
+              <label className="lab-range-select"><span>最近</span><NativeSelect aria-label="选择趋势数据范围" value={effectivePointLimit} onChange={event => setSelectedPointLimit(Number(event.target.value))}>
+                {Array.from({ length: maxPointLimit }, (_, index) => index + 1).map(option => <option key={option} value={option}>{option} 次</option>)}
+              </NativeSelect></label>
+              <Button isDisabled={!latestSeriesYear} onPress={() => setSelectedPointLimit(latestYearPointLimit)}>{latestSeriesYear ? `${latestSeriesYear} 年` : '无日期'}</Button>
+              <Button onPress={() => setSelectedPointLimit(maxPointLimit)}>全部</Button>
+              <Button isDisabled={visibleSeriesPoints.length < 2} onPress={() => exportLabChart(chartScrollRef.current?.querySelector<SVGSVGElement>('svg[aria-label="选中指标趋势折线图"]'), selectedRow.itemName)}><Download size={16} aria-hidden="true"/>导出图表</Button>
             </div>
           </div>
           <div className="relative shrink-0">
@@ -147,9 +99,9 @@ export function LabTrendPanel({ theme, ...state }: Props) {
                 timeLabelDisplay={timeLabelDisplay}
               />
             </div>
-            <LabTimelineDragHint />
+
           </div>
-          <div className={cn('mt-4 min-h-0 flex-1 overflow-auto', scrollAreaClass)} ref={chartTableRef}>
+          <div className={cn('lab-trend-table', scrollAreaClass)} ref={chartTableRef}>
             <table className="min-w-full border-collapse text-left text-sm" data-testid="lab-chart-equivalent-table">
               <thead className="sticky top-0 z-10 bg-[var(--ff-surface-panel)] text-sm font-semibold text-[var(--ff-text-muted)]">
                 <tr className="border-b border-[var(--ff-border-default)]">
@@ -187,6 +139,6 @@ export function LabTrendPanel({ theme, ...state }: Props) {
       ) : (
         <div className="flex min-h-[360px] items-center justify-center text-sm font-semibold text-[var(--ff-text-secondary)]">该分类暂无已保存读数</div>
       )}
-    </SectionSurface>
+    </Card>
   )
 }
