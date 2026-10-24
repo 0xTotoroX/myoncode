@@ -40,7 +40,7 @@ accent.ts: v0.6 默认青灰、八色预设、实际阅读底色上的可读强�
 brand.ts: 知见 / MyOncode 名称、简介、页面标题和下载前缀；不修改持久化技术标识。
 brand.test.ts: 跨格式展示、PWA identity、存储/导出兼容及 CSP 引导脚本 hash 回归。
 copy.ts: 页面、壳层与操作反馈的中英文文案。
-privacy.ts: 隐私门控和隐私页面的共享文案。
+privacy.ts: 隐私门控和隐私页共享文案；区分正式云端数据、纯内存访客与保留的历史匿名身份。
 background-audio.tsx: 单一音频实例、播放意图、曲目切换与浏览器拦截状态。
 background-audio-tracks.ts: 本地授权歌单 manifest 和稳定曲目 id。
 pwa.ts: 生产 service worker 注册与敏感请求缓存边界。

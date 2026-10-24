@@ -6,13 +6,13 @@ demo-flow.dom.test.tsx: 真实 App 装配的演示逐页零 Supabase/网络调�
 lab-analytics-page.dom.test.tsx: 验证指标加载/失败/真实空态互斥、重试读取同患者，以及携带 patient 参数进入化验上传。
 record-saving.test.tsx: 真实 RecordPage 验证连续字段保存、失败后恢复、语言切换和迟到请求隔离。
 workspace-state.test.tsx: 真实 React 生命周期下验证账号/患者隔离、主题语言保持、串行保存、幂等重试、OCR/追问互斥及迟到恢复隔离。
-login-page.tsx: 登录页容器，负责认证表单与展示层接线；本次邮箱/匿名登录或带会话注册成功后 replace 到 /home 近况，避免留在失效回调或重置入口
-login-page.logic.ts: 登录认证动作层，区分本次认证成功、注册待邮箱确认与 OAuth 跳转；统一 Supabase 调用、反馈和 redirect 参数
-login-page.logic.test.ts: 登录认证动作回归，验证成功标记、注册待确认、重置邮件和 OAuth 分支
+login-page.tsx: 邮箱登录、注册、确认信重发与找回密码的表单接线；有效登录 replace 到 /home，访客直接进入独立 Demo，不创建匿名身份。
+login-page.logic.ts: 统一 Supabase 邮箱/OAuth 调用、redirect 与反馈；区分待确认、错误凭据、限流和服务故障。
+login-page.logic.test.ts: 认证动作回归，验证待确认与重发、密码长度、邮箱规范化、错误分流、重置邮件和 OAuth。
 login-success.dom.test.tsx: 登录恢复的路由回归，验证错误回调后的显式成功、重置入口切回登录、历史替换、待确认注册与旧会话错误优先。
-auth-callback-page.tsx: 公开 OAuth 回调路由；等待或交换 Supabase 会话，显式处理 query/hash 错误与失败恢复，成功后进入 /home。
-auth-callback-page.logic.ts: OAuth 回调动作层，负责 provider 错误归一、code exchange、session restore 与友好失败映射
-auth-callback-page.logic.test.ts: OAuth 回调动作回归测试，约束 provider 错误优先、code exchange 优先于 getSession、已恢复 session 兼容、失败文案与无 session 回落
+auth-callback-page.tsx: 公开 OAuth / 邮箱确认回调路由；处理 query/hash 错误与失败恢复，成功后进入 /home。
+auth-callback-page.logic.ts: PKCE code 与邮件 token hash 兑换去重、类型校验、旧会话恢复与失败映射；恢复密码必须取得本次链接凭据。
+auth-callback-page.logic.test.ts: 回调错误优先、跨浏览器邮件确认/恢复、重放去重、类型拒绝及旧会话不能掩盖验证失败的回归。
 privacy-page.tsx: 独立隐私条款页，对应 /privacy，消费 Pearl PublicLayout、阅读底面与减少动态支持，复用共享隐私真相源并提供可访问政策说明
 lab-analytics-page.tsx: 真实病历或 Demo 内存会话的患者指标编排，复用 LabAnalyticsDashboard，区分加载/失败/真实空态并携带 patient 与 task=labs 进入 /add 上传；不读取公开分享码。
 lab-analytics-page.test.tsx: 指标页 Demo route 回归测试，约束 /demo/analytics 显示 Demo 模式提醒、模式内导航与完整血常规/血生化/肿瘤标志物数据

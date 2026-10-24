@@ -14,6 +14,7 @@ import {
 
 function createCallbackClient(overrides: Partial<AuthCallbackClient> = {}): AuthCallbackClient {
   return {
+    verifyOtp: vi.fn().mockResolvedValue({ data: { session: { access_token: 'synthetic-access', refresh_token: 'synthetic-refresh', user: { id: 'auth-user-id', email: 'synthetic@example.com' } } }, error: null }),
     exchangeCodeForSession: vi.fn().mockResolvedValue({ data: { session: { access_token: 'synthetic-access', refresh_token: 'synthetic-refresh', user: { id: 'auth-user-id', email: 'synthetic@example.com' } } }, error: null }),
     getSession: vi.fn().mockResolvedValue({ data: { session: { access_token: 'synthetic-access', refresh_token: 'synthetic-refresh', user: { id: 'auth-user-id', email: 'synthetic@example.com' } } }, error: null }),
     ...overrides,
@@ -92,13 +93,13 @@ describe('auth callback restore logic', () => {
 
 it.each(['?error_code=expired', '#error=access_denied', '?code=valid#error_description=denied'])('prioritizes URL errors over a retained session: %s', async (suffix) => {
   const auth = createCallbackClient()
-  expect(await restoreAuthCallbackSession(auth, `https://firefly.test/auth/reset-password${suffix}`, { requireCode: true })).toMatchObject({ status: 'error' })
+  expect(await restoreAuthCallbackSession(auth, `https://firefly.test/auth/reset-password${suffix}`, { requireRecovery: true })).toMatchObject({ status: 'error' })
   expect(auth.getSession).not.toHaveBeenCalled()
   expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
 })
 it('does not authorize a reset with only the old session', async () => {
   const auth = createCallbackClient()
-  expect(await restoreAuthCallbackSession(auth, '/auth/reset-password', { requireCode: true })).toMatchObject({ status: 'error' })
+  expect(await restoreAuthCallbackSession(auth, '/auth/reset-password', { requireRecovery: true })).toMatchObject({ status: 'error' })
   expect(auth.getSession).not.toHaveBeenCalled()
 })
 it('exchanges a code once across concurrent callback consumers', async () => {
@@ -109,10 +110,38 @@ it('exchanges a code once across concurrent callback consumers', async () => {
 })
 it('does not reuse a retained session when a password code has expired', async () => {
   const auth = createCallbackClient({ exchangeCodeForSession: vi.fn().mockResolvedValue({ data: { session: null }, error: new Error('expired') }) })
-  expect(await restoreAuthCallbackSession(auth, '/auth/reset-password?code=expired', { requireCode: true })).toMatchObject({ status: 'error' })
+  expect(await restoreAuthCallbackSession(auth, '/auth/reset-password?code=expired', { requireRecovery: true })).toMatchObject({ status: 'error' })
   expect(auth.getSession).not.toHaveBeenCalled()
 })
 it('finishes with readable feedback after an exchange throws', async () => {
   const auth = createCallbackClient({ exchangeCodeForSession: vi.fn().mockRejectedValue(new Error('network')) })
   expect(await restoreAuthCallbackSession(auth, '/auth/callback?code=broken')).toMatchObject({ status: 'error' })
+})
+
+it('confirms an email from a fresh browser without relying on a PKCE verifier or retained session', async () => {
+  const auth = createCallbackClient()
+  const result = await restoreAuthCallbackSession(auth, '/auth/callback?token_hash=signup-token&type=email')
+  expect(result.status).toBe('authenticated')
+  expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: 'signup-token', type: 'email' })
+  expect(auth.getSession).not.toHaveBeenCalled()
+  expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+})
+it('verifies a recovery token once across concurrent consumers', async () => {
+  const auth = createCallbackClient()
+  const url = '/auth/reset-password?token_hash=recovery-token&type=recovery'
+  const results = await Promise.all([restoreAuthCallbackSession(auth, url, { requireRecovery: true }), restoreAuthCallbackSession(auth, url, { requireRecovery: true })])
+  expect(results.every(result => result.status === 'authenticated')).toBe(true)
+  expect(auth.verifyOtp).toHaveBeenCalledTimes(1)
+  expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: 'recovery-token', type: 'recovery' })
+})
+it.each(['?token_hash=signup&type=email', '?token_hash=recovery', '?type=recovery', '?code=oauth&token_hash=recovery&type=recovery'])('rejects malformed or wrong-purpose recovery links: %s', async suffix => {
+  const auth = createCallbackClient()
+  expect(await restoreAuthCallbackSession(auth, `/auth/reset-password${suffix}`, { requireRecovery: true })).toMatchObject({ status: 'error' })
+  expect(auth.verifyOtp).not.toHaveBeenCalled()
+  expect(auth.getSession).not.toHaveBeenCalled()
+})
+it('does not fall back to a retained session after email verification fails', async () => {
+  const auth = createCallbackClient({ verifyOtp: vi.fn().mockResolvedValue({ data: { session: null }, error: { code: 'otp_expired' } }) })
+  expect(await restoreAuthCallbackSession(auth, '/auth/reset-password?token_hash=expired&type=recovery', { requireRecovery: true })).toMatchObject({ status: 'error' })
+  expect(auth.getSession).not.toHaveBeenCalled()
 })

@@ -1,11 +1,11 @@
 /**
  * [INPUT]: 共享 UI 控件、Lucide SVG；依赖 react 的 ReactNode、react-router-dom 的 Link、Pearl 主题、auth-copy、隐私页路径、本地化文案。
- * [OUTPUT]: 对外提供 AuthCard 与 AuthCardProps，渲染带反馈动效的邮箱登录、Google、匿名会话与隐私入口。
+ * [OUTPUT]: 邮箱认证、确认信重发、Google 与独立访客 Demo 入口。
  * [POS]: components/login 的认证卡主体，被公开登录页直接消费，不触碰 Supabase 认证状态机。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { Button, NativeInput as Input, Card } from '@/design-system'
-import { Eye as EyeIcon, EyeOff as EyeOffIcon, LockOpen as LockOpenIcon } from 'lucide-react'
+import { Eye as EyeIcon, EyeOff as EyeOffIcon, Compass } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -45,7 +45,7 @@ export type AuthCardProps = Pick<
   | 'isSubmitting'
   | 'googleAvailable'
   | 'mode'
-  | 'onAnonymousLogin'
+  | 'onResendConfirmation'
   | 'onAuthMethodChange'
   | 'onEmailChange'
   | 'onGoogleLogin'
@@ -69,7 +69,7 @@ export function AuthCard({
   isSubmitting,
   locale,
   mode,
-  onAnonymousLogin,
+  onResendConfirmation,
   onEmailChange,
   onGoogleLogin,
   onModeChange,
@@ -93,24 +93,25 @@ export function AuthCard({
     <form className="auth-form" onSubmit={onSubmit}>
       {currentFeedback && <p className="account-feedback" role={currentFeedback.tone === 'error' ? 'alert' : 'status'}>{currentFeedback.message}</p>}
       <label className="account-field" htmlFor={emailFieldId}>{locale === 'zh' ? '邮箱' : 'Email'}
-        <Input autoComplete="email" id={emailFieldId} onChange={event => onEmailChange(event.target.value)} placeholder={locale === 'zh' ? '输入邮箱地址' : 'Enter email address'} required type="email" value={email}/>
+        <Input autoComplete="email" disabled={isSubmitting} id={emailFieldId} onChange={event => onEmailChange(event.target.value)} placeholder={locale === 'zh' ? '输入邮箱地址' : 'Enter email address'} required type="email" value={email}/>
       </label>
       {showPasswordField && <div className="account-field">
         <label htmlFor={passwordFieldId}>{locale === 'zh' ? '密码' : 'Password'}</label>
         <div className="auth-password">
-          <Input autoComplete={mode === 'login' ? 'current-password' : 'new-password'} data-testid="login-password-input" id={passwordFieldId} onChange={event => onPasswordChange(event.target.value)} placeholder={modeCopy.passwordPlaceholder} required type={showPassword ? 'text' : 'password'} value={password}/>
+          <Input autoComplete={mode === 'login' ? 'current-password' : 'new-password'} disabled={isSubmitting} minLength={mode === 'sign-up' ? 6 : undefined} data-testid="login-password-input" id={passwordFieldId} onChange={event => onPasswordChange(event.target.value)} placeholder={modeCopy.passwordPlaceholder} required type={showPassword ? 'text' : 'password'} value={password}/>
           <Button kind="ghost" className="pearl-icon-button" aria-label={locale === 'zh' ? (showPassword ? '隐藏密码' : '显示密码') : (showPassword ? 'Hide password' : 'Show password')} aria-pressed={showPassword} onPress={() => setShowPassword(value => !value)}>{showPassword ? <EyeOffIcon size={20}/> : <EyeIcon size={20}/>}</Button>
         </div>
       </div>}
       {mode === 'login' && <div className="auth-forgot"><Button kind="ghost" onPress={() => onModeChange('password-reset')}>{modeCopy.forgotPassword}</Button></div>}
       <Button tint="#6C9A80" data-testid="login-submit-button" isDisabled={isSubmitting} type="submit">{submitLabel}</Button>
+      {onResendConfirmation && <Button kind="ghost" isDisabled={isSubmitting} onPress={onResendConfirmation}>{getCopy(copy.authFeedback.resendConfirmation, locale)}</Button>}
       {showSessionAlternatives && <>
         <div className="auth-divider"><span>{locale === 'zh' ? '或' : 'or'}</span></div>
         <Button aria-label={googleAvailable ? getCopy(copy.login.auth.google, locale) : locale === 'zh' ? 'Google 暂不可用' : 'Google unavailable'} isDisabled={isSubmitting || !googleAvailable} onPress={onGoogleLogin}><GoogleBrandGlyph/>{googleAvailable ? getCopy(copy.login.auth.google, locale) : locale === 'zh' ? 'Google 暂不可用' : 'Google unavailable'}</Button>
-        <Button isDisabled={isSubmitting} onPress={onAnonymousLogin}><LockOpenIcon size={20}/>{locale === 'zh' ? '匿名会话' : 'Anonymous session'}</Button>
       </>}
     </form>
+    <a className="button button-secondary auth-guest" href="/demo/home"><Compass size={20} aria-hidden="true"/>{locale === 'zh' ? '访客体验' : 'Try as guest'}</a>
     <p className="auth-privacy">{privacySummary} <Link to={PRIVACY_PAGE_HREF}>{getCopy(copy.login.footer.fullPrivacy, locale)}</Link></p>
-    <div className="auth-mode">{modeCopy.footerPrompt}<Button kind="ghost" onPress={() => onModeChange(modeCopy.footerMode)}>{modeCopy.footerAction}</Button></div>
+    <div className="auth-mode">{modeCopy.footerPrompt}<Button kind="ghost" isDisabled={isSubmitting} onPress={() => onModeChange(modeCopy.footerMode)}>{modeCopy.footerAction}</Button></div>
   </Card>
 }

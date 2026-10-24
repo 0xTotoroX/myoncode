@@ -106,3 +106,9 @@ describe('PrivacyGate', () => {
     expect(screen.getByRole('button', { name: getCopy(copy.privacyGate.darkAccept, 'zh') })).toBeVisible()
   })
 })
+
+it.each(['/login', '/login?mode=password-reset', '/auth/callback', '/auth/reset-password'])('keeps the public auth/guest entry accessible without cloud-data consent: %s', path => {
+  renderGate(path)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(localStorage.getItem(PRIVACY_ACCEPTED_STORAGE_KEY)).toBeNull()
+})

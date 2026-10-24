@@ -2,6 +2,7 @@
 > L2 | 父级: [AGENTS.md](../../AGENTS.md)
 
 成员清单
+authentication.md: 当前访客/旧匿名边界、隔离邮箱验收、真实 SMTP 待办与手机号/微信资质、费用和接入顺序；不代表已部署。
 codex-cloud.md: 新版云开发环境、可移植工具、独立任务验收与 GitHub/本地主线衔接；与产品托管分开。
 supabase-self-hosted.md: 自建后端配置、历史验收边界、当前 SaaS 发布依赖、备份恢复与正式切换步骤。
 wechat-login-preparation.md: 小程序与网页微信的独立凭据、Supabase 正式会话桥接合同、申请材料和真实验收顺序；不代表已上线。

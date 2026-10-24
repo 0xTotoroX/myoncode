@@ -7,7 +7,7 @@
 record-integrity/spec.md: 病历/批次事务、可信身份、授权码分享、稳定编辑与双窗口原子配额的当前基线。
 app-shell/spec.md: 页面壳层、路由范围、登录入口与 feature 组件边界的 baseline spec
 asset-storage/spec.md: Supabase Storage 基础设施、用户隔离与 MVP 上传范围的 baseline spec
-auth/spec.md: 邮箱登录、密码重置、Google OAuth、匿名模式、隐私条款门控与 session 持久化的 baseline spec
+auth/spec.md: 直接邮箱表单、待确认/重发、跨浏览器邮件回调与 PKCE、密码恢复、Google、纯 Demo 访客/旧匿名兼容、隐私门控和账户隔离的 baseline spec；手机/微信未接入时隐藏。
 background-audio/spec.md: 应用级背景音乐控制器、播放偏好、自动播放拦截与路由切换稳定性的 baseline spec
 background-audio-playlist/spec.md: 本地授权背景歌单、曲目选择持久化、切歌与资源边界的 baseline spec
 capacitor-mobile-shell/spec.md: Capacitor iOS/Android 本地壳、dist Web build 包装、原生平台工程、隐私边界、平台验证矩阵与商店发布延后语义的 baseline spec
@@ -38,5 +38,7 @@ clinical-workflow/spec.md: 症状/随访归属、最新状态、日历日期、�
 法则: 主规格必须是 baseline，不再保留 `## ADDED Requirements` / `## MODIFIED Requirements` 这类 delta 头。
 
 同步边界: 格式验证不能证明所有合同与当前代码一致。2026-10-24 已解除旧视觉锁定并归档四份混合视觉方案；指标、时间轴、模型设置不再固定原页面和几何。结合 src/App.tsx、当前验收表与相关活动合同核对，不按旧描述删改能力。新结构现已采纳；app-shell、conversational-record-editing、info-extraction、export 与 clinical-workflow 同步本轮已实现行为，不扩大后端或发布范围。
+
+2026-10-25 认证同步：auth/spec.md 对齐本地源码与 [认证手册](../../docs/operations/authentication.md)；隔离 Auth/SMTP 验收不代表上海邮件服务或部署已完成，旧匿名 uid/session/病历仍保留。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。

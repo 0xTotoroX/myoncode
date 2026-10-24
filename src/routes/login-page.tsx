@@ -4,7 +4,7 @@
  * [POS]: routes 的登录页容器；本次认证成功后替换错误/重置入口进入 Dashboard，旧会话与待确认注册不触发导航。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -21,7 +21,7 @@ import { useTheme } from '@/lib/theme'
 import {
   type LoginAuthClient,
   getAuthRedirectTo,
-  startAnonymousAuth,
+  resendEmailConfirmation,
   startGoogleAuth,
   submitEmailAuth,
   type AuthActionResult,
@@ -54,6 +54,8 @@ export function LoginPage({ authError = null }: { authError?: string | null }) {
   const [password, setPassword] = useState('')
   const [feedback, setFeedback] = useState<AuthFeedback | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const submitting = useRef(false)
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null)
 
   const getAuthClient = (): LoginAuthClient => getSupabaseClient().auth as unknown as LoginAuthClient
 
@@ -66,6 +68,7 @@ export function LoginPage({ authError = null }: { authError?: string | null }) {
     if (result.clearPassword) {
       setPassword('')
     }
+    if (result.confirmationEmail) setConfirmationEmail(result.confirmationEmail)
 
     if (result.nextMode) {
       setMode(result.nextMode)
@@ -85,12 +88,14 @@ export function LoginPage({ authError = null }: { authError?: string | null }) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitting.current) return
 
     if (!hasSupabaseEnv) {
       setFeedback(missingEnvFeedback(mode, locale))
       return
     }
 
+    submitting.current = true
     setIsSubmitting(true)
     setFeedback(null)
 
@@ -109,35 +114,34 @@ export function LoginPage({ authError = null }: { authError?: string | null }) {
     } catch {
       setFeedback(unexpectedFeedback(mode, locale))
     } finally {
+      submitting.current = false
       setIsSubmitting(false)
     }
   }
 
-  const handleAnonymousLogin = async () => {
-    if (!hasSupabaseEnv) {
-      setFeedback({ tone: 'error', message: getCopy(copy.authFeedback.missingEnvAnonymous, locale) })
-      return
-    }
-
+  const handleResendConfirmation = async () => {
+    if (!hasSupabaseEnv || !confirmationEmail || submitting.current) return
+    submitting.current = true
     setIsSubmitting(true)
     setFeedback(null)
-
     try {
-      applyAuthResult(await startAnonymousAuth(getAuthClient(), locale))
+      applyAuthResult(await resendEmailConfirmation(getAuthClient(), confirmationEmail, getAuthRedirectTo('/auth/callback'), locale))
     } catch {
-      setFeedback({ tone: 'error', message: getCopy(copy.authFeedback.anonymousFailed, locale) })
+      setFeedback({ tone: 'error', message: getCopy(copy.authFeedback.confirmationFailed, locale) })
     } finally {
+      submitting.current = false
       setIsSubmitting(false)
     }
   }
 
   const handleGoogleLogin = async () => {
-    if (!googleAvailable) return
+    if (!googleAvailable || submitting.current) return
     if (!hasSupabaseEnv) {
       setFeedback({ tone: 'error', message: getCopy(copy.authFeedback.missingEnvGoogle, locale) })
       return
     }
 
+    submitting.current = true
     setIsSubmitting(true)
     setFeedback(null)
 
@@ -146,6 +150,7 @@ export function LoginPage({ authError = null }: { authError?: string | null }) {
     } catch {
       setFeedback({ tone: 'error', message: getCopy(copy.authFeedback.googleFailed, locale) })
     } finally {
+      submitting.current = false
       setIsSubmitting(false)
     }
   }
@@ -159,11 +164,11 @@ export function LoginPage({ authError = null }: { authError?: string | null }) {
       feedback={feedback}
       isSubmitting={isSubmitting}
       mode={mode}
-      onAnonymousLogin={handleAnonymousLogin}
+      onResendConfirmation={mode === 'login' && confirmationEmail === email.trim() ? handleResendConfirmation : undefined}
       onAuthMethodChange={handleAuthMethodChange}
       onEmailChange={setEmail}
       onGoogleLogin={handleGoogleLogin}
-      onModeChange={setMode}
+      onModeChange={(nextMode) => { if (!submitting.current) { setMode(nextMode); setFeedback(null) } }}
       onPasswordChange={setPassword}
       onSubmit={handleSubmit}
       onToggleTheme={toggleTheme}

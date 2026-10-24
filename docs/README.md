@@ -11,6 +11,7 @@
 | 当前设计与连续实施 | [设计入口](../DESIGN.md) → [完整结构、六阶段与统一验收](design/INTEGRATION.md)；已整体授权本地改造，不推送、不发布；[此前阶段原文](design/archive/2026-10-24-pearl-product-migration/README.md) |
 | 品牌和名称 | [命名与定位](products/product-naming.md) |
 | 腾讯云迁移与国内上线准备 | [第一阶段盘点](products/tencent-cloud-phase-one.md) · [发布与回退操作单](operations/tencent-cloud-cutover.md) |
+| 访客、邮箱与登录方式接入 | [认证手册](operations/authentication.md)：访客与旧匿名边界、邮件验收、手机/微信资质及费用 |
 | 当前行为合同与未归档清单 | [OpenSpec 入口](../openspec/README.md) |
 | 数据关系与权限 | [数据模型](architecture/data-model.md) |
 | 开发验证与增量测试 | [贡献与测试规范](../CONTRIBUTING.md#verification-incremental-by-default) |

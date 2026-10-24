@@ -23,7 +23,6 @@ function renderAuthCard(overrides: Partial<Parameters<typeof AuthCard>[0]> = {})
     isSubmitting: false,
     locale: 'zh',
     mode: 'login',
-    onAnonymousLogin: vi.fn(),
     onAuthMethodChange: vi.fn(),
     onEmailChange: vi.fn(),
     onGoogleLogin: vi.fn(),
@@ -51,7 +50,7 @@ describe('AuthCard', () => {
     expect(button).toBeDisabled()
     await userEvent.click(button)
     expect(onGoogleLogin).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: /匿名会话/ })).toBeEnabled()
+    expect(screen.getByRole('link', { name: '访客体验' })).toHaveAttribute('href', '/demo/home')
   })
 
   it('routes controlled input changes through the injected callbacks', async () => {
@@ -100,4 +99,16 @@ describe('AuthCard', () => {
 
     expect(onModeChange).toHaveBeenCalledWith('password-reset')
   })
+})
+
+it('keeps the guest link available from password recovery without submitting a form', () => {
+  renderAuthCard({ mode: 'password-reset' })
+  expect(screen.getByRole('link', { name: '访客体验' })).toHaveAttribute('href', '/demo/home')
+  expect(screen.queryByRole('button', { name: /匿名/ })).not.toBeInTheDocument()
+})
+it('passes confirmation resend to the injected route action', async () => {
+  const onResendConfirmation = vi.fn()
+  renderAuthCard({ onResendConfirmation })
+  await userEvent.click(screen.getByRole('button', { name: '重新发送确认邮件' }))
+  expect(onResendConfirmation).toHaveBeenCalledTimes(1)
 })

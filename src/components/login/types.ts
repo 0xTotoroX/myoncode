@@ -26,7 +26,7 @@ export type LoginPageViewProps = {
   feedback: AuthFeedback | null
   isSubmitting: boolean
   mode: AuthMode
-  onAnonymousLogin: () => void
+  onResendConfirmation?: () => void
   onAuthMethodChange: (method: AuthMethod) => void
   onEmailChange: (value: string) => void
   onGoogleLogin: () => void

@@ -95,7 +95,7 @@ export function parsePatientRecordResponse(response: string) {
 export function getExtractionFailureMessage(error: unknown, locale: Locale, phase: 'follow-up' | 'initial') {
   const messages = locale === 'zh'
     ? {
-        auth: '登录状态已失效，请重新登录或重新进入匿名会话后再提取。',
+        auth: '登录状态已失效，请重新登录后再提取。',
         invalidRequest: '模型请求被拒绝，请稍后重试或切换模型设置。',
         invalidResponse: phase === 'follow-up' ? '追问解析失败，请重试这轮补充。' : '解析失败，请检查返回内容后重试。',
         network: '当前网络不可用，请联网后重试。',
@@ -105,7 +105,7 @@ export function getExtractionFailureMessage(error: unknown, locale: Locale, phas
         unknown: phase === 'follow-up' ? '追问合并失败，请重新提交这轮补充。' : '提取失败，请稍后重试。',
       }
     : {
-        auth: 'Your session expired. Sign in again or start a new anonymous session before extracting.',
+        auth: 'Your session expired. Sign in again before extracting.',
         invalidRequest: 'The model request was rejected. Try again later or change model settings.',
         invalidResponse: phase === 'follow-up' ? 'Follow-up parsing failed. Retry this answer.' : 'Parsing failed. Check the returned content and retry.',
         network: 'Network unavailable. Reconnect and retry.',

@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Supabase Auth 的 code exchange/session 方法与回调 URL。
- * [OUTPUT]: 统一 query/fragment 错误、一次性 code 兑换与显式终态；重置密码可要求本次 code 产生会话。
+ * [INPUT]: Supabase Auth 的 PKCE、邮箱 token hash 验证和会话方法。
+ * [OUTPUT]: OAuth 与邮件回调的显式终态；重置密码只接受本次恢复链接的凭据。
  * [POS]: 两个公共认证回调的共享动作层；SDK 在这些路由关闭自动 URL 兑换，避免重复消费 code。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
@@ -12,6 +12,7 @@ export type CallbackSession = RecoverySession & { user: { id: string; email?: st
 export type AuthCallbackClient = {
   exchangeCodeForSession: (code: string) => Promise<{ data: { session: CallbackSession | null }; error: unknown | null }>
   getSession: () => Promise<{ data: { session: CallbackSession | null }; error: unknown | null }>
+  verifyOtp: (input: { token_hash: string; type: 'email' | 'recovery' }) => Promise<{ data: { session: CallbackSession | null }; error: unknown | null }>
 }
 export type AuthCallbackResult =
   | { status: 'authenticated'; session: CallbackSession }
@@ -47,16 +48,16 @@ export function getOAuthCallbackErrorMessage(href = getCallbackHref(), locale: L
   return null
 }
 
-function exchangeOnce(auth: AuthCallbackClient, code: string) {
+function exchangeOnce(auth: AuthCallbackClient, key: string, exchange: () => ReturnType<AuthCallbackClient['getSession']>) {
   let requests = exchanges.get(auth)
   if (!requests) {
     requests = new Map()
     exchanges.set(auth, requests)
   }
-  let request = requests.get(code)
+  let request = requests.get(key)
   if (!request) {
-    request = Promise.resolve().then(() => auth.exchangeCodeForSession(code))
-    requests.set(code, request)
+    request = Promise.resolve().then(exchange)
+    requests.set(key, request)
   }
   return request
 }
@@ -64,21 +65,27 @@ function exchangeOnce(auth: AuthCallbackClient, code: string) {
 export async function restoreAuthCallbackSession(
   auth: AuthCallbackClient,
   href = getCallbackHref(),
-  options: { requireCode?: boolean; locale?: Locale } = {},
+  options: { requireRecovery?: boolean; locale?: Locale } = {},
 ): Promise<AuthCallbackResult> {
   const locale = options.locale ?? 'zh'
-  const invalid = getCopy(options.requireCode ? copy.authFeedback.resetLinkInvalid : copy.authFeedback.callbackInvalid, locale)
+  const invalid = getCopy(options.requireRecovery ? copy.authFeedback.resetLinkInvalid : copy.authFeedback.callbackInvalid, locale)
   const callbackError = getOAuthCallbackErrorMessage(href, locale)
-  if (callbackError) return { message: options.requireCode ? invalid : callbackError, status: 'error' }
-  const code = callbackParams(href).query.get('code')
-  if (options.requireCode && !code) return { message: invalid, status: 'error' }
+  if (callbackError) return { message: options.requireRecovery ? invalid : callbackError, status: 'error' }
+  const { query } = callbackParams(href)
+  const code = query.get('code')
+  const tokenHash = query.get('token_hash')
+  const type = options.requireRecovery ? 'recovery' : 'email'
+  if ((query.has('token_hash') || query.has('type')) && (!tokenHash || query.get('type') !== type || code)) return { message: invalid, status: 'error' }
+  if (options.requireRecovery && !code && !tokenHash) return { message: invalid, status: 'error' }
 
   try {
     // Never consult a retained session after a failed exchange.
-    const { data, error } = code ? await exchangeOnce(auth, code) : await auth.getSession()
-    if (error) return { message: code ? invalid : getCopy(copy.authFeedback.restoreFailed, locale), status: 'error' }
-    if (options.requireCode && (!data.session?.user.email || data.session.user.is_anonymous || !data.session.access_token || !data.session.refresh_token)) return { message: invalid, status: 'error' }
-    return data.session ? { status: 'authenticated', session: data.session } : code ? { message: invalid, status: 'error' } : { status: 'anonymous' }
+    const { data, error } = tokenHash
+      ? await exchangeOnce(auth, `email:${type}:${tokenHash}`, () => auth.verifyOtp({ token_hash: tokenHash, type }))
+      : code ? await exchangeOnce(auth, `pkce:${code}`, () => auth.exchangeCodeForSession(code)) : await auth.getSession()
+    if (error) return { message: code || tokenHash ? invalid : getCopy(copy.authFeedback.restoreFailed, locale), status: 'error' }
+    if (options.requireRecovery && (!data.session?.user.email || data.session.user.is_anonymous || !data.session.access_token || !data.session.refresh_token)) return { message: invalid, status: 'error' }
+    return data.session ? { status: 'authenticated', session: data.session } : code || tokenHash ? { message: invalid, status: 'error' } : { status: 'anonymous' }
   } catch {
     return { message: getCopy(copy.authFeedback.callbackUnavailable, locale), status: 'error' }
   }

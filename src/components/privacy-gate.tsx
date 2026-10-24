@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 共享 UI 控件；依赖 SourceLicenseLink 的公开源码入口； 依赖 react 的 PropsWithChildren、useEffect、useState，依赖 react-router-dom 的 Link、useLocation，依赖 @/lib/privacy 的隐私文案、独立隐私页路由与 localStorage key，依赖 @/lib/theme 的 useTheme 与 @/lib/locale 的 useLocale、copy 字典的门控文案。
  * [OUTPUT]: 对外提供 PrivacyGate 组件。
- * [POS]: components 的全局隐私门控层，在用户本地确认前阻塞整个应用入口，保证窄视口可滚动确认，并为独立隐私页放行访问；源码入口不要求确认或登录。
+ * [POS]: components 的正式功能隐私门控层；公开登录、认证回调与隐私页放行，正式功能在本地确认前阻塞，窄视口可滚动确认；源码入口不要求确认或登录。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { Button } from '@/design-system'
@@ -49,7 +49,7 @@ export function PrivacyGate({ children }: PropsWithChildren) {
   const { locale } = useLocale()
   const { theme } = useTheme()
   const [accepted, setAccepted] = useState(readPrivacyAccepted)
-  const shouldBypassGate = pathname === PRIVACY_PAGE_HREF
+  const shouldBypassGate = [PRIVACY_PAGE_HREF, '/', '/login', '/auth/callback', '/auth/reset-password'].includes(pathname)
 
   useEffect(() => {
     if (typeof document === 'undefined') {

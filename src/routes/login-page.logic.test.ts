@@ -1,13 +1,13 @@
 /**
  * [INPUT]: 依赖 vitest 的 Supabase auth mock，依赖 ./login-page.logic 的认证动作函数。
- * [OUTPUT]: 对外提供登录、注册、重置密码、匿名登录与 Google OAuth 的行为回归测试。
+ * [OUTPUT]: 对外提供登录、注册、重置密码、重发确认邮件与 Google OAuth 的行为回归测试。
  * [POS]: routes 的登录逻辑测试文件，约束 /login 容器调用 Supabase Auth 时的参数、反馈文案、模式跳转与 Google OAuth 分支。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { describe, expect, it, vi } from 'vitest'
 
 import {
-  startAnonymousAuth,
+  resendEmailConfirmation,
   startGoogleAuth,
   submitEmailAuth,
   type LoginAuthClient,
@@ -16,7 +16,7 @@ import {
 function createAuthClient(overrides: Partial<LoginAuthClient> = {}): LoginAuthClient {
   return {
     resetPasswordForEmail: vi.fn().mockResolvedValue({ error: null }),
-    signInAnonymously: vi.fn().mockResolvedValue({ error: null }),
+    resend: vi.fn().mockResolvedValue({ error: null }),
     signInWithOAuth: vi.fn().mockResolvedValue({ error: null }),
     signInWithPassword: vi.fn().mockResolvedValue({ error: null }),
     signUp: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
@@ -142,30 +142,6 @@ describe('login page auth logic', () => {
     })
   })
 
-  it('starts an anonymous session through Supabase Auth', async () => {
-    const auth = createAuthClient()
-
-    const result = await startAnonymousAuth(auth)
-
-    expect(auth.signInAnonymously).toHaveBeenCalledWith()
-    expect(result).toEqual({
-      authenticated: true,
-      feedback: { message: '匿名会话已建立，正在进入工作区。', tone: 'neutral' },
-    })
-  })
-
-  it('maps anonymous auth errors without falling back to local-only state', async () => {
-    const auth = createAuthClient({
-      signInAnonymously: vi.fn().mockResolvedValue({ error: new Error('anonymous disabled') }),
-    })
-
-    const result = await startAnonymousAuth(auth)
-
-    expect(result).toEqual({
-      feedback: { message: '匿名入口暂时不可用，请稍后再试。', tone: 'error' },
-    })
-  })
-
   it('starts Google OAuth with the public callback URL and account chooser prompt', async () => {
     const auth = createAuthClient()
 
@@ -188,6 +164,33 @@ describe('login page auth logic', () => {
 it('accepts a user awaiting email confirmation and uses the public confirmation route', async () => {
   const auth = createAuthClient({ signUp: vi.fn().mockResolvedValue({ data: { user: { id: 'pending-user' }, session: null }, error: null }) })
   const result = await submitEmailAuth({ auth, email: 'pending@example.com', password: 'secret-password', mode: 'sign-up', signUpRedirectTo: 'https://firefly.test/auth/callback' })
-  expect(result).toEqual({ clearPassword: true, feedback: { message: '注册请求已提交，请查收确认邮件后登录。', tone: 'success' }, nextMode: 'login' })
+  expect(result).toEqual({ clearPassword: true, confirmationEmail: 'pending@example.com', feedback: { message: '注册请求已提交，请查收确认邮件后登录。', tone: 'success' }, nextMode: 'login' })
   expect(auth.signUp).toHaveBeenCalledWith({ email: 'pending@example.com', password: 'secret-password', options: { emailRedirectTo: 'https://firefly.test/auth/callback' } })
+})
+
+it('trims email without changing the password and offers confirmation resend for an unconfirmed account', async () => {
+  const auth = createAuthClient({ signInWithPassword: vi.fn().mockResolvedValue({ error: { code: 'email_not_confirmed', status: 400 } }) })
+  const result = await submitEmailAuth({ auth, email: '  pending@example.com  ', password: ' secret ', mode: 'login' })
+  expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'pending@example.com', password: ' secret ' })
+  expect(result).toMatchObject({ confirmationEmail: 'pending@example.com', feedback: { message: '请先查收邮件，确认邮箱后再登录。' } })
+  expect(result.authenticated).toBeUndefined()
+})
+it.each([{ code: 'over_email_send_rate_limit', status: 429 }, { code: 'unexpected_failure', status: 500 }, { name: 'AuthRetryableFetchError', status: 0 }])('does not mislabel service errors as a wrong password: %j', async (error) => {
+  const auth = createAuthClient({ signInWithPassword: vi.fn().mockResolvedValue({ error }) })
+  const result = await submitEmailAuth({ auth, email: 'a@example.com', password: 'secret', mode: 'login' })
+  expect(result.feedback.tone).toBe('error')
+  expect(result.feedback.message).not.toContain('邮箱或密码错误')
+})
+it('resends confirmation through Supabase and keeps the explicit return route', async () => {
+  const auth = createAuthClient()
+  const result = await resendEmailConfirmation(auth, ' pending@example.com ', 'https://myoncode.test/auth/callback')
+  expect(auth.resend).toHaveBeenCalledWith({ type: 'signup', email: 'pending@example.com', options: { emailRedirectTo: 'https://myoncode.test/auth/callback' } })
+  expect(result.authenticated).toBeUndefined()
+  expect(result.feedback.tone).toBe('success')
+})
+it('rejects a too-short signup password before contacting the service', async () => {
+  const auth = createAuthClient()
+  const result = await submitEmailAuth({ auth, email: 'a@example.com', password: 'short', mode: 'sign-up' })
+  expect(auth.signUp).not.toHaveBeenCalled()
+  expect(result.feedback.tone).toBe('error')
 })

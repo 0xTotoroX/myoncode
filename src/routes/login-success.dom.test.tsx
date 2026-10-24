@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const auth = vi.hoisted(() => ({
   exchangeCodeForSession: vi.fn(), getSession: vi.fn(), resetPasswordForEmail: vi.fn(),
-  signInWithPassword: vi.fn(), signInAnonymously: vi.fn(), signUp: vi.fn(),
+  signInWithPassword: vi.fn(), resend: vi.fn(), signUp: vi.fn(),
 }))
 vi.mock('@/lib/supabase', () => ({ hasSupabaseEnv: true, getSupabaseClient: () => ({ auth }) }))
 vi.mock('@/lib/locale', () => ({ useLocale: () => ({ locale: 'zh' }) }))
@@ -29,7 +29,6 @@ vi.mock('@/components/login-page-view', () => ({
     </form>
     <button onClick={() => props.onModeChange('login')}>切回登录</button>
     <button onClick={() => props.onModeChange('sign-up')}>注册</button>
-    <button onClick={props.onAnonymousLogin}>匿名进入</button>
   </>,
 }))
 import { AuthCallbackPage } from './auth-callback-page'
@@ -62,7 +61,6 @@ beforeEach(() => {
   auth.getSession.mockResolvedValue({ data: { session }, error: null })
   auth.exchangeCodeForSession.mockResolvedValue({ data: { session: null }, error: new Error('expired') })
   auth.signInWithPassword.mockResolvedValue({ error: null })
-  auth.signInAnonymously.mockResolvedValue({ error: null })
   auth.resetPasswordForEmail.mockResolvedValue({ error: null })
   auth.signUp.mockResolvedValue({ data: { user: { id: 'pending-owner' }, session: null }, error: null })
 })
@@ -90,13 +88,6 @@ describe('explicit authentication success navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: '提交' }))
     await screen.findByText('整理页面')
     expect(auth.signInWithPassword).toHaveBeenCalledTimes(1)
-  })
-  it('leaves a failed callback after this anonymous sign-in succeeds', async () => {
-    mount('/auth/callback?error=access_denied')
-    await screen.findByRole('alert')
-    fireEvent.click(screen.getByRole('button', { name: '匿名进入' }))
-    await screen.findByText('整理页面')
-    expect(auth.signInAnonymously).toHaveBeenCalledTimes(1)
   })
   it('keeps pending signup on the login surface, clears the password and shows confirmation guidance', async () => {
     mount('/auth/callback?error=access_denied')

@@ -22,7 +22,6 @@ function renderLogin(theme: LoginPageViewProps['theme'], overrides: Partial<Logi
     defaultAuthOpen: false,
     isSubmitting: false,
     mode: 'login',
-    onAnonymousLogin: vi.fn(),
     onAuthMethodChange: vi.fn(),
     onEmailChange: vi.fn(),
     onGoogleLogin: vi.fn(),
@@ -62,7 +61,7 @@ describe('public login content', () => {
   it('uses signup and reset modes without creating duplicate credential fields', () => {
     const signup = renderLogin('light', { mode: 'sign-up' })
     expect(signup).toContain('>注册</h2>')
-    expect(signup).toContain('创建账户并登录')
+    expect(signup).toContain('创建账户')
     const reset = renderLogin('light', { mode: 'password-reset' })
     expect(reset).toContain('发送重置邮件')
     expect(reset).not.toContain('data-testid="login-password-input"')

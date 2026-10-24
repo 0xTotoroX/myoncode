@@ -2,13 +2,17 @@
 
 ## 当前代码与部署边界
 
-当前（2026-10-09）：测试前端为 `https://myoncode.com`，由腾讯云海外 Makers 承载；后端 API 暂用有公开可信证书的 `https://118.89.86.27`，直接访问同一上海自托管 Supabase。独立登录会话保留，用户确认不迁移旧测试数据。新主入口的实际切换与验收见[腾讯云操作单](tencent-cloud-cutover.md)最新记录；`api.myoncode.com`、备案与正式患者服务仍分开验收。以下各日期记录保留当时状态。
+2026-10-25 认证同步：当前本地 `/login` 直接显示邮箱表单，真实成功进入 `/home`；访客通过原生链接进入 `/demo/home`，不创建 Supabase 用户。邮箱注册等待确认并可重发，确认/恢复支持跨浏览器 `token_hash`（`type=email` / `type=recovery`）与既有 PKCE 回调；错误凭据、未确认邮箱、429 和 5xx 分别反馈。手机与微信未接入，入口隐藏。
 
-2026-10-02 已将自托管准备整合到当前 SaaS 代码：浏览器会话续接、CSP/PWA 自建域名、运行配置示例、备份与恢复脚本。`wrangler.jsonc` 继续指向 Supabase Cloud；合并代码不会切换生产后端，`supabase-deploy.yml` 仍是云端专用的手动工作流。
+邮箱确认保持开启，上海真实 SMTP 尚未配置。已记录的本机隔离八项真实 Auth/SMTP 检查通过，不代表上海 Auth 目标版本、公网投递或收件箱验收通过。上述认证修改未部署；未改当前服务器匿名开关、旧匿名 uid/session 或病历，不迁移、不删除、不强制退出。操作、模板、验证结果和外部待办统一见[访客与账户认证](authentication.md)。
+
+部署记录（2026-10-09）：测试前端为 `https://myoncode.com`，由腾讯云海外 Makers 承载；后端 API 暂用有公开可信证书的 `https://118.89.86.27`，直接访问同一上海自托管 Supabase。独立登录会话保留，用户确认不迁移旧测试数据。新主入口的实际切换与验收见[腾讯云操作单](tencent-cloud-cutover.md)最新记录；`api.myoncode.com`、备案与正式患者服务仍分开验收。以下各日期记录保留当时状态，本轮没有远端复验。
+
+2026-10-02 历史准备：当时将浏览器会话续接、CSP/PWA 自建域名、运行配置示例、备份与恢复脚本整合到 SaaS。那时 `wrangler.jsonc` 仍指向 Supabase Cloud，合并代码不等于切换生产后端；云端手动部署工作流也不代表上海已部署。该配置描述已被后续切换记录取代。
 
 2026-09-14 的历史记录表明：自建环境完成过数据恢复、迁移预览、匿名会话续接、密码登录、病历 CRUD/RLS、分享、DeepSeek 和恢复演练；当时正式主站尚未切换。该记录不是当前部署验收，也不证明当前 SaaS 版本已经部署。
 
-2026-10-05 经腾讯云控制台与远端只读命令确认：现有预览实际运行在用户的上海四区 Lighthouse，4 核 4GB/40GB，机器还承载其他代理类服务。Firefly 的 PostgreSQL、Auth、PostgREST、Edge Runtime、Storage、Envoy 和 imgproxy 容器已存在；先核对这套环境并升级目标版本，不重复安装。单次资源读数和容器 healthy 均不证明生产容量、当前 schema/functions、邮件/OAuth 或恢复通过。当前生产配置仍指向官方新加坡项目。
+2026-10-05 历史只读核验：预览实际运行在用户的上海四区 Lighthouse，4 核 4GB/40GB，机器还承载其他代理类服务。Firefly 的 PostgreSQL、Auth、PostgREST、Edge Runtime、Storage、Envoy 和 imgproxy 容器已存在；先核对这套环境并升级目标版本，不重复安装。单次资源读数和容器 healthy 均不证明生产容量、当前 schema/functions、邮件/OAuth 或恢复通过。当时生产配置仍指向官方新加坡项目，后续已切换上海。
 
 同日只读 SQL 核验：目标 public 中未查到 `persist_patient_record`、`get_shared_patient_record`、`consume_usage`、`save_lab_report_batch`；关键 owner 表的 RLS 开关为真，这不代替权限行为测试。`firefly-backup.timer` 为 active/waiting，最近触发时间为当日，service 的 Result=success、ExecMainStatus=0，最近备份目录存在；本轮没有恢复备份或修改数据库。正式新域名的国内 HTTPS 入口也需另验，不能把机器位于上海当作请求没有经过 Cloudflare Tunnel 的证据。
 
@@ -17,7 +21,7 @@
 - 历史迁移预览：`https://firefly-migration.firefly-isle.pages.dev`。
 - VPS 运行目录：`/opt/firefly-supabase`。SSH 目标、真实备份位置与凭据由部署人员私下保存。
 
-正式切换仍需验证 SMTP 注册确认/找回密码、Google OAuth、当前模型与 OCR 配置、异机备份，以及当前数据库和函数版本。历史 Google secret 和 Gemini key 曾不可用，应重新核对，不以旧错误推断现在的状态。
+后续正式服务验收仍需核对 SMTP 注册确认/找回密码、Google OAuth、当前模型与 OCR 配置、异机备份，以及当前数据库和函数版本。历史 Google secret 和 Gemini key 曾不可用，应重新核对，不以旧错误推断现在的状态。
 
 ## 2026-10-06 上海预览升级与验收
 
@@ -33,7 +37,7 @@
 
 本地 lint、类型检查、105 个测试文件共 745 项测试及构建通过；后续增加上游截断拒绝用例，相关 24 项测试、函数类型和 lint 通过。浏览器已用合成账号登录上海后端；两页合成 PDF 按顺序渲染且无控制台错误。新的 DeepSeek-only OCR 已部署到上海预览，handler SHA-256 为 `02f0a75002688c38d12ce8683629055ca70ce370f72a8fe496637240d1c67938`，运行配置已删除 OCR_PROVIDER/GEMINI_OCR_MODEL 并设为 deepseek-flash。真实 PNG OCR 和公开 HTTPS Auth 均返回 200；网页上传两页合成 PDF，正确返回两页日期、WBC 5.0 和 CEA 6.0 并显示人工确认。网页合成中文病历提取已创建患者，进入详情并刷新后姓名、年龄与当前治疗方案仍可读取。此项证明保存链路；模型在该例仍生成多余初发段，提取准确性需人工复核，不把读写成功当成临床内容验收。
 
-SMTP 按用户决定本轮保留未配置、未验收；不能宣称邮箱注册确认或找回密码可用。Google OAuth、新域名/备案、正式 HTTPS 入口与生产切换仍单独验收。当前 API 域名经 Cloudflare Tunnel，不是已经建成国内直连入口。
+该次验收中 SMTP 按用户决定保留未配置、未验收；不能宣称邮箱注册确认或找回密码可用。Google OAuth、新域名/备案、正式 HTTPS 入口与生产切换当时仍需单独验收。该次 API 域名经 Cloudflare Tunnel；后续 IP HTTPS 入口见 10 月 9 日及腾讯云操作单记录。
 
 ## 部署结构
 
@@ -49,11 +53,15 @@ Supabase 的唯一宿主端口为 `127.0.0.1:54321`。独立 `myoncode-proxy` Ca
 
 `ops/self-hosted/.env.example` 是容器配置示例。`API_EXTERNAL_URL` 包含 `/auth/v1`，当前 IP 测试值为 `https://118.89.86.27/auth/v1`，`SITE_URL=https://myoncode.com`。Google 不支持公网 IP 回调，当前前后端均保持暂不可用；正式 API 域名启用后另验有效 Secret 和授权回调。SMTP 与 OAuth 需要单独配置，数据库恢复不会自动恢复供应商配置。
 
+本地示例启用邮箱确认（`ENABLE_EMAIL_AUTOCONFIRM=false`），并默认关闭新增匿名身份、手机号与短信自动确认。示例不修改已有服务器；访客 Demo 不需要开启匿名 provider，已有匿名身份与刷新会话在部署时必须单独复验并保留。
+
+发信准备包括 SMTP 参数、Auth 可访问的确认/恢复模板 URL，以及精确的 `/auth/callback`、`/auth/reset-password` 回跳白名单。`MAILER_TEMPLATE_CONFIRMATION_URL` / `MAILER_TEMPLATE_RECOVERY_URL` 对应 `ops/self-hosted/email/` 模板；支持 `token_hash` 的前端与模板须配套发布。上海 SMTP 缺失时不能关闭确认绕过；具体步骤只维护在[认证手册](authentication.md)。
+
 `functions.env.example` 对应当前函数配置。恢复已有模型密钥密文时，必须保留原 `LLM_PROVIDER_SETTINGS_ENCRYPTION_KEY`。当前图片和 PDF 页面 OCR 统一走 DeepSeek；不再配置 OCR_PROVIDER 或 GEMINI_OCR_MODEL。支付功能仅在所需配置齐备时启用。
 
 `frontend.env.example` 仅供显式预览。复制到仓库根部被忽略的 `.env.selfhost.local`，填写自建公开 anon key，再运行 `npm run build -- --mode selfhost`。不要把 service-role 或私有 API key 写进 Vite 变量。预览前先完成目标 schema/functions 对齐，生产构建仍使用已审核的生产配置。
 
-浏览器仅在配置为自建 origin 时复制旧云端凭据，保留旧存储项，并在路由开放前换取新 JWT。迁移完成标记阻止退出后重新导入旧身份。刷新失败、SDK 初始化丢弃过期凭据或后续再次广播旧 JWT 时，界面报告恢复失败，不把旧 JWT 放行到病历路由。浏览器原来已丢失的匿名凭据无法由服务器迁移恢复。
+历史带数据迁移路径可在明确配置迁移来源时复制旧云端凭据，保留旧存储项，并在路由开放前换取新 JWT；迁移完成标记阻止退出后重新导入旧身份。刷新失败、SDK 初始化丢弃过期凭据或后续再次广播旧 JWT 时，界面报告恢复失败，不把旧 JWT 放行到病历路由。浏览器原来已丢失的匿名凭据无法由服务器迁移恢复。2026-10-06 实际选择独立存储命名、不导入旧云会话，不能把这段兼容能力当作当前迁移步骤；当前上海已有会话继续按原 uid 恢复。
 
 改认证环境后运行 `docker compose up -d auth`；改函数环境后运行 `docker compose up -d functions`；仅更新函数源码时运行 `docker compose restart functions`。这些都是部署操作，不能以容器健康代替真实功能验收。
 
@@ -65,7 +73,8 @@ Supabase 的唯一宿主端口为 `127.0.0.1:54321`。独立 `myoncode-proxy` Ca
 2. 核对 `007` 至 `013` 的账号、使用量、计费、症状和随访能力，以及 `20260912051552_clinical_workflow_integrity.sql`。
 3. 按 [病历完整性发布手册](record-integrity-release.md) 应用 10 月的病历/分享与原子额度迁移，同步发布当前 `llm-proxy`、OCR 和前端。新前端依赖这些 RPC；旧函数不能与新额度协议混用。
 4. 核对全部已启用函数、共享模块、环境和网关认证策略。需要公开回调的函数必须有自己的有效签名校验，不能为一个 webhook 关闭全部函数的认证。
-5. 用合成记录验收原匿名 uid、登录、新建/编辑后重载、化验、症状/随访、跨账号隔离、分享撤销和真实 AI/OCR。
+5. 用合成记录验收既有匿名 uid/会话与记录归属、登录、新建/编辑后重载、化验、症状/随访、跨账号隔离、分享撤销和真实 AI/OCR；不为访客体验新建匿名身份。
+6. 按认证手册协调前端、邮件模板和 SMTP，分别验收目标收件箱、确认/重发、跨浏览器恢复、错误链接与限流。隔离本机成功不代替此项，访客 Demo 的零真实服务边界另验。
 
 ## 备份与恢复
 
@@ -77,7 +86,9 @@ Supabase 的唯一宿主端口为 `127.0.0.1:54321`。独立 `myoncode-proxy` Ca
 
 数据库导出和 Storage 打包不是一个原子快照。存在上传对象时，必须协调停写或一致快照，不能仅靠这个脚本声称文件与数据库完全一致。定期将完整备份集送到独立存储，并演练固定上游版本、角色、数据库和 runtime 的整机恢复。临时数据库恢复成功不等于整机灾难恢复完成。
 
-## 正式切换步骤（仍待执行）
+## 历史完整数据迁移方案（当前不执行）
+
+下列停写、导入与解冻 SQL 属于早期“保留云端生产数据”的方案。2026-10-06 已另行选择不导入旧测试数据直接切换上海，因此本节不是当前待办，也不授权冻结或改写任何已有数据库；只保留为将来明确授权完整迁移时的参考。
 
 1. 完成上述配置、schema/functions 对齐、预览与恢复验证，重新确认源库仍是生产数据真相源。备份当前目标并记录原主站 deployment ID。
 2. 在切换窗口使用源库 `postgres` 连接执行 `ops/self-hosted/freeze-source.sql`。它在事务内添加临时阻写 trigger，冻结 public/auth/storage 写入及 refresh-token 轮换。
@@ -87,11 +98,11 @@ Supabase 的唯一宿主端口为 `127.0.0.1:54321`。独立 `myoncode-proxy` Ca
 6. 从正式主站重新验证后台请求、原病历恢复、保存/重载、登录、AI/OCR、分享和既有 VPS 服务。成功后再退休云端部署目标或改成明确的 VPS 发布流程。
 7. 保留旧项目为恢复快照。新库已有生产写入时，回滚须反向同步数据，不能只改 URL。
 
-尚未切换且目标没有生产新写入时，可在源库执行 `DROP SCHEMA firefly_cutover CASCADE;` 解除本次阻写。不得在两个库均可接收生产写入的状态下继续运行。
+仅在另行执行上述历史方案、确认确由该次操作创建阻写 schema、尚未切换且目标没有生产新写入时，才按相应恢复授权评估 `DROP SCHEMA firefly_cutover CASCADE;`。当前无需执行该 SQL。不得在两个库均可接收生产写入的状态下继续运行。
 
 ## 验证依据
 
-本地行为测试覆盖会话迁移、CSP/PWA、退出和恢复错误；运维脚本在隔离环境检查。远端历史验收不代替当前发布验收。
+本地行为测试覆盖会话迁移、CSP/PWA、退出和恢复错误；运维脚本在隔离环境检查。2026-10-25 认证手册另记录八项本地真实 Auth/SMTP 检查通过，本轮文档同步未重跑、未部署。远端历史验收和本机通过均不代替当前上海邮件与发布验收。
 
 官方参考：[平台项目恢复到自建](https://supabase.com/docs/guides/self-hosting/restore-from-platform)、[API_EXTERNAL_URL 的认证路径](https://supabase.com/changelog/47093-self-hosted-supabase-api-external-url-to-include-auth-v1)。本项目额外保留匿名 session/refresh-token 的迁移验证，不能仅凭账号表恢复就假设登录会延续。
 

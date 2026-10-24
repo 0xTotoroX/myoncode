@@ -36,7 +36,6 @@ function renderLogin(theme: LoginPageViewProps['theme']) {
         feedback={null}
         isSubmitting={false}
         mode="login"
-        onAnonymousLogin={vi.fn()}
         onAuthMethodChange={vi.fn()}
         onEmailChange={vi.fn()}
         onGoogleLogin={vi.fn()}

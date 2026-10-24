@@ -1,15 +1,19 @@
 <!--
-[INPUT]: 依赖 /supabase/migrations/001_init.sql、/.env.local.example、/src/lib/supabase.ts、/supabase/functions/llm-proxy 与 OpenSpec 中已完成的 Supabase / LLM 事实。
-[OUTPUT]: 提供 Firefly-Isle 的 Supabase 配置参考、邮件确认/密码恢复、db push、bucket、storage policy、LLM proxy、术语与常见错误手册；历史部署事实需现场复核。
-[POS]: docs/operations/supabase 的主 runbook，供下次重新配置项目时直接照做。
+[INPUT]: 依赖 ../authentication.md、../supabase-self-hosted.md、当前认证源码与 /supabase/migrations/；保留早期云项目配置记录。
+[OUTPUT]: 提供 MyOncode 当前认证配置/排障入口与历史 Supabase Cloud、SQL、Storage 恢复参考；历史部署事实需现场复核。
+[POS]: docs/operations/supabase 的兼容 runbook；当前上海部署按相应手册执行，不直接重放早期云项目步骤。
 [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
 -->
 
-# Firefly-Isle Supabase 操作手册
+# MyOncode Supabase 操作手册
 
-这份手册保留早期 Supabase 配置步骤。下列区域、project_ref、已落库状态是历史记录，不能当作当前部署证据；正式目标按 `../record-integrity-release.md` 和 `../../products/saas-acceptance.md` 重新核对，全部当前迁移以仓库 `supabase/migrations/` 为准。
+核对日期：2026-10-25。当前架构为腾讯上海自托管 Supabase Auth/PostgreSQL，认证唯一操作入口见[访客与账户认证](../authentication.md)，目标部署见[自托管手册](../supabase-self-hosted.md)。本轮只同步本地文档，未部署、未改服务器或旧匿名账户。
 
-## 0. 当前项目事实
+当前 `/login` 直接显示邮箱表单；注册等待确认并支持重发，真实登录成功进入 `/home`；访客通过原生链接进入 `/demo/home`，不创建 Supabase 用户。手机与微信尚未接入，入口隐藏。旧匿名 uid、session、病历和 RLS 保留。隔离本机八项真实 Auth/SMTP 检查已通过，但上海 SMTP 缺失，不能标为真实邮箱已可投递。
+
+以下新加坡区域、project_ref、早期单份 SQL 和部署命令均保留为历史参考，不能当作当前部署证据或直接重放。正式目标按[病历完整性发布手册](../record-integrity-release.md)和[验收表](../../products/saas-acceptance.md)核对，全部当前迁移以仓库 `supabase/migrations/` 为准。
+
+## 0. 早期云项目事实（历史）
 
 - 项目 `project_ref`：`irkjblpzmclqekxbexll`
 - 区域：新加坡 `ap-southeast-1`
@@ -20,14 +24,14 @@
 - 已落库迁移：`supabase/migrations/001_init.sql`
 - 已创建 Storage bucket：`patient-assets`
 - 已验证完成的阶段：OpenSpec `3.1 ~ 3.7`
-- 当前已实现的 5.x 代码边界：
+- 当时实现的 5.x 代码边界：
   - `supabase/functions/llm-proxy/index.ts`
   - `supabase/functions/llm-proxy/handler.ts`
   - `src/lib/llm/index.ts`
   - `src/lib/llm/types.ts`
-- 若你是从零重建 Supabase 项目，仍需重新配置 Gemini / DeepSeek LLM proxy secrets，并重新部署 `supabase functions deploy llm-proxy`
+- 当时从零重建云项目需要配置 Gemini / DeepSeek LLM proxy secrets 并部署 `llm-proxy`；当前自托管目标的函数与配置另按发布手册核对。
 
-真相源文件：
+早期记录对应文件：
 
 - `supabase/migrations/001_init.sql`
 - `.env.local.example`
@@ -35,35 +39,34 @@
 - `openspec/changes/archive/2026-04-13-mvp-core/tasks.md`
 - `openspec/changes/archive/2026-04-13-mvp-core/design.md`
 
-## 1. 从零创建 Supabase 项目
+## 1. 历史建项目步骤与当前认证配置
 
 ### 1.1 创建项目
 
-在 Supabase Dashboard 新建项目时，固定这些事实：
+以下为早期 Supabase Cloud 项目记录，不是当前上海自托管环境的创建要求：
 
-- Region 选 `Singapore (ap-southeast-1)`
+- 当时 Region 选择 `Singapore (ap-southeast-1)`
 - 记下 `project_ref`
 - 保存数据库密码，不要只记在脑子里
 
-为什么必须选新加坡：当前项目已经把 APAC 实测后的最终节点固定为 `ap-southeast-1`。后面如果换区，URL、pooler host、函数域名和文档都要一起改。
+当前没有“必须选新加坡”的要求；如另行恢复该历史云项目，先核对授权目标、URL、pooler host 和函数域名，不以旧区域替换上海运行配置。
 
-### 1.2 认证设置
+### 1.2 当前认证设置
 
-当前项目规划依赖两种登录模式：
+邮箱服务按[认证手册](../authentication.md)配置并独立验收：
 
-- Email + Password
-- Anonymous Sign-In
+- Email provider 开启，Confirm email 保持开启；自托管对应 `ENABLE_EMAIL_AUTOCONFIRM=false`。注册返回用户但没有 session 是正常待确认状态，不要求直接进入工作区。
+- 配置真实 SMTP 发件账号与投递能力；SMTP 缺失时修发信配置，不以关闭邮箱确认绕过。上海当前尚未配置；本地 Mailpit 成功不证明外部邮箱可投递。
+- Site URL 指向实际前端，Additional Redirect URLs 精确包含 `/auth/callback` 与 `/auth/reset-password`；本地使用实际启动的 origin，不混用主机名或端口。
+- 确认/恢复模板分别使用 `.RedirectTo`、`.TokenHash`，落到 `type=email` / `type=recovery`；支持新链接的前端与模板协调发布。邮件可跨浏览器完成验证，既有 PKCE `code` 流程仍兼容；失效链接不得用旧账号 session 兜底改密。
+- 访客不调用 `signInAnonymously()`，不依赖开启 Anonymous Sign-In。新部署示例默认关闭新增匿名身份；这不是修改当前服务器开关或清理旧匿名账户的操作指令。
+- 旧匿名 uid、刷新会话和病历必须保留，仍按 `auth.uid()` 与 owner/RLS 隔离；手机与微信未接入时保持隐藏。
 
-因此在 Dashboard 的 Auth 配置里至少检查：
+复验入口为 `node scripts/check-auth-email.mjs`，只对新建本机隔离项目与 Mailpit 执行。已有八项通过记录、版本差异、端口和清理范围见认证手册；真实上海 SMTP 与公网投递另验。
 
-- Email provider 可用
-- Email 的 Confirm email 可开启或关闭；开启时注册后等待用户确认邮件，关闭时直接恢复 session。正式邮件需要可用 SMTP，不以本地 Mailpit 成功推断外部邮箱已可投递
-- Anonymous Sign-In 已开启；如果前端匿名入口返回 422，优先回到这里核对是否被关闭
-- Site URL 指向当前前端，Additional Redirect URLs 包含该前端的 `/auth/callback` 与 `/auth/reset-password`；本地对应 `http://127.0.0.1:5173` 下的两个路径。确认与重置链接在同一浏览器完成 PKCE；失效链接应显示错误，不因浏览器有旧账号会话而允许改密
+## 2. CLI 与 Token（历史云项目流程）
 
-说明：匿名登录不是“无身份”。Supabase 会为匿名用户创建真实 uid，所以后面的 `auth.uid()` RLS 和 Storage policy 仍然成立。
-
-## 2. CLI 与 Token
+下列登录、link 与部署步骤只适用于另行获准操作 Supabase Cloud 时，不是当前上海认证验收的前置步骤。
 
 ### 2.1 安装 CLI
 
@@ -94,9 +97,11 @@ export SUPABASE_ACCESS_TOKEN="<your-personal-access-token>"
 supabase link --project-ref irkjblpzmclqekxbexll
 ```
 
-这一步只算方便，不算真相源。当前项目已经验证过的迁移路径是显式 `--db-url`，不要把成功与否押在本地 link 状态上。
+这一步只记录历史云项目；不要把该 project_ref 当作当前上海目标。历史曾使用显式 `--db-url` 迁移，实际目标和迁移历史仍须重新核对。
 
-## 3. 前端环境变量
+## 3. 前端环境变量（历史云项目示例）
+
+下方 URL 属于旧新加坡项目。当前公开构建目标由 `config/frontend.json` 管理，自托管预览按自托管手册配置，不能直接复制旧值覆盖。
 
 ### 3.1 复制模板
 
@@ -118,11 +123,13 @@ VITE_SUPABASE_EDGE_FUNCTION_URL=https://irkjblpzmclqekxbexll.functions.supabase.
 - `VITE_SUPABASE_EDGE_FUNCTION_URL` 可以先填好；在 `llm-proxy` 未部署前，请求它会 404，这是正常现象
 - 三个值里的 `project_ref` 必须一致
 
-## 4. 数据库迁移：只走已验证路径
+## 4. 早期数据库迁移记录（历史）
+
+本节只记录旧云项目的初始 SQL 和连接方式；不是当前完整 schema、迁移清单或恢复验收。已有数据库须先核对实际迁移历史与备份，不能直接执行下方 `db push`。
 
 ### 4.1 迁移文件
 
-当前唯一迁移文件：
+当时初始迁移文件（当前已不止此文件）：
 
 - `supabase/migrations/001_init.sql`
 
@@ -136,7 +143,7 @@ VITE_SUPABASE_EDGE_FUNCTION_URL=https://irkjblpzmclqekxbexll.functions.supabase.
 
 ### 4.2 获取 session pooler 连接串
 
-从 Supabase Dashboard 复制 session pooler URI。当前项目已验证成功的主机模式是：
+早期 Supabase Cloud 曾使用 Dashboard 的 session pooler URI，主机模式为：
 
 ```text
 postgresql://postgres.<project_ref>:<db_password>@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres
@@ -154,7 +161,7 @@ postgresql://postgres.<project_ref>:<db_password>@aws-1-ap-southeast-1.pooler.su
 supabase db push --db-url 'postgresql://postgres.<project_ref>:<db_password>@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres'
 ```
 
-这个项目已经成功走通过一次的，是这条显式 `--db-url` 路径。
+这条显式 `--db-url` 路径是历史云项目的成功记录，不证明当前自托管目标可按同一命令升级。
 
 ### 4.4 推送后检查清单
 
@@ -166,7 +173,7 @@ supabase db push --db-url 'postgresql://postgres.<project_ref>:<db_password>@aws
 - `patients_set_updated_at` trigger 存在
 - `treatment_lines.patient_id -> patients.id` 级联删除存在
 
-可直接跑这些 SQL：
+以下只读 SQL 仅覆盖早期两张表；当前还需按实际迁移与权限合同核验：
 
 ```sql
 select tablename, rowsecurity
@@ -185,7 +192,7 @@ from pg_trigger
 where tgname = 'patients_set_updated_at';
 ```
 
-## 5. Storage bucket
+## 5. Storage bucket（历史配置参考）
 
 ### 5.1 创建 bucket
 
@@ -194,7 +201,7 @@ where tgname = 'patients_set_updated_at';
 - bucket 名：`patient-assets`
 - 公有访问：关闭
 
-当前 MVP 只是先把 Storage 基础设施边界落好，还没有把上传流程接进主 UI。
+早期 MVP 仅建立 Storage 基础设施，未把上传流程接入主 UI；当前功能范围以验收表为准。
 
 ### 5.2 对象路径约定
 
@@ -208,9 +215,9 @@ where tgname = 'patients_set_updated_at';
 
 不要把文件直接丢到 bucket 根目录。路径第一段如果不是 uid，后面的 policy 会直接拒绝访问。
 
-## 6. Storage policy
+## 6. Storage policy（历史手工 SQL）
 
-当前 repo 里还没有独立版本化的 Storage policy SQL，因此下次恢复时直接在 SQL Editor 执行下面这份脚本。
+以下保留早期手工策略脚本，不代表当前迁移缺失或应直接执行。恢复时先核对当前 `supabase/migrations/` 与目标策略，避免覆盖已有权限。
 
 ```sql
 drop policy if exists patient_assets_select_own on storage.objects;
@@ -260,8 +267,8 @@ create policy patient_assets_delete_own
 
 为什么是 `to authenticated` 而不是额外给 `anon`：
 
-- 本项目的“匿名模式”指 Supabase Anonymous Sign-In
-- 这种模式下用户仍然拥有真实 uid
+- 历史 Supabase Anonymous Sign-In 创建的用户拥有真实 uid，属于 `authenticated` 角色
+- 当前访客 Demo 不创建身份、不访问 Storage；不能与旧匿名会话混为一谈
 - 因此仍然走 `auth.uid()` 和 `authenticated` 角色逻辑
 
 ### 6.1 Storage 验证清单
@@ -270,14 +277,14 @@ create policy patient_assets_delete_own
 
 - 用户 A 上传 `A_UID/test.txt`，自己可读
 - 用户 B 读取 `A_UID/test.txt` 失败
-- 匿名用户读取 `A_UID/test.txt` 失败
+- 其他旧匿名 uid 或未认证请求读取 `A_UID/test.txt` 失败
 - 上传到 `wrong-prefix/test.txt` 失败
 
 ## 7. 术语表
 
 ### project_ref
 
-Supabase 项目的短标识。本项目是 `irkjblpzmclqekxbexll`。URL、函数域名、pooler 用户名都会用到它。
+Supabase Cloud 项目的短标识。历史新加坡项目为 `irkjblpzmclqekxbexll`，其 URL、函数域名、pooler 用户名使用该值；当前上海目标不是这个云项目。
 
 ### anon key
 
@@ -289,7 +296,7 @@ Supabase 项目的短标识。本项目是 `irkjblpzmclqekxbexll`。URL、函数
 
 ### session pooler / PgBouncer
 
-数据库连接池入口。这个项目的 `db push` 已验证通过的是显式 `--db-url` + pooler URI。
+数据库连接池入口。历史云项目曾验证显式 `--db-url` + pooler URI；不把该记录当作当前上海升级证据。
 
 ### cmux
 
@@ -324,7 +331,7 @@ Supabase 项目的短标识。本项目是 `irkjblpzmclqekxbexll`。URL、函数
 - 复制了不完整连接串
 - region host 不匹配
 
-先回 Dashboard 重新复制完整 session pooler URI，再执行一次，不要猜。
+以上针对历史云项目。先确认操作目标和授权，再核对对应连接串与迁移状态，不直接对上海重试旧命令。
 
 ### 8.3 查询/写入被 RLS 拒绝
 
@@ -348,9 +355,9 @@ Supabase 项目的短标识。本项目是 `irkjblpzmclqekxbexll`。URL、函数
 - 对象 key 第一段是否为当前 uid
 - 当前用户是否真的有 session
 
-### 8.5 Edge Function URL 404
+### 8.5 Edge Function URL 404（历史云部署参考）
 
-这是当前阶段最容易误判的点之一。
+本节保留云端 secrets/deploy 排障方式；上海函数部署使用自托管手册，真实配置与验收按当前目标核对。
 
 原因通常是：
 
@@ -370,7 +377,7 @@ Supabase 项目的短标识。本项目是 `irkjblpzmclqekxbexll`。URL、函数
 
 当前系统内置路径使用 `DEFAULT_LLM_PROVIDER=deepseek`。DeepSeek key、余额、限流和结构化提取 live 验证必须在发布前复核；回滚时改回 `gemini` 并记录原因。
 
-### 8.6 匿名入口返回 422
+### 8.6 旧匿名请求返回 422
 
 典型返回：
 
@@ -378,41 +385,31 @@ Supabase 项目的短标识。本项目是 `irkjblpzmclqekxbexll`。URL、函数
 {"code":"anonymous_provider_disabled","message":"Anonymous sign-ins are disabled"}
 ```
 
-优先检查：
+当前访客入口不应发送匿名认证请求；若触发此错误，先核对访问的前端版本和网络请求，不以开启 Anonymous Sign-In 修复 Demo。历史客户端的新增匿名请求与已有匿名 session 刷新是不同链路；旧 uid、病历和会话应单独保护、复验，不能通过删除账户排障。
 
-- Dashboard → Auth Providers 中的 Anonymous Sign-In 是否被关闭
-- 当前前端是否真的调用了 `supabase.auth.signInAnonymously()`，而不是被别的登录流兜底
+### 8.7 邮箱注册、确认与恢复失败
 
-### 8.7 邮箱注册返回 400
+当前注册显式传入 `/auth/callback` 作为 `emailRedirectTo`；找回密码显式使用 `/auth/reset-password`。注册成功但没有 session 时显示待确认与重发，不是“注册未返回有效会话”的失败。
 
-当前实现默认直接调用：
+- 注册或发信失败：核对 Email provider、Site URL、精确回调白名单、SMTP 和受控邮件模板；保持 Confirm email 开启。响应成功只说明请求被接受，不证明目标邮箱已收到邮件。
+- `email_not_confirmed`：先完成确认或重发；不要反复改密码，也不要关闭确认。
+- 错误凭据：显示中性登录失败；429/邮件或请求限流提示稍后重试，5xx/`unexpected_failure` 提示服务故障，不能都归为密码错误。
+- 邮件跨浏览器：使用确认 `token_hash` + `type=email` 或恢复 `token_hash` + `type=recovery`；旧 PKCE 链接仍依赖发起浏览器的 verifier，不能把该条件套到新模板。
+- 恢复链接过期、被消费、类型错误、缺少凭据或验证失败：显示链接错误并重新申请；浏览器已有 session 不能授权修改另一个账号密码。
+- 改密失败保留表单供重试；账号切换或链接变化后不应用旧提交结果。日志不得记录密码、链接 token 或完整认证响应。
 
-- `supabase.auth.signUp({ email, password })`
-
-也就是说，默认注册流程不再强依赖 `emailRedirectTo: window.location.origin`，但强依赖 Supabase 直接返回 session。
-
-如果本地注册直接 400，优先检查：
-
-- Dashboard → Auth URL Configuration 的 Site URL 是否有效
-- 是否有其他分支/旧代码重新显式传入 `emailRedirectTo`
-- 当前本地访问地址是否和 allow list 完全一致（协议、host、端口都要一致）
-
-如果本地注册返回成功但没有进入工作区，而是出现“注册未返回有效会话”，优先检查：
-
-- Dashboard → Auth Providers → Email 的 Confirm email / 邮箱确认是否仍然开启
-- 是否有项目级 Auth 设置强制新邮箱先确认后才签发 session
-- 代码是否仍在期待“查收验证邮件”的旧分支
+具体模板变量、隔离验证与正式投递步骤见[认证手册](../authentication.md)。
 
 ## 9. 发布前 Supabase 安全与可用性复核
 
-在 11.5 收口前，至少逐项确认下面这些点，而不是只看本地开发环境能否跑通。
+早期清单曾对应 11.5 阶段。当前发布仍需按目标逐项核验，不能用隔离本机八项 Auth/SMTP 通过代替上海 SMTP、真实收件箱和完整登录链路。
 
 ### 9.1 RLS / 数据隔离复核
 
 - 用两个不同已登录账户验证：用户 A 看不到用户 B 的 `patients` / `treatment_lines`
-- 若保留匿名模式，再用匿名会话验证：匿名 uid 只能读写自己的记录
+- 对既有匿名会话验证：原 uid 及记录归属保持，刷新后仍只能读写自己的数据；不为访客验收新建匿名用户
 - 随机抽查新建、编辑、刷新恢复、退出后重登这几条链路，确认 `user_id = auth.uid()` 约束没有被绕开
-- 若发布环境更换了 Supabase 项目，重新执行一遍 `4.4 推送后检查清单`
+- 若发布环境更换后端，按当前迁移和发布手册复核完整 schema/RLS；`4.4` 仅为早期局部检查
 
 ### 9.2 Storage 访问策略复核
 
@@ -428,37 +425,31 @@ Supabase 项目的短标识。本项目是 `irkjblpzmclqekxbexll`。URL、函数
 - 前端请求仍只打到 Supabase Edge Function，不直接暴露模型 API key
 - Gemini / DeepSeek API key 均只存在于 Supabase secrets；浏览器网络请求只包含 Supabase JWT
 - `DEFAULT_LLM_PROVIDER=deepseek` 与 `DEFAULT_DEEPSEEK_MODEL=deepseek-v4-flash` 符合当前系统内置发布策略；临时回滚到 Gemini 时记录原因
-- 发布环境里至少手动走一遍：登录/匿名进入 → 提取 → 追问 → 渲染 → 编辑 → 导出
-- 若当前发布环境关闭了 Anonymous Sign-In，就不要把匿名模式写成“已可用”；先改配置，或同步改 spec / README / 产品文案
+- 发布环境里至少手动走一遍真实账户：登录 → 提取 → 追问 → 渲染 → 编辑 → 导出；旧匿名会话另验身份与数据连续性
+- 访客单独验证 `/demo/home`、虚构数据、刷新重置与零真实服务调用，不因 Demo 改开匿名 provider
+- 邮箱确认保持开启，分别验收注册、重发、跨浏览器确认/恢复、错误链接与限流；手机/微信仍隐藏
 
-### 9.4 当前 11.5 已知缺口
+### 9.4 早期 11.5 缺口记录（历史）
 
-截至当前仓库状态，下面这些仍不能视为“已完成复核”：
+以下只记录当时缺口，不能当作当前状态；现状以验收表、自托管与认证手册为准：
 
-- 还没有一份针对发布环境的已执行 11.5 勾选记录
-- Storage policy 仍是手工 SQL，不是迁移文件的一部分
-- `llm-proxy` 的发布环境可用性仍依赖外部模型 secret、provider 默认值与 deploy 状态
-- 匿名模式是否可用取决于 Dashboard 的 Auth provider 配置，不能只从前端代码推断
+- 当时尚无发布环境的已执行 11.5 勾选记录。
+- 当时 Storage policy 为手工 SQL，`llm-proxy` 还需核对外部 secret、provider 与部署。
+- 当时匿名入口依赖 Auth provider；当前入口已改纯 Demo，旧匿名数据兼容仍保留。
 
 ## 10. 一次性恢复清单
 
-从零恢复时，按这个顺序做：
+当前上海目标恢复按[自托管手册](../supabase-self-hosted.md)执行；下面仅列核对顺序，不授权重建、迁移或发布：
 
-1. 新建 Supabase 项目，Region 选 `ap-southeast-1`
-2. 保存数据库密码与 `project_ref`
-3. 创建 Personal Access Token，完成 `supabase login`
-4. 复制 `.env.local.example`，填好 3 个 Vite 变量
-5. 在 Dashboard 检查 Email provider、Confirm email 已关闭、Anonymous Sign-In；如后续重新启用验证邮件或显式传入 `emailRedirectTo`，再配置本地 origin redirect allow list
-6. 从 Dashboard 复制 session pooler URI
-7. 执行 `supabase db push --db-url '<完整 pooler 连接串>'`
-8. 在 Dashboard 手动创建 `patient-assets`
-9. 在 SQL Editor 执行 Storage policy SQL
-10. 用两个不同用户 + 一个匿名用户验证隔离
-11. 配置 Gemini / DeepSeek proxy secrets：`GEMINI_API_KEY`、`DEFAULT_GEMINI_MODEL`、`DEEPSEEK_API_KEY`、`DEFAULT_DEEPSEEK_MODEL`、`DEFAULT_LLM_PROVIDER`
-12. 执行 `supabase functions deploy llm-proxy`
-13. 再开始 `6.x` 的信息提取主流程
+1. 确认目标、当前数据库与备份；保留既有 uid、session 和病历，不直接重放本页历史新加坡命令。
+2. 对齐固定上游、运行配置和全部当前迁移/函数；已有手工 SQL 先核对，Storage 策略也以实际版本为准。
+3. 配置 Email provider、开启邮箱确认、SMTP、确认/恢复模板及精确回调白名单；不要以关闭确认解决发信问题。
+4. 配套支持 `token_hash` 的前端与模板；新访客只进 Demo，旧匿名会话单独复验，手机/微信保持隐藏。
+5. 完成本机隔离认证检查后，在获授权的目标验证真实发信、收件、确认、重发、登录和恢复；分别记录结果。
+6. 用不同账户与既有匿名身份验证隔离、刷新、退出与业务读写；模型/OCR、Storage 和恢复按各自手册验收。
+7. 完成目标环境验收后再进入发布流程。本轮未部署。
 
-## 10. 当前已知文档漂移
+## 11. 历史文档漂移
 
 这不是阻塞，但下次排查时别被旧文档带偏：
 

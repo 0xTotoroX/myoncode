@@ -31,7 +31,7 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Pearl / React Aria + Supabase A
 | supabase/ | SQL 迁移、RLS、事务 RPC、服务端函数和合成数据检查；[地图](supabase/AGENTS.md) |
 | functions/ | Cloudflare Pages Functions 微信 OAuth2 协议桥接；[地图](functions/AGENTS.md) |
 | config/ | TypeScript、Vite/Vitest、ESLint 与移动壳配置正文；[地图](config/AGENTS.md) |
-| scripts/ | 网络隔离的真实数据库验证入口；[地图](scripts/AGENTS.md) |
+| scripts/ | 依赖与设计检查、隔离数据库/认证验证入口；[地图](scripts/AGENTS.md) |
 | public/ | 静态资源、PWA worker/图标、部署 headers/redirects、授权音频；[地图](public/AGENTS.md) |
 | .vscode/ | 项目级浏览过滤，仅隐藏五类本地依赖/产物；[地图](.vscode/AGENTS.md) |
 | .github/ | PR 模板、依赖检查、CI 与显式发布；[地图](.github/AGENTS.md) |
@@ -72,7 +72,7 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Pearl / React Aria + Supabase A
 - 免疫组化和基因检测绑定各初发/治疗阶段，不移到全局摘要。lab_results 是指标读数真相，lab_report_batches 保留上传/OCR/审核来源事实。
 - 病历/化验写入使用数据库事务。persist_patient_record 验证 expected_owner_id = auth.uid()、保留子记录身份，并支持幂等创建；无逐表旧写入降级。所有 owner 表及 RPC 权限以 [数据模型](docs/architecture/data-model.md)和实际迁移为准。
 - /share/:code 仅通过 get_shared_patient_record 解析 capability 与脱敏数据；base tables 保持 owner-only。分享保存 hash、支持过期与撤销，不返回 raw owner id；不能把授权阅读当匿名化。
-- 认证以 Supabase Auth 为唯一真实会话来源。字段编辑按病历/账号排队；主题/语言切换不重建编辑队列；工作台模型动作互斥并丢弃迟到的跨账号结果。
+- 认证以 Supabase Auth 为唯一真实会话来源。新访客入口复用 /demo/home，不创建匿名账户；旧匿名 uid、会话和病历保留。邮箱确认/重发/找回、真实 SMTP 待办及手机/微信接入见[认证手册](docs/operations/authentication.md)，本地验收不代表已部署。字段编辑按病历/账号排队；主题/语言切换不重建编辑队列；工作台模型动作互斥并丢弃迟到的跨账号结果。
 - 模型/OCR 经 Edge Function；系统密钥仅在服务端，用户密钥通过加密 llm_provider_settings 保存。consume_usage 串行校验分钟/滚动月额度，拒绝 429、故障 503，获准的失败尝试仍计数；客户端不能调用 unchecked record_usage。套餐/支付配置单独验收。
 - 当前主导航为 /home 总览、/record/:id 病历、/record/:id/treatment 治疗、/analytics/:id 指标、/record/:id/follow-up 随访；/add 为独立添加操作；/patients 保存全量病历与统计，/models 管理目录与 BYOK。/app、/dashboard 和旧 Demo 深链接兼容。会话草稿跨页保留但不跨刷新；返回添加时检查同患者最新版本，未提交字段、失败编辑和账号/模式切换受退出护栏保护。
 - /demo 仅使用完全虚构资料和跨页内存状态，不挂 AuthProvider、不初始化 Supabase、不读真实偏好/密钥、不调用 OCR/LLM/支付/注销；刷新/重置恢复。演示固定内容要标注；进入/退出完整导航，内部导航保留会话；入口位置由新设计决定，不能把演示当作真实用户数据。

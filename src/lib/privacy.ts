@@ -9,19 +9,23 @@ export const PRIVACY_PAGE_HREF = '/privacy'
 export const PRIVACY_ACCEPTED_STORAGE_KEY = 'privacy_accepted'
 
 export const PRIVACY_POLICY_SUMMARY =
-  '继续使用即表示您理解病历文本会被保存到受访问控制的云端工作区，仅授权给当前会话访问。'
+  '正式账户的病历在确认保存后写入受访问控制的云端；访客体验不保存病历。'
 
 export const PRIVACY_POLICY_ITEMS = [
   {
-    body: '输入的病史文本、结构化结果与后续编辑内容会保存到当前会话对应的受限数据空间，用于恢复工作进度。',
+    body: '正式账户使用 AI/OCR 时，提交的资料会发送至服务端处理；病历和检查结果经人工核对、确认保存后写入当前账户的受限数据空间。',
     title: '数据用途',
   },
   {
-    body: '邮箱账户与匿名会话都会获得独立 uid，数据库访问由 Supabase Auth 与 RLS 隔离控制，其他用户无法直接读取。',
+    body: '正式账户与既有匿名账户使用独立 uid，数据库访问由 Supabase Auth 与 RLS 隔离控制，其他用户无法直接读取。',
     title: '访问边界',
   },
   {
-    body: '匿名模式仍然是云端会话，不是纯本地存储；如果浏览器清除了本地会话，匿名用户可能失去对既有数据的访问。',
-    title: '匿名模式说明',
+    body: '访客体验复用完全虚构的演示资料，不创建云端账户、不上传或保存病历，也不调用真实 AI/OCR。修改仅保留在当前页面会话中，刷新或退出后恢复。',
+    title: '访客体验',
+  },
+  {
+    body: '旧匿名账户及其病历继续保留，不会因访客入口调整而删除。尚未绑定登录方式的旧匿名账户，在浏览器清除会话后仍可能无法恢复访问。',
+    title: '历史匿名账户',
   },
 ] as const

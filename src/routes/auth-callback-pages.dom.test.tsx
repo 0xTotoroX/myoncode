@@ -12,7 +12,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mock = vi.hoisted(() => ({
-  auth: { exchangeCodeForSession: vi.fn(), getSession: vi.fn(), updateUser: vi.fn() },
+  auth: { verifyOtp: vi.fn(), exchangeCodeForSession: vi.fn(), getSession: vi.fn(), updateUser: vi.fn() },
   updateRecoveredPassword: vi.fn(),
   user: { id: 'reset-owner', email: 'synthetic@example.com' },
 }))
@@ -45,6 +45,7 @@ beforeEach(() => {
   mock.user = { id: 'reset-owner', email: 'synthetic@example.com' }
   mock.auth.exchangeCodeForSession.mockResolvedValue({ data: { session: { access_token: 'synthetic-access', refresh_token: 'synthetic-refresh', user: mock.user } }, error: null })
   mock.auth.getSession.mockResolvedValue({ data: { session: { access_token: 'synthetic-access', refresh_token: 'synthetic-refresh', user: mock.user } }, error: null })
+  mock.auth.verifyOtp.mockResolvedValue({ data: { session: { access_token: 'synthetic-access', refresh_token: 'synthetic-refresh', user: mock.user } }, error: null })
   mock.updateRecoveredPassword.mockResolvedValue({ data: { user: mock.user }, error: null })
 })
 
@@ -134,4 +135,13 @@ describe('reset password page', () => {
     expect(mock.updateRecoveredPassword).not.toHaveBeenCalled()
     expect(screen.queryByText('密码已更新。')).toBeNull()
   })
+})
+
+it('accepts a recovery email in a fresh callback and completes the password form', async () => {
+  mount(`/auth/reset-password?token_hash=mail-${++nextCode}&type=recovery`)
+  await screen.findByLabelText('新密码')
+  fillPassword()
+  await screen.findByText('密码已更新。')
+  expect(mock.auth.verifyOtp).toHaveBeenCalledTimes(1)
+  expect(mock.auth.exchangeCodeForSession).not.toHaveBeenCalled()
 })

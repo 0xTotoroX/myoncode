@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 共享 UI 控件；公共 PKCE 回调、当前认证身份、Supabase updateUser 与本地化反馈。
+ * [INPUT]: 共享 UI 控件；邮件恢复/兼容 PKCE 回调、当前认证身份、隔离改密与本地化反馈。
  * [OUTPUT]: ResetPasswordPage；本次链接成功换取会话后才允许设置密码，失败保留可重试表单。
  * [POS]: /auth/reset-password 公共入口；链接/账号 key 隔离表单与迟到提交，不用浏览器会话替代有效链接。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
@@ -37,7 +37,7 @@ function ResetPasswordForm({ href }: { href: string }) {
   const generation = useRef(0)
   const submitting = useRef(false)
   const resource = useAsyncResource(
-    () => hasSupabaseEnv ? restoreAuthCallbackSession(getSupabaseClient().auth, href, { requireCode: true, locale }) : Promise.resolve<AuthCallbackResult>({ status: 'error', message: getCopy(copy.authFeedback.callbackMissingEnv, locale) }),
+    () => hasSupabaseEnv ? restoreAuthCallbackSession(getSupabaseClient().auth, href, { requireRecovery: true, locale }) : Promise.resolve<AuthCallbackResult>({ status: 'error', message: getCopy(copy.authFeedback.callbackMissingEnv, locale) }),
     [href, locale],
   )
   const session = resource.data?.status === 'authenticated' ? resource.data.session : null

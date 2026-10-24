@@ -9,7 +9,7 @@ background-music-toggle.test.tsx: 背景音乐控制入口回归测试，约束�
 login/: 当前为简短产品介绍与直接认证表单，保留模式、受支持渠道、主题/语言/音乐和公开说明；旧八章叙事、弹层与 WebGL 已归档。Demo 入口位置由当前设计决定，不固化在此地图
 login-page-view.tsx: 登录页稳定 facade，继续导出 LoginPageView 与 AuthMode/AuthMethod/AuthFeedback/LoginPageViewProps，内部转交 components/login 实现
 login-page-view.test.tsx: 单一表单、认证模式、可用渠道和公共隐私/许可内容；具体认证由 DOM 与路由行为测试覆盖
-privacy-gate.tsx: 首次使用隐私门控层，负责 localStorage 确认状态、独立隐私页放行与可滚动全屏阻塞弹层；确认之前也可获取源码许可
+privacy-gate.tsx: 正式功能隐私门控与 localStorage 确认状态；公开登录、认证回调和隐私页放行，窄屏门控可滚动，源码许可始终可访问。
 record/: 病例详情展示层内部模块，收敛 dossier 展示、文案、demo 数据、真实病历派生数据与展示类型
 system/: 演示提醒、网络状态、公开源码许可链接和创作初衷；公共壳和基础控件在 design-system，品牌与账户入口在 product
 timeline/: 时间线表格与甘特图组件目录，收敛 TimelineTable、基本信息区块、初发区块、治疗线区块渲染与 treatmentLines 甘特投影
@@ -18,7 +18,7 @@ workspace/: 临床工作区 feature 组件目录，统一输入区、追问补�
 error-boundary.dom.test.tsx: components 的错误边界 DOM 测试，验证子树渲染崩溃时降级 UI 可见、重载按钮触发整页刷新、正常子树不受影响。
 error-boundary.test.ts: components 的错误边界合同测试，约束边界不消费 Theme/Locale 上下文、始终提供整页重载恢复路径，并保持双语文案走 copy 字典。
 error-boundary.tsx: components 的全局渲染崩溃护栏，捕获子树渲染错误并给出可恢复降级 UI；禁止消费 Theme/Locale 上下文，保证崩溃发生在 Provider 层时护栏自身仍可渲染。
-privacy-gate.dom.test.tsx: components 的隐私门控 DOM 测试，验证未同意时渲染遮罩、同意动作持久化到 localStorage、隐私页路径绕过门控。
+privacy-gate.dom.test.tsx: 正式功能阻塞、确认状态持久化、公开认证/隐私页放行与窄屏滚动回归。
 
 法则: 组件只表达结构与交互骨架，不承载数据持久化决策。
 
