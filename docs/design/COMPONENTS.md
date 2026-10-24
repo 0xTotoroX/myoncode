@@ -13,7 +13,7 @@
 | 配色、材质、字号、间距、圆角 | `src/design-system/tokens.css` |
 | 基础重置、控件光学与状态 | `foundation.css`、`components.css` |
 | 公共布局与断点 | `layouts.tsx`、`layouts.css` |
-| 控件、容器、导航 | `controls.tsx`、`surfaces.tsx`、`navigation.tsx` |
+| 控件、容器、导航 | `controls.tsx`、`disclosure.tsx`、`surfaces.tsx`、`navigation.tsx` |
 | 色值与色系派生 | `color.ts`、`accent.ts`、`card-tint.ts` |
 | 局部高光 | `liquid.ts` |
 | 公共导出、主题装配 | `index.ts`、`theme.tsx`、`styles.css` |
@@ -60,6 +60,7 @@ const panel = useAssistantPanel()
 | `Button` | `kind` 主/次/文字/危险；透传 `ref`、`type`、`onPress`、禁用、`isPending` 和 React Aria render props |
 | `Field` | `label`、`error`、`value/onChange`；原生日期/数字键盘、只读、禁用、onBlur 和输入 ref；单位放在 children |
 | `TextareaField` | 标签、备注、错误和 textarea ref；不持有表单数据 |
+| `Disclosure` | `summary`、`children` 和原生 details 属性/ref；44px 摘要、展开箭头与键盘焦点；收起不卸载子内容，适合次要设置和补充资料 |
 | `Checkbox` / `Switch` | 受控选择、可点标签、键盘、焦点与禁用状态；不把“核对”和“保存”合为一个动作 |
 | `SegmentedControl` | `label`、`items`、`value/onChange`；单选、禁用项，选中层随项数计算 |
 | `Navigation` | `layout="sidebar"` 或 `"dock"`，项目含图标、禁用状态及可选 href；提供 href 时保留真实链接和修饰键行为；导航不替业务判断前置条件 |
@@ -208,6 +209,8 @@ React Aria 的受控选择接口与状态约定参考[官方 ToggleButtonGroup �
 `NativeInput`、`NativeTextarea`、`NativeSelect` 保留原生属性、事件和ref；已有受控表单不为换外观重写保存逻辑。标签通过label关联，输入16px；`pearl-field-grid`、`pearl-field-wide`、`pearl-actions`负责排列，窄屏单列。组合Field继续由React Aria提供验证和可访问能力。
 
 临床趋势图保留现有SVG、参考范围、读数表、定位与SVG下载；少量读数适应容器，长历史局部滚动。不是第二套控件主题，颜色/底面/操作均由Pearl提供。
+
+原生字段直接用 NativeInput/NativeSelect；组合 Field 由 `.input-wrap` 提供单层边界，页面不再给其内部 input 叠加边框。窄屏指标选择器与桌面列表共享同一选择状态；显示设置用 Disclosure，表格行保留原生语义，日期/指标单元格中的按钮承接点击、键盘和图表定位焦点。短横屏侧栏的导航局部滚动，保持每项48px，不缩小触控区。
 
 ### 公开与账户流程
 

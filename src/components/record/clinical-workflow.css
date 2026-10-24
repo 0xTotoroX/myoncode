@@ -1,4 +1,6 @@
 .clinical-workspace { max-width:1000px; margin-inline:auto; display:grid; gap:28px; }
+.clinical-workspace>.pearl-workspace-heading { margin-bottom:0; flex-wrap:wrap; justify-content:space-between; }
+.clinical-workspace>.pearl-workspace-heading>.pearl-actions { flex-wrap:wrap; }
 .clinical-form { padding-block:24px; border-top:1px solid var(--border); scroll-margin-top:24px; }
 .clinical-form h2,.clinical-history h2 { font-size:24px; font-weight:600; margin:0 0 24px; }
 .clinical-form .pearl-actions { margin-top:24px; }
@@ -10,7 +12,6 @@
 .clinical-next-plan { padding:16px 20px; border-radius:var(--radius-note); background:var(--accent-soft); margin-top:16px; }
 .clinical-next-plan p { margin:8px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.8; }
 .clinical-status { padding:12px 0; }
-.clinical-status summary { padding:8px 0; cursor:pointer; color:var(--muted); }
 .clinical-status .button[aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
 .visit-questions { list-style:none; padding:0; }
 .visit-questions li { padding:16px 0; border-bottom:1px solid var(--border); }

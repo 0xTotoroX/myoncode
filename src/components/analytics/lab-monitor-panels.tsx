@@ -4,11 +4,9 @@
  * [POS]: components/analytics 的只读监测展示层，复用已有计算结果，不推导诊断。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md。
  */
-import type { KeyboardEvent } from 'react'
 import { LAB_CATEGORY_LABELS } from '@/lib/labs/lab-dictionary'
 import type { Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
-import type { LabResultCategory } from '@/types/patient'
 import { formatAlertWindow, monitorRowClass, scrollAreaClass } from './lab-analytics-controls'
 import { formatRatio, formatValue, RiseRatioLabel, StatusLabel } from './lab-analytics-format'
 import type { LabAnalyticsState } from './use-lab-analytics'
@@ -24,15 +22,6 @@ type Props = Pick<
 > & { theme: Theme }
 
 export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRiseWindow, showStatusText, selectIndicator, selectRiseAlert }: Props) {
-  function handleMonitorRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, category: LabResultCategory, itemCode: string) {
-    if (event.key !== 'Enter' && event.key !== ' ') {
-      return
-    }
-
-    event.preventDefault()
-    selectIndicator(category, itemCode, true)
-  }
-
   return (
     <div className="lab-monitors">
       <section>
@@ -51,15 +40,11 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
               <tbody>
                 {abnormalReadings.map((reading) => (
                   <tr
-                    aria-label={`查看 ${LAB_CATEGORY_LABELS[reading.category]} ${reading.itemName} 趋势图`}
                     className={cn('border-b border-[var(--border)]', monitorRowClass)}
                     key={`${reading.category}:${reading.itemCode}:${reading.testDate}`}
-                    onClick={() => selectIndicator(reading.category, reading.itemCode, true)}
-                    onKeyDown={(event) => handleMonitorRowKeyDown(event, reading.category, reading.itemCode)}
-                    role="button"
-                    tabIndex={0}
+                    onClick={(event) => { if (!(event.target as HTMLElement).closest('button')) selectIndicator(reading.category, reading.itemCode, true) }}
                   >
-                    <td className="py-2 pr-3">{LAB_CATEGORY_LABELS[reading.category]} · {reading.itemName}</td>
+                    <td className="pr-3"><button type="button" className="lab-table-action" aria-label={`查看 ${LAB_CATEGORY_LABELS[reading.category]} ${reading.itemName} 趋势图`} onClick={() => selectIndicator(reading.category, reading.itemCode, true)}>{LAB_CATEGORY_LABELS[reading.category]} · {reading.itemName}</button></td>
                     <td className="py-2 pr-3">
                       {formatValue(reading.value, reading.unit)}
                     </td>
@@ -91,7 +76,6 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
               <tbody>
                 {riseAlerts.map((alert) => (
                   <tr
-                    aria-label={`查看 肿瘤标志物 ${alert.itemName} 趋势图并标出连续上涨段`}
                     className={cn(
                       'border-b border-[var(--border)]',
                       monitorRowClass,
@@ -99,19 +83,9 @@ export function LabMonitorPanels({ abnormalReadings, riseAlerts, highlightedRise
                     )}
                     key={alert.itemCode}
                     data-rise-alert-code={alert.itemCode}
-                    onClick={() => selectRiseAlert(alert)}
-                    onKeyDown={(event) => {
-                      if (event.key !== 'Enter' && event.key !== ' ') {
-                        return
-                      }
-
-                      event.preventDefault()
-                      selectRiseAlert(alert)
-                    }}
-                    role="button"
-                    tabIndex={0}
+                    onClick={(event) => { if (!(event.target as HTMLElement).closest('button')) selectRiseAlert(alert) }}
                   >
-                    <td className="py-2 pr-3">{alert.itemName}</td>
+                    <td className="pr-3"><button type="button" className="lab-table-action" aria-label={`查看 肿瘤标志物 ${alert.itemName} 趋势图并标出连续上涨段`} aria-pressed={highlightedRiseWindow?.itemCode === alert.itemCode} onClick={() => selectRiseAlert(alert)}>{alert.itemName}</button></td>
                     <td className="py-2 pr-3">{formatAlertWindow(alert)}</td>
                     <td className="py-2 pr-3"><RiseRatioLabel>{`${formatRatio(alert.intervalRiseRatios[0])} → ${formatRatio(alert.intervalRiseRatios[1])}`}</RiseRatioLabel></td>
                     <td className="py-2 pr-3"><RiseRatioLabel>{formatRatio(alert.cumulativeRiseRatio)}</RiseRatioLabel></td>

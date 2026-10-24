@@ -37,7 +37,7 @@ export function LabTrendChart({ highlightedDates = [], onSelectDate, points, sel
     return () => observer.disconnect()
   }, [points.length])
   if (points.length < 2) {
-    return <div className="flex h-full items-center justify-center rounded-[var(--radius-note)] border border-[var(--border)] bg-[var(--surface-input)] text-sm font-semibold text-[var(--muted)]">需要更多读数才能形成趋势线</div>
+    return <div className="flex min-h-[328px] items-center justify-center rounded-[var(--radius-note)] border border-[var(--border)] bg-[var(--surface-input)] text-sm font-semibold text-[var(--muted)]">需要更多读数才能形成趋势线</div>
   }
 
   const values = points.flatMap((point) => [point.value, point.referenceHigh, point.referenceLow].filter((value): value is number => value !== undefined))

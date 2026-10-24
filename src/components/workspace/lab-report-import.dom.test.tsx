@@ -39,6 +39,8 @@ describe('patient-scoped lab report review', () => {
     expect(screen.getByRole('link', { name: '合成患者甲' }).getAttribute('href')).toBe('/record/patient-a')
     fireEvent.change(screen.getByLabelText('报告类型'), { target: { value: category } })
     await upload(`2026-10-02\n${line}`)
+    expect(screen.getByLabelText('报告类型').closest('fieldset')?.hidden).toBe(true)
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: '核对：synthetic.png' }))
     expect(mocks.save).not.toHaveBeenCalled()
     expect(onActiveChange).toHaveBeenCalledWith(true)
     fireEvent.click(saveButton())
@@ -46,6 +48,7 @@ describe('patient-scoped lab report review', () => {
     expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ batch: expect.objectContaining({ patientId: 'patient-a', category, testDate: '2026-10-02', ocrText: `2026-10-02\n${line}`, sourceFileName: 'synthetic.png' }), readings: expect.arrayContaining([expect.objectContaining({ itemCode: code })]), replaceExisting: false }))
     expect(onSaved).toHaveBeenCalledWith('patient-a')
     expect(onActiveChange).toHaveBeenLastCalledWith(false)
+    expect(screen.getByLabelText('报告类型').closest('fieldset')?.hidden).toBe(false)
   })
 
   it('requires unknown rows to be mapped or excluded and validates edits before saving', async () => {
@@ -124,6 +127,36 @@ describe('patient-scoped lab report review', () => {
     expect(screen.getByRole('link', { name: '合成患者乙' }).getAttribute('href')).toBe('/record/patient-b')
     expect(mocks.save).not.toHaveBeenCalled()
   })
+})
+
+it('keeps each report draft and displayed date when switching and saving the queue', async () => {
+  mocks.ocr.mockResolvedValueOnce({ text: '2026-10-01\n白细胞 4.2' }).mockResolvedValueOnce({ text: '2026-10-02\n白细胞 5.2' })
+  renderImport()
+  fireEvent.change(screen.getByLabelText('报告图片或 PDF'), { target: { files: ['a.png', 'b.png'].map(name => new File(['synthetic'], name, { type: 'image/png' })) } })
+  await screen.findByRole('button', { name: 'b.png · 待审核' })
+  const value = screen.getByLabelText('数值 1')
+  value.focus()
+  fireEvent.change(value, { target: { value: '7.1' } })
+  expect(document.activeElement).toBe(value)
+  fireEvent.change(screen.getByLabelText('统一检查日期'), { target: { value: '2026-10-04' } })
+  fireEvent.click(screen.getByRole('button', { name: 'b.png · 待审核' }))
+  expect((screen.getByLabelText('统一检查日期') as HTMLInputElement).value).toBe('2026-10-02')
+  fireEvent.change(screen.getByLabelText('数值 1'), { target: { value: '8.2' } })
+  fireEvent.click(screen.getByRole('button', { name: 'a.png · 待审核' }))
+  expect((screen.getByLabelText('数值 1') as HTMLInputElement).value).toBe('7.1')
+  expect((screen.getByLabelText('统一检查日期') as HTMLInputElement).value).toBe('2026-10-04')
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: '核对：b.png' })))
+  expect((screen.getByLabelText('数值 1') as HTMLInputElement).value).toBe('8.2')
+  fireEvent.click(screen.getByRole('button', { name: 'a.png · 已保存' }))
+  fireEvent.click(screen.getByRole('button', { name: 'b.png · 待审核' }))
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: '核对：b.png' }))
+  fireEvent.click(saveButton())
+  await screen.findByText('化验报告已保存。')
+  expect(mocks.ocr).toHaveBeenCalledTimes(2)
+  expect(mocks.save.mock.calls.map(([input]) => [input.batch.sourceFileName, input.batch.category, input.batch.testDate, input.readings[0].value])).toEqual([
+    ['a.png', 'blood-routine', '2026-10-04', 7.1], ['b.png', 'blood-routine', '2026-10-02', 8.2],
+  ])
 })
 
 function deferred<T>() {

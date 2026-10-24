@@ -5,7 +5,7 @@
  * [PROTOCOL]: Update routes/AGENTS.md when responsibilities change.
  */
 import { Link, Navigate } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, CalendarDays } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Card, DashboardLayout, WorkspaceHeading, Button } from '@/design-system'
 import { ProductLayout } from '@/components/product/product-layout'
 import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
@@ -62,21 +62,21 @@ function PatientHome({ patientId, ...identity }: Omit<Props, 'selectFor'> & { pa
     {!data ? <RecordLoadFeedback isLoading={record.isPending} message={zh ? '无法读取这份病历' : 'Could not load this record'} onRetry={() => void record.refetch()}/> : <>
       {record.isError && <p role="alert" className="home-refresh-error">{zh ? '刷新失败，当前显示上次读到的资料。' : 'Refresh failed. Showing the last loaded record.'}<Button kind="ghost" onPress={() => void record.refetch()}>{zh ? '重试' : 'Retry'}</Button></p>}
       <DashboardLayout primary={<Card tone="sage" className="home-treatment">
-        <h2>{zh ? (lastLine?.endDate ? '最近治疗记录' : '当前治疗') : (lastLine?.endDate ? 'Latest treatment' : 'Current treatment')}</h2>
-        <div className="home-treatment-main"><p className="home-regimen">{lastLine?.regimen || data.initialOnset?.treatment || (zh ? '治疗方案待填写' : 'Treatment not recorded')}</p><p className="home-treatment-date">{lastLine?.startDate || data.initialOnset?.triggerDate || data.basicInfo?.diagnosisDate || (zh ? '开始日期待填写' : 'Start date not recorded')}{lastLine?.endDate ? ` — ${lastLine.endDate}` : ''}</p></div>
+        <div className="home-treatment-heading"><h2>{zh ? (lastLine?.endDate ? '最近治疗记录' : '当前治疗') : (lastLine?.endDate ? 'Latest treatment' : 'Current treatment')}</h2><p className="home-treatment-date">{lastLine?.startDate || data.initialOnset?.triggerDate || data.basicInfo?.diagnosisDate || (zh ? '开始日期待填写' : 'Start date not recorded')}{lastLine?.endDate ? ` — ${lastLine.endDate}` : ''}</p></div>
+        <Link className="home-treatment-main" to={path(`${root}/treatment`)} aria-label={`${zh ? '治疗历程' : 'Treatment history'} · ${lastLine?.regimen || data.initialOnset?.treatment || (zh ? '治疗方案待填写' : 'Treatment not recorded')}`}><p className="home-regimen">{lastLine?.regimen || data.initialOnset?.treatment || (zh ? '治疗方案待填写' : 'Treatment not recorded')}</p><ArrowRight size={22} aria-hidden="true"/></Link>
         <ol className="home-stages" aria-label={zh ? '治疗阶段' : 'Treatment stages'}>
           {data.initialOnset && <li><Link to={path(`${root}/treatment`)}>{zh ? '初发' : 'Initial onset'}</Link></li>}
           {lines.map(line => <li key={line.lineNumber} data-latest={line === lastLine || undefined}><Link to={path(`${root}/treatment#line-${line.lineNumber}`)}>{zh ? `第 ${line.lineNumber} 线` : `Line ${line.lineNumber}`}</Link></li>)}
         </ol>
-        <div className="home-treatment-footer"><p>{[data.basicInfo?.tumorType || (zh ? '肿瘤类型待填写' : 'Tumor type not recorded'), data.basicInfo?.stage || (zh ? '分期待填写' : 'Stage not recorded')].join(' · ')}</p>{action(`${root}/treatment`, zh ? '治疗历程' : 'Treatment history')}</div>
+        <div className="home-treatment-footer"><p>{[data.basicInfo?.tumorType || (zh ? '肿瘤类型待填写' : 'Tumor type not recorded'), data.basicInfo?.stage || (zh ? '分期待填写' : 'Stage not recorded')].join(' · ')}</p></div>
       </Card>} next={<Card tone="peach" className="home-next">
-        <div className="home-section-title"><h2>{zh ? '下一步' : 'Up next'}</h2><CalendarDays size={19} aria-hidden="true"/></div>
+        <div className="home-section-title"><h2>{zh ? '下一步' : 'Up next'}</h2>{action(`${root}/follow-up`, zh ? '准备随访' : 'Prepare for visit')}</div>
         {visits.isError ? <RecordLoadFeedback isLoading={false} message={zh ? '随访读取失败' : 'Visits unavailable'} onRetry={() => void visits.refetch()}/> : visits.isPending ? <p role="status">{zh ? '读取中…' : 'Loading…'}</p> : <>
           {nextDate && isCalendarDate(nextDate) ? <time className="home-next-date" dateTime={nextDate}>{Number(nextDate.slice(5, 7))}<span>{zh ? '月' : '/'}</span>{Number(nextDate.slice(8))}<span>{zh ? '日' : ''}</span><small>{nextDate.slice(0, 4)}</small></time> : <p className="home-unplanned">{zh ? '尚未安排随访' : 'No visit planned'}</p>}
           {due !== null && <p className="home-due">{due < 0 ? (zh ? `已过计划日期 ${Math.abs(due)} 天，请核对安排` : `${Math.abs(due)} days past the planned date`) : due === 0 ? (zh ? '今天' : 'Today') : (zh ? `${due} 天后` : `In ${due} days`)}</p>}
           {latestVisit?.nextPlan && <p className="home-plan">{latestVisit.nextPlan}</p>}
         </>}
-        <div className="home-next-actions">{action(`${root}/follow-up`, zh ? '准备随访' : 'Prepare for visit')}{action(`/add?patient=${encodeURIComponent(patientId)}&task=labs`, zh ? '添加化验报告' : 'Add lab reports')}</div>
+        <div className="home-next-actions">{action(`/add?patient=${encodeURIComponent(patientId)}&task=labs`, zh ? '添加化验报告' : 'Add lab reports')}</div>
       </Card>} activity={<section className="home-activity" aria-labelledby="recent-activity-title">
         <div className="home-section-title"><h2 id="recent-activity-title">{zh ? '近期变化' : 'Recent activity'}</h2><Link aria-label={zh ? '阅读完整病历' : 'Read full record'} to={path(root)}><ArrowUpRight size={20}/></Link></div>
         <ul>{activity.map(item => <li key={item.id}><Link to={path(item.href)}><time dateTime={item.date}>{item.date.slice(5).replace('-', '.')}</time><div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div><ArrowRight size={16} aria-hidden="true"/></Link></li>)}</ul>

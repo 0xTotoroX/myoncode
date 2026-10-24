@@ -60,8 +60,8 @@ function WorkspaceView({ controller, ...identity }: Props & { controller: Contro
 
       <div className={`product-page ${pendingReview ? 'workspace-review' : 'workspace-intake'}`}>
 
-        <WorkspaceHeading title={pendingReview ? (zh ? '核对病历' : 'Review your record') : task === 'labs' ? (zh ? '添加化验报告' : 'Add lab reports') : (zh ? '添加资料' : 'Add information')}/>
-        {!pendingReview ? <div aria-label={zh ? '资料类型' : 'Information type'} className="intake-task-tabs mb-6 text-sm">
+        <WorkspaceHeading title={pendingReview ? (zh ? '核对病历' : 'Review your record') : task === 'labs' ? (labImportActive ? (zh ? '核对化验报告' : 'Review lab reports') : (zh ? '添加化验报告' : 'Add lab reports')) : (zh ? '添加资料' : 'Add information')}/>
+        {!pendingReview && !labImportActive ? <div aria-label={zh ? '资料类型' : 'Information type'} className="intake-task-tabs mb-6 text-sm">
           <Button kind="ghost" aria-pressed={task === 'record'} isDisabled={locked} onPress={() => chooseTask('record')}>{zh ? '病历与文字' : 'Medical records & text'}</Button>
           <Button kind="ghost" aria-pressed={task === 'labs'} isDisabled={locked || Boolean(ocr.text)} onPress={() => chooseTask('labs')}>{zh ? '化验报告' : 'Lab reports'}</Button>
         </div> : null}

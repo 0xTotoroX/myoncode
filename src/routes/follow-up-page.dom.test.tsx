@@ -49,6 +49,7 @@ it('edits a saved visit without creating another and preserves fields on failure
   storage.updateFollowUpVisit.mockRejectedValueOnce(new Error('offline'))
   renderPage()
   await userEvent.click(await screen.findByTestId('follow-up-edit-v1'))
+  expect(screen.getByRole('heading', { name: '编辑随访' })).toHaveFocus()
   expect(screen.getByLabelText('就诊日期')).toHaveValue('2026-09-01')
   await userEvent.clear(screen.getByLabelText('结论 / 备注'))
   await userEvent.type(screen.getByLabelText('结论 / 备注'), '新的备注')
@@ -99,12 +100,28 @@ it('recovers from failed loads and never renders a misleading empty state', asyn
 it('keeps the previous status after failure and updates it after retry', async () => {
   storage.setFollowUpStatus.mockRejectedValueOnce(new Error('offline'))
   renderPage()
+  await userEvent.click(await screen.findByText('随访状态', { selector: 'summary span' }))
   await userEvent.click(await screen.findByTestId('follow-up-status-completed'))
   expect(await screen.findByRole('alert')).toBeVisible()
   expect(screen.getByTestId('follow-up-status-treating')).toHaveAttribute('aria-pressed', 'true')
   storage.loadPatientRecordById.mockResolvedValue({ id: 'p1', basicInfo: {}, followUpStatus: 'completed', treatmentLines: [] })
   await userEvent.click(screen.getByTestId('follow-up-status-completed'))
   await waitFor(() => expect(screen.getByTestId('follow-up-status-completed')).toHaveAttribute('aria-pressed', 'true'))
+})
+
+it('focuses the visit form without clearing its draft when returning from preparation', async () => {
+  HTMLElement.prototype.scrollIntoView = vi.fn()
+  renderPage()
+  await screen.findByLabelText('结论 / 备注')
+  await userEvent.click(screen.getByRole('button', { name: '记录随访' }))
+  expect(document.activeElement).toBe(document.querySelector('#new-entry h2'))
+  await userEvent.type(screen.getByLabelText('结论 / 备注'), '保留这份草稿')
+  await userEvent.click(screen.getByText(/摘要范围 ·/, { selector: 'summary span' }))
+  fireEvent.change(screen.getByLabelText('开始日期'), { target: { value: '2026-09-01' } })
+  await userEvent.click(screen.getByText(/摘要范围 ·/, { selector: 'summary span' }))
+  await userEvent.click(screen.getByRole('button', { name: '记录随访' }))
+  expect(screen.getByLabelText('结论 / 备注')).toHaveValue('保留这份草稿')
+  expect(storage.createFollowUpVisit).not.toHaveBeenCalled()
 })
 
 it('clears an edit draft when the patient route changes', async () => {

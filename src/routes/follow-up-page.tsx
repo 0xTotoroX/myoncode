@@ -4,7 +4,7 @@
  * [POS]: /record/:id/follow-up 的前端编排；读取失败不伪装为空态，保存成功后重新读取。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button, WorkspaceHeading, NativeInput as Input, NativeTextarea as Textarea } from '@/design-system'
+import { Button, Disclosure, WorkspaceHeading, NativeInput as Input, NativeTextarea as Textarea } from '@/design-system'
 import { VisitQuestions } from '@/components/record/visit-questions'
 import { useRecordAnalysis } from '@/lib/use-record-analysis'
 import { useInvalidateSavedPatient } from '@/lib/product-queries'
@@ -161,6 +161,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
     title={getCopy(copy.followUp.title, locale)} assistant={ready && <VisitQuestions locale={locale} {...analysis} error={adoptionError ?? analysis.error} disabled={Boolean(operation)} adoptedQuestions={analysis.result?.followUpQuestions.filter(question => form.nextPlan.includes(question))} onAnalyze={demo ? undefined : analysis.analyze} onAdopt={adoptQuestion}/> }>
     <div className="clinical-workspace">
       <WorkspaceHeading title={locale === 'zh' ? '随访' : 'Visits'} trailing={<div className="pearl-actions">
+        <Button isDisabled={!ready} onPress={() => { formHeading.current?.focus({ preventScroll: true }); formHeading.current?.scrollIntoView({ block: 'start' }) }}>{locale === 'zh' ? (editingId ? '继续编辑' : '记录随访') : (editingId ? 'Continue editing' : 'Record visit')}</Button>
         <Link className="intake-link" to={productPath(`/record/${patientId}/side-effects`)}>{locale === 'zh' ? '症状记录' : 'Symptoms'}</Link>
         <Link className="intake-link" to={productPath(`/record/${patientId}`)}>{locale === 'zh' ? '查看病历' : 'Read record'}</Link>
       </div>}/>
@@ -197,10 +198,10 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
             {(visit.nextVisitOn || visit.nextPlan) && <div className="clinical-next-plan"><strong>{getCopy(copy.followUp.nextVisitPrefix, locale)}{visit.nextVisitOn ? ` · ${visit.nextVisitOn}` : ''}</strong>{visit.nextPlan && <p>{visit.nextPlan}</p>}</div>}
           </li>)}</ul>}
         </section>
-        <details className="clinical-status"><summary>{getCopy(copy.followUp.statusLabel, locale)}</summary>
+        <Disclosure className="clinical-status" summary={getCopy(copy.followUp.statusLabel, locale)}>
           <div className="pearl-actions" role="group" aria-label={getCopy(copy.followUp.statusLabel, locale)}>{[null, ...STATUS_OPTIONS].map(option => <Button key={option ?? 'auto'} aria-pressed={status === option} isDisabled={Boolean(operation)} data-testid={`follow-up-status-${option ?? 'auto'}`} onPress={() => void handleStatusChange(option)}>{getCopy(option ? STATUS_COPY[option] : copy.followUp.statusAuto, locale)}</Button>)}</div>
           {operation === 'status' && <p role="status">{getCopy(copy.clinicalWorkflow.savedStatus, locale)}</p>}
-        </details>
+        </Disclosure>
       </>}
     </div>
   </ProductLayout>

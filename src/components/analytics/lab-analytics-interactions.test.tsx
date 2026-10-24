@@ -6,6 +6,7 @@
  * [PROTOCOL]: 行为变化时同步本测试及模块地图。
  */
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LabResult } from '@/types/patient'
@@ -27,15 +28,19 @@ function renderAnalytics(labResults = readings) {
 }
 
 beforeEach(() => {
-  // Layout scrolling is covered by browser checks; these tests exercise the selection state.
-  vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1)
+  // Run focus callbacks; only scroll geometry is delegated to browser verification.
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => { callback(0); return 1 })
+  HTMLElement.prototype.scrollIntoView = vi.fn()
+  HTMLElement.prototype.scrollTo = vi.fn()
 })
 afterEach(() => { vi.restoreAllMocks() })
 
 describe('analytics navigation', () => {
-  it('selects a rise alert and clears its highlight when changing category', () => {
+  it('selects a rise alert and clears its highlight when changing category', async () => {
     const { container } = renderAnalytics()
-    fireEvent.keyDown(screen.getByRole('button', { name: '查看 肿瘤标志物 CA15-3 趋势图并标出连续上涨段' }), { key: 'Enter' })
+    screen.getByRole('button', { name: '查看 肿瘤标志物 CA15-3 趋势图并标出连续上涨段' }).focus()
+    await userEvent.keyboard('{Enter}')
+    fireEvent.click(screen.getByText('显示与时间范围'))
     expect((screen.getByRole('switch', { name: '显示状态文字' }) as HTMLInputElement).checked).toBe(true)
     expect(screen.getByRole('heading', { name: 'CA15-3' })).toBeTruthy()
     expect(container.querySelectorAll('[data-rise-highlight-date]').length).toBe(3)
@@ -49,15 +54,24 @@ describe('analytics navigation', () => {
     expect(screen.getByRole('button', { name: '定位到 2025-03-01 的趋势点' }).getAttribute('aria-pressed')).toBe('false')
   })
 
-  it('keeps chart and equivalent-table selections linked and labels the actual data year', () => {
+  it('keeps native table semantics and links keyboard selection and focus in both directions', async () => {
     const { container } = renderAnalytics()
     const table = screen.getByTestId('lab-chart-equivalent-table')
-    fireEvent.keyDown(within(table).getByRole('button', { name: '定位到 2024-12-01 的趋势点' }), { key: ' ' })
+    expect(within(table).getAllByRole('row')).toHaveLength(4)
+    expect(within(table).getAllByRole('cell')).toHaveLength(12)
+    within(table).getByRole('button', { name: '定位到 2024-12-01 的趋势点' }).focus()
+    await userEvent.keyboard(' ')
     expect(screen.getByLabelText('2024-12-01 当前定位点')).toBeTruthy()
     const secondPoint = container.querySelector('[data-chart-point-date="2025-01-01"]')!
     fireEvent.click(secondPoint)
     expect(within(table).getByRole('button', { name: '定位到 2025-01-01 的趋势点' }).getAttribute('aria-pressed')).toBe('true')
+    expect(document.activeElement).toBe(within(table).getByRole('button', { name: '定位到 2025-01-01 的趋势点' }))
+    const selectedPoint = screen.getByRole('button', { name: '定位到 2025-01-01 的表格日期，当前定位点' })
+    selectedPoint.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).toBe(within(table).getByRole('button', { name: '定位到 2025-01-01 的趋势点' }))
 
+    fireEvent.click(screen.getByText('显示与时间范围'))
     fireEvent.click(screen.getByRole('button', { name: '2025 年' }))
     expect(within(table).queryByText('2024-12-01')).toBeNull()
     expect(within(table).getAllByRole('button')).toHaveLength(2)
@@ -67,6 +81,7 @@ describe('analytics navigation', () => {
 
   it('keeps empty search recoverable and preserves the patient upload destination', () => {
     const { unmount } = renderAnalytics()
+    fireEvent.click(screen.getByRole('button', { name: '搜索指标' }))
     const search = screen.getByRole('searchbox', { name: '搜索指标名称' })
     fireEvent.change(search, { target: { value: '不存在的指标' } })
     expect(screen.getByText('没有匹配的指标')).toBeTruthy()
@@ -76,6 +91,20 @@ describe('analytics navigation', () => {
     unmount()
     render(<MemoryRouter><LabAnalyticsDashboard labResults={[]} theme="light" uploadHref="/app?patientId=fictional" /></MemoryRouter>)
     expect(screen.getByRole('link', { name: '上传化验报告' }).getAttribute('href')).toBe('/app?patientId=fictional')
+  })
+
+  it('preserves the selected indicator and display settings across disclosure toggles', async () => {
+    renderAnalytics()
+    await userEvent.click(screen.getByRole('button', { name: '肿瘤标志物' }))
+    await userEvent.selectOptions(screen.getByLabelText('当前指标'), 'ca15_3')
+    await userEvent.click(screen.getByText('显示与时间范围'))
+    await userEvent.selectOptions(screen.getByLabelText('选择趋势数据范围'), '2')
+    await userEvent.click(screen.getByRole('radio', { name: '隐藏日期' }))
+    await userEvent.click(screen.getByText('显示与时间范围'))
+    expect(screen.getByRole('heading', { name: 'CA15-3' })).toBeTruthy()
+    await userEvent.click(screen.getByText('显示与时间范围'))
+    expect((screen.getByLabelText('选择趋势数据范围') as HTMLSelectElement).value).toBe('2')
+    expect(screen.getByRole('radio', { name: '隐藏日期' }).getAttribute('aria-checked')).toBe('true')
   })
 
   it('does not select a point when a drag gesture finishes on it', () => {
@@ -95,6 +124,20 @@ describe('analytics navigation', () => {
     expect(screen.getByLabelText('2025-02-01 当前定位点')).toBeTruthy()
     fireEvent.click(firstPoint)
     expect(screen.getByLabelText('2024-12-01 当前定位点')).toBeTruthy()
+  })
+
+  it('keeps the global status text setting available in an empty category', async () => {
+    renderAnalytics()
+    await userEvent.click(screen.getByText('显示与时间范围'))
+    await userEvent.click(screen.getByRole('switch', { name: '显示状态文字' }))
+    await userEvent.click(screen.getByRole('button', { name: '血生化' }))
+    expect(screen.getByText('该分类暂无已保存读数')).toBeTruthy()
+    await userEvent.click(screen.getByText('显示设置'))
+    const toggle = screen.getByRole('switch', { name: '显示状态文字' }) as HTMLInputElement
+    expect(toggle.checked).toBe(false)
+    await userEvent.click(toggle)
+    expect(toggle.checked).toBe(true)
+    expect(screen.getByRole('button', { name: '查看 血常规 白细胞 趋势图' })).toBeTruthy()
   })
 
   it('disables export until enough dated readings exist to draw a chart', () => {

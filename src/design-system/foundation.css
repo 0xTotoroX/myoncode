@@ -55,7 +55,7 @@ textarea::placeholder { color:var(--muted); opacity:.7; }
 .checkbox[data-selected] .checkbox-box { background:var(--accent); border-color:var(--accent); color:var(--surface); }
 .checkbox[data-selected] .checkbox-box svg { opacity:1; }
 details { margin-top:15px; }
-summary { font-size:var(--text-xs); color:var(--accent); cursor:pointer; align-items:center; gap:7px; width:fit-content; padding:5px 0; list-style:none; display:flex; }
+summary { min-height:44px; font-size:var(--text-sm); color:var(--accent); cursor:pointer; align-items:center; gap:7px; width:fit-content; padding:10px 0; list-style:none; display:flex; }
 summary::-webkit-details-marker { display:none; }
 details[open] summary svg { transform:rotate(90deg); }
 .switch-track { background:var(--border); border-radius:20px; flex-shrink:0; transition:background .15s; display:block; }

@@ -1,12 +1,12 @@
 /**
  * [INPUT]: 当前病历、就诊记录、症状记录与用户选择的日历范围。
- * [OUTPUT]: VisitPreparation，日期范围内的就诊摘要、复制和完整病历预览入口。
+ * [OUTPUT]: VisitPreparation，可展开日期范围与就诊摘要、复制和完整病历预览入口；收起保留范围。
  * [POS]: 随访前准备；只组合已保存事实，不调用模型、不生成诊断或新患者数据。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, NativeInput as Input, Card } from '@/design-system'
+import { Button, NativeInput as Input, Card, Disclosure } from '@/design-system'
 import { RecordLoadFeedback } from './record-load-feedback'
 import { useAsyncResource } from '@/lib/async-resource'
 import { calendarDateOffset, isCalendarDate, localCalendarDate } from '@/lib/calendar-date'
@@ -55,9 +55,11 @@ export function VisitPreparation({ patientId, record, visits }: { patientId: str
   return <Card tone="sage" className="p-5 sm:p-7">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{zh ? '复诊准备' : 'Prepare for your visit'}</h2>{nextDate ? <time className="text-lg tabular-nums">{nextDate}</time> : null}</div>
     {latest?.nextPlan ? <p className="mt-3 whitespace-pre-wrap leading-7">{latest.nextPlan}</p> : null}
-    <div className="mt-6 pearl-field-grid"><label className="grid gap-2 text-sm">{zh ? '开始日期' : 'From'}<Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setCopied(null) }} /></label><label className="grid gap-2 text-sm">{zh ? '结束日期' : 'To'}<Input type="date" min={from} value={to} onChange={(event) => { setTo(event.target.value); setCopied(null) }} /></label></div>
+    <Disclosure className="mt-4" summary={`${zh ? '摘要范围' : 'Summary range'} · ${from || '—'} — ${to || '—'}`}>
+      <div className="pearl-field-grid"><label className="grid gap-2 text-sm">{zh ? '开始日期' : 'From'}<Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setCopied(null) }} /></label><label className="grid gap-2 text-sm">{zh ? '结束日期' : 'To'}<Input type="date" min={from} value={to} onChange={(event) => { setTo(event.target.value); setCopied(null) }} /></label></div>
+    </Disclosure>
     {!valid ? <p className="mt-4 text-[var(--danger)]" role="alert">{zh ? '请填写有效的起止日期。' : 'Enter a valid date range.'}</p> : symptoms.error ? <RecordLoadFeedback isLoading={false} message={zh ? '症状未读取成功，暂不生成摘要' : 'Symptoms are unavailable; the summary is not ready'} onRetry={symptoms.reload} /> : symptoms.isLoading ? <p className="mt-4" role="status">{zh ? '正在读取资料…' : 'Loading information…'}</p> : <>
-      <details className="mt-5"><summary className="cursor-pointer py-3 font-medium">{zh ? '查看复诊摘要' : 'Read visit summary'}</summary><pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words py-4 font-[var(--font-sans)] text-base leading-7">{summary}</pre></details>
+      <Disclosure summary={zh ? '查看复诊摘要' : 'Read visit summary'}><pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words font-[var(--font-sans)] text-base leading-7">{summary}</pre></Disclosure>
       <div className="mt-4 flex flex-wrap gap-3"><Button onPress={() => void writeClipboardText(summary).then((ok) => setCopied(ok ? summary : 'error'))}>{copied === summary ? (zh ? '已复制' : 'Copied') : (zh ? '复制复诊摘要' : 'Copy visit summary')}</Button><Link className="intake-link" to={productPath(`/record/${patientId}?export=1`)}>{zh ? '预览完整病历' : 'Preview full record'}</Link></div>
       {copied === 'error' ? <p role="alert" className="mt-3">{zh ? '复制失败，请从展开的摘要中手动复制。' : 'Copy failed. Select and copy the expanded summary.'}</p> : null}
     </>}

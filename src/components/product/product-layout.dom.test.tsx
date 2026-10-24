@@ -29,6 +29,19 @@ function mount(entry = '/home', props: Partial<ProductLayoutProps> = {}, demo = 
 }
 afterEach(() => vi.restoreAllMocks())
 
+it('starts a forward destination at the top without overriding an anchor entry', async () => {
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+  mount('/record/patient-a')
+  expect(scroll).not.toHaveBeenCalled()
+  await userEvent.click(within(screen.getByRole('navigation', { name: '主要导航' })).getByRole('link', { name: '指标' }))
+  expect(scroll).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' })
+  scroll.mockClear()
+  await userEvent.click(screen.getByRole('button', { name: '添加资料' }))
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '症状记录' }))
+  expect(screen.getByTestId('location')).toHaveTextContent('/record/patient-a/side-effects#new-entry')
+  expect(scroll).not.toHaveBeenCalled()
+})
+
 it.each([['/home', '总览'], ['/patients', '病历'], ['/record/patient-a', '病历'], ['/record/patient-a/follow-up', '随访'], ['/record/patient-a/treatment', '治疗'], ['/analytics/patient-a', '指标']])('marks the current task at %s', (entry, label) => {
   mount(entry)
   const nav = within(screen.getAllByRole('navigation', { name: '主要导航' })[0])

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 图表及表格 ref、可见点序列、日期选择回调和拖动阈值。
- * [OUTPUT]: useLabChartNavigation，封装键盘/指针拖动与图表/表格双向定位。
+ * [OUTPUT]: useLabChartNavigation，封装键盘/指针拖动与图表/表格双向定位，定位后聚焦单元格按钮。
  * [POS]: components/analytics 的图表 DOM 交互层，拖动结束抑制误选点。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md。
  */
@@ -52,7 +52,7 @@ export function useLabChartNavigation({ chartScrollRef, visibleSeriesPoints, set
         .find((candidate) => candidate.dataset.chartRowDate === date)
 
       row?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-      row?.focus({ preventScroll: true })
+      row?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
     })
   }
 
@@ -66,15 +66,6 @@ export function useLabChartNavigation({ chartScrollRef, visibleSeriesPoints, set
     if (options.scrollTable) {
       scrollTableToPoint(date)
     }
-  }
-
-  function handleChartPointRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, date: string) {
-    if (event.key !== 'Enter' && event.key !== ' ') {
-      return
-    }
-
-    event.preventDefault()
-    selectChartPoint(date, { scrollChart: true })
   }
 
   function handleChartPointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -170,7 +161,7 @@ export function useLabChartNavigation({ chartScrollRef, visibleSeriesPoints, set
   }
 
   return {
-    chartTableRef, isChartDragging, selectChartPoint, handleChartPointRowKeyDown,
+    chartTableRef, isChartDragging, selectChartPoint,
     handleChartPointerDown, handleChartPointerMove, stopChartDragging,
     shouldSuppressChartPointSelect, handleChartKeyDown,
   }

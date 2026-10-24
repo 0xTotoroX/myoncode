@@ -4,8 +4,8 @@
  * [POS]: 正式和 /demo 共用的产品适配层；不持有患者写入状态，不重新实现玻璃布局。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md。
  */
-import { useState, type ReactNode } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, FileText, HeartPulse, House, Moon, Plus, ScanLine, Sun, UserRound } from 'lucide-react'
 import { Dialog as AriaDialog, DialogTrigger, Popover, Modal, ModalOverlay, Heading } from 'react-aria-components'
 import { AppShell, Button, Dialog, useAssistantPanel } from '@/design-system'
@@ -33,6 +33,10 @@ export function ProductLayout({ children, title, patientName, assistant, overvie
   const patientId = usePatientContext()
   const task = useWorkspaceSession()
   const location = useLocation()
+  const navigationType = useNavigationType()
+  useLayoutEffect(() => {
+    if (navigationType === 'PUSH' && !location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname, location.hash, navigationType])
   const navigate = useNavigate()
   const panel = useAssistantPanel()
   const [menuOpen, setMenuOpen] = useState(false)

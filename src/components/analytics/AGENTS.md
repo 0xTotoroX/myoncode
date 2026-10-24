@@ -4,8 +4,8 @@
 成员清单
 lab-analytics-dashboard.tsx: 页面入口，组合加载/失败/空态、摘要、指标列表、趋势与异常监测；上传链接保留患者上下文并进入工作台。
 use-lab-analytics.ts: 只读统计的选择状态与派生数据，复用 lib 的临床计算，处理搜索、分类切换、监测回选与连续上涨区间。
-lab-indicator-list.tsx: 分类导航、可访问搜索和最新指标选择，完整显示指标名称、日期与单位。
-lab-trend-panel.tsx: 趋势工具栏、SVG 图表与等价读数表；工具栏随宽度换行，年份按钮明确显示实际数据年份，读数不足时禁用导出。
+lab-indicator-list.tsx: 分类导航、可访问搜索和最新指标选择；窄容器使用选择框/展开搜索，和桌面列表共用选择状态，保留名称、日期与单位。
+lab-trend-panel.tsx: SVG趋势先于统计摘要；显示/时间设置使用Disclosure；读数表保留行列语义，单元格按钮承接键盘和定位焦点，读数不足时禁用导出。
 use-lab-chart-navigation.ts: 图表/表格双向日期定位、键盘滚动、指针拖动和拖动结束误选抑制。
 lab-chart-export.ts: 独立 SVG 导出，内嵌主题与连续上涨状态色，恢复冻结坐标轴文字且不修改页面原图。
 lab-monitor-panels.tsx: 最近异常与肿瘤连续上涨提醒表，键盘/点击回选趋势；临床语义及计算保持在 lib。

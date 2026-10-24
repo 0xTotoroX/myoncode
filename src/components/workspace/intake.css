@@ -30,8 +30,11 @@
 .review-source-content summary { min-height:44px; padding:12px 0; cursor:pointer; }
 .review-source-filename { margin-bottom:16px; font-size:14px; color:var(--muted); overflow-wrap:anywhere; }
 .lab-intake { padding:clamp(20px,3vw,32px); }
-.lab-intake select,.lab-intake input:not([type=checkbox]) { font:16px/1.5 var(--font-sans); color:var(--text); background:var(--surface-input); border:1px solid var(--border); border-radius:var(--radius-field); min-height:44px; padding:9px 12px; max-width:100%; }
-.lab-intake select:focus-visible,.lab-intake input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.lab-upload-controls[hidden] { display:none; }
+.lab-review-title { overflow-wrap:anywhere; scroll-margin-top:24px; }
+.lab-review-metadata { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.lab-report-queue { display:flex; gap:8px; margin:12px -4px 0; padding:4px; overflow-x:auto; scrollbar-width:thin; }
+.lab-report-queue>.button { flex-shrink:0; }
 .lab-cell-field>label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .lab-cell-field { gap:0; }
 .lab-intake .button { overflow-wrap:anywhere; }
@@ -53,6 +56,14 @@
   .lab-review-table tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:20px 0; }
   .lab-review-table td { padding:0; }
   .lab-review-table td:nth-child(1),.lab-review-table td:nth-child(2),.lab-review-table td:last-child { grid-column:1/-1; }
+  .lab-review-table td:first-child { grid-column:1; grid-row:1; width:44px; padding-top:26px; z-index:1; }
+  .lab-review-table td:nth-child(2) { grid-row:1; padding-left:56px; }
   .lab-review-table td::before { content:attr(data-label); display:block; margin-bottom:6px; font-size:14px; color:var(--muted); }
   .lab-review-table td:first-child::before { display:none; }
 }
+@media(max-width:700px) {
+  .lab-review-actions { position:sticky; bottom:calc(88px + env(safe-area-inset-bottom)); z-index:10; padding:12px 0; background:var(--surface-content); border-top:1px solid var(--border); }
+  .lab-review-actions>.button[data-tint] { flex:1; }
+  .pearl-shell[data-keyboard-open] .lab-review-actions { position:static; }
+}
+@media(max-width:370px) { .lab-review-metadata { grid-template-columns:1fr; } }

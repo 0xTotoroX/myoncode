@@ -100,7 +100,7 @@ export function useLabAnalytics(labResults: LabResult[]) {
   }
 
   return {
-    activeCategory, abnormalCount, abnormalReadings, chartScrollRef, coveredCount,
+    activeCategory, activeRows, abnormalCount, abnormalReadings, chartScrollRef, coveredCount,
     effectivePointLimit, hasData, highlightedRiseDates, highlightedRiseWindow,
     indicatorSearch, latestSeriesYear, latestYearPointLimit, maxPointLimit,
     missingReferenceCount, riseAlerts, selectedPointDate, selectedRow,

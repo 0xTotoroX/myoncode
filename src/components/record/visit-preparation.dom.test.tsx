@@ -39,6 +39,7 @@ beforeEach(() => {
 })
 function mount() {
   render(<MemoryRouter><LocaleProvider persist={false}><ThemeProvider persist={false}><VisitPreparation patientId="synthetic" record={record} visits={[]} /></ThemeProvider></LocaleProvider></MemoryRouter>)
+  fireEvent.click(screen.getByText(/摘要范围 ·/, { selector: 'summary span' }))
   fireEvent.change(screen.getByLabelText('开始日期'), { target: { value: '2026-10-01' } })
   fireEvent.change(screen.getByLabelText('结束日期'), { target: { value: '2026-10-24' } })
 }

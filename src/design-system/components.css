@@ -56,6 +56,11 @@
   }
 }
 .glass-navigation { display:grid;position:relative;isolation:isolate;gap:10px; }
+.pearl-disclosure { margin-top:0; min-width:0; }
+.pearl-disclosure>summary { width:100%; min-height:44px; padding:10px 0; gap:10px; font-size:var(--text-sm); line-height:1.6; color:var(--text); }
+.pearl-disclosure>summary>svg { flex-shrink:0; transition:transform var(--duration-press) ease-out; }
+.pearl-disclosure>summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+.pearl-disclosure-content { padding:12px 0 4px; }
 .glass-navigation a,.mobile-nav a { text-decoration:none; }
 .glass-navigation a:not(.active):hover { color:var(--text);background:color-mix(in srgb,var(--text) 5%,transparent); }
 .glass-navigation a[aria-disabled=true],.mobile-nav a[aria-disabled=true] { opacity:.4;cursor:default; }

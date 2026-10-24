@@ -3,6 +3,7 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md */
 import './styles.css'
 export * from './controls'
+export * from './disclosure'
 export * from './surfaces'
 export * from './navigation'
 export { accentPresets, normalizeAccentHex, accentForeground, deriveAccentStyle } from './accent'
