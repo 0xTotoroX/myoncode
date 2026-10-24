@@ -155,8 +155,6 @@ export function getRecordSummaryMetrics(record: PatientRecord, locale: Locale): 
         { label: '肿瘤分期', target: basicInfoTarget('stage'), value: displayValue(basicInfo?.stage) },
         { label: '随访状态', value: record.followUpStatus ? ({ treating: '治疗中', paused: '暂停', completed: '结疗', lost: '失访' }[record.followUpStatus] ?? '待补充') : record.treatmentLines.length > 0 ? '治疗中' : '待补充' },
         { label: '诊断日期', target: basicInfoTarget('diagnosisDate'), value: displayValue(basicInfo?.diagnosisDate) },
-        { label: '基因检测', value: getRecordEvidenceSummary(record, 'geneticTest') },
-        { label: '免疫组化', value: getRecordEvidenceSummary(record, 'immunohistochemistry') },
         { label: '当前方案', target: getCurrentRegimenTarget(record), value: displayValue(getCurrentRegimen(record)) },
       ]
     : [
@@ -167,10 +165,8 @@ export function getRecordSummaryMetrics(record: PatientRecord, locale: Locale): 
         { label: 'Weight', target: basicInfoTarget('weight'), value: formatWeight(basicInfo?.weight) },
         { label: 'BMI', value: formatBmi(basicInfo?.height, basicInfo?.weight) },
         { label: 'Tumor Stage', target: basicInfoTarget('stage'), value: displayValue(basicInfo?.stage) },
-        { label: 'Follow-up Status', value: record.treatmentLines.length > 0 ? 'In treatment' : 'Missing' },
+        { label: 'Follow-up Status', value: record.followUpStatus ? ({ treating: 'In treatment', paused: 'Paused', completed: 'Completed', lost: 'Lost to follow-up' }[record.followUpStatus] ?? 'Missing') : record.treatmentLines.length > 0 ? 'In treatment' : 'Missing' },
         { label: 'Diagnosis Date', target: basicInfoTarget('diagnosisDate'), value: displayValue(basicInfo?.diagnosisDate) },
-        { label: 'Genetic Test', value: getRecordEvidenceSummary(record, 'geneticTest') },
-        { label: 'IHC', value: getRecordEvidenceSummary(record, 'immunohistochemistry') },
         { label: 'Current Plan', target: getCurrentRegimenTarget(record), value: displayValue(getCurrentRegimen(record)) },
       ]
 }

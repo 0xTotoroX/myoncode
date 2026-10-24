@@ -47,9 +47,8 @@ it('supports End and arrow keys while preserving focus on the selected tab', asy
 
 it('keeps patient-scoped links and sharing collapsed above the dossier', () => {
   const { container } = render(<Page />)
-  expect(screen.getByRole('navigation', { name: '当前病历导航' })).toBeVisible()
-  expect(screen.getByRole('link', { name: '病程' })).toHaveAttribute('href', '/record/p1')
-  expect(screen.getByRole('link', { name: '检查' })).toHaveAttribute('href', '/analytics/p1')
+  expect(screen.getByRole('link', { name: '补充资料' })).toHaveAttribute('href', '/add?patient=p1')
+  expect(screen.getByRole('navigation', { name: '病历章节' })).toBeVisible()
   expect(screen.getByRole('button', { name: '导出预览' })).toBeEnabled()
   expect(container.querySelector('details')).not.toHaveAttribute('open')
   expect(screen.getByText('展开分享设置')).toBeVisible()

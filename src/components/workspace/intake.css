@@ -29,3 +29,12 @@
 .review-source-content pre { padding:20px; border-radius:var(--radius-field); font-family:var(--font-sans); white-space:pre-wrap; overflow-wrap:anywhere; font-size:16px; line-height:1.85; }
 .review-source-content summary { min-height:44px; padding:12px 0; cursor:pointer; }
 .review-source-filename { margin-bottom:16px; font-size:14px; color:var(--muted); overflow-wrap:anywhere; }
+.lab-intake { padding:clamp(20px,3vw,32px); }
+.lab-intake select,.lab-intake input:not([type=checkbox]) { font:16px/1.5 var(--font-sans); color:var(--text); background:var(--surface-input); border:1px solid var(--border); border-radius:var(--radius-field); min-height:44px; padding:9px 12px; max-width:100%; }
+.lab-intake select:focus-visible,.lab-intake input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.lab-cell-field>label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.lab-cell-field { gap:0; }
+.lab-intake .button { overflow-wrap:anywhere; }
+.intake-followup { display:grid; gap:18px; padding:20px 0; }
+.intake-followup>p { font-size:16px; line-height:1.8; }
+.intake-followup>.button { justify-self:start; }

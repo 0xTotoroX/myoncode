@@ -14,6 +14,7 @@
 | layouts.tsx | AppShell、DashboardLayout、MobileDock、WorkspaceHeading、Stack、useAssistantPanel；brand/mobileBrand 接收宿主内容，不导入品牌 |
 | layouts.css | 公共壳、Dashboard 网格、断点、Dock 定位与 AI 弹层 |
 | controls.tsx | Button、Field、TextareaField、Checkbox、Switch、SegmentedControl |
+| tabs.tsx | ContentTabs受控内容切换；React Aria维护tab/tabpanel对应、方向键与焦点，工具栏动作由宿主注入 |
 | surfaces.tsx | Card 内容/阅读/彩色材质接口、PageHeading、StatusPill、InlineNotice、Dialog |
 | navigation.tsx | Navigation 接收意图，不管理路由/患者状态 |
 | theme.tsx | ThemeScope接受宿主主题；预览ThemeProvider只维护内存，无账号存储 |

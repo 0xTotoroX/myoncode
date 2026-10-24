@@ -1,0 +1,50 @@
+/* Record composition: Pearl supplies surfaces, typography and controls. Export is a separate paper context. */
+.record-document { min-width:0; overflow-wrap:anywhere; }
+.record-reading.pearl-card { padding:clamp(22px,4vw,48px); box-shadow:none; }
+.record-document-header { display:flex; align-items:start; justify-content:space-between; gap:24px; padding-bottom:24px; }
+.record-document-header h1 { font-size:30px; font-weight:600; }
+.record-document-header p { margin-top:12px; }
+.record-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.record-actions a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); }
+.record-sections { display:flex; gap:24px; overflow:auto; padding:0 2px 12px; margin-bottom:20px; border-bottom:1px solid var(--border); }
+.record-sections a { display:flex; align-items:center; min-height:44px; white-space:nowrap; color:var(--muted); }
+.record-section { scroll-margin-top:100px; }
+.record-section + .record-section { margin-top:36px; }
+.record-section-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px; }
+.record-section h2 { font-size:22px; font-weight:600; }
+.record-stage-picker { display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:14px; color:var(--muted); }
+.record-stage-picker select { min-height:44px; max-width:100%; padding:8px 12px; background:var(--surface-input); color:var(--text); border:1px solid var(--border); border-radius:var(--radius-field); }
+.record-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 24px; margin:0; }
+.record-summary>div { padding:16px 0; border-bottom:1px solid var(--border); min-width:0; }
+.record-summary dt,.record-evidence dt { color:var(--muted); font:14px/1.6 var(--font-sans); }
+.record-summary dd { margin:6px 0 0; font-size:17px; line-height:1.65; }
+.record-stage { padding:28px 0; border-bottom:1px solid var(--border); }
+.record-stage-header { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 20px; margin-bottom:16px; }
+.record-stage-header h3 { font:600 18px/1.5 var(--font-sans); }
+.record-stage-date,.record-stage-duration { color:var(--muted); font:14px/1.7 var(--font-sans); font-variant-numeric:tabular-nums; }
+.record-stage-date { margin-left:auto; }
+.record-regimen { margin:0 0 18px; font:600 20px/1.7 var(--font-reading); }
+.record-prose,.record-evidence dd { color:var(--text); font:var(--text-reading)/var(--leading-reading) var(--font-reading); white-space:pre-wrap; overflow-wrap:anywhere; }
+.record-prose { margin:14px 0 0; }
+.record-evidence { margin:0; display:grid; gap:18px; }
+.record-evidence dd { margin:4px 0 0; }
+.record-highlight { border-left:2px solid var(--accent); padding-left:18px; margin-top:24px; }
+.record-editable { display:inline-block; max-width:100%; min-width:3rem; padding:2px 6px; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--surface-input); border:1px solid var(--border); border-radius:6px; outline:none; }
+.record-editable:focus { outline:2px solid var(--accent); outline-offset:2px; }
+.record-context { margin-top:-12px; color:var(--muted); }
+.analysis-panel { display:grid; gap:20px; padding:24px; }
+.analysis-panel h3 { font-size:20px; font-weight:600; }
+.analysis-panel h4 { font-size:16px; font-weight:600; margin-bottom:8px; }
+.analysis-panel section + section { border-top:1px solid var(--border); padding-top:20px; }
+.analysis-panel ul { padding-left:20px; display:grid; gap:8px; font-size:16px; line-height:1.8; }
+.analysis-disclaimer { font-size:14px; line-height:1.7; color:var(--muted); }
+.record-export .record-reading { border:0; border-radius:0; padding:0; background:white; }
+.record-export { --surface-reading:#fff; --surface-input:#fafbfa; --text:#292d2f; --muted:#657078; --border:#e1e5e6; }
+.record-export [data-html2canvas-ignore] { display:none; }
+[data-firefly-export-snapshot] .record-reading { background:white; border:0; border-radius:0; padding:0; }
+[data-firefly-export-snapshot] .record-stage { break-inside:avoid; }
+@media(max-width:700px) {
+  .record-document-header { flex-direction:column; }
+  .record-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; }
+  .record-stage-date { margin-left:0; flex-basis:100%; }
+}

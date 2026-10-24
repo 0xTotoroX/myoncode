@@ -4,7 +4,7 @@
  * [POS]: components/record 的 AI 分析展示层，由 record-page.view 注入状态和动作，不直接调用 LLM 或读取 Supabase；保留真实能力边界但不使用认证式 AI 装饰。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button } from '@/components/ui/button'
+import { Button } from '@/design-system'
 import type { ClinicalAnalysisResult } from '@/lib/clinical-analysis'
 import type { Locale } from '@/lib/locale'
 
@@ -14,39 +14,9 @@ export type ClinicalAnalysisPanelState = {
   result: ClinicalAnalysisResult | null
 }
 
-function AnalysisList({ items }: { items: string[] }) {
-  if (items.length === 0) {
-    return (
-      <p className='text-sm leading-7 text-[var(--ff-text-muted)]'>
-        暂无可展示内容
-      </p>
-    )
-  }
-
-  return (
-    <ul className='space-y-2 text-sm leading-7 text-[var(--ff-text-secondary)]'>
-      {items.map((item) => (
-        <li className='flex gap-3' key={item}>
-          <span
-            aria-hidden='true'
-            className='mt-[0.72rem] h-1 w-1 shrink-0 rounded-[var(--ff-radius-full)] bg-[var(--ff-accent-primary)]'
-          />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 function AnalysisBlock({ items, title }: { items: string[]; title: string }) {
-  return (
-    <section className='border-t border-[var(--ff-border-muted)] pt-4'>
-      <h4 className='mb-3 text-sm font-semibold text-[var(--ff-text-primary)]'>
-        {title}
-      </h4>
-      <AnalysisList items={items} />
-    </section>
-  )
+  if (!items.length) return null
+  return <section><h4>{title}</h4><ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul></section>
 }
 
 export function ClinicalAnalysisPanel({
@@ -90,58 +60,16 @@ export function ClinicalAnalysisPanel({
         }
   const result = state.result
 
-  return (
-    <section className='mt-10 border-t border-[var(--ff-border-default)] pt-7'>
-      <div className='flex flex-col gap-3 md:flex-row md:items-start md:justify-between'>
-        <div className='max-w-3xl'>
-          <h3 className='text-xl font-semibold'>{copy.title}</h3>
-          <p className='mt-2 text-sm leading-7 text-[var(--ff-text-secondary)]'>
-            {result?.disclaimer ?? copy.disclaimerFallback}
-          </p>
-        </div>
-        <Button variant="outline"
-          className='t-control-press w-fit border-b border-[var(--ff-border-default)] pb-0.5 text-sm font-semibold text-[var(--ff-text-secondary)] hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-text-primary)] disabled:cursor-not-allowed disabled:opacity-50'
-          data-html2canvas-ignore
-          disabled={disabled || state.isLoading || !onAnalyze}
-          onClick={onAnalyze}
-          type='button'
-        >
-          {state.isLoading ? copy.loading : copy.action}
-        </Button>
-      </div>
-
-      {!onAnalyze ? (
-        <p className='mt-4 border-l-2 border-[var(--ff-border-default)] pl-4 text-sm leading-7 text-[var(--ff-text-secondary)]'>
-          {copy.unavailable}
-        </p>
-      ) : null}
-
-      {state.error ? (
-        <div
-          className='mt-4 border-l-2 border-[var(--ff-accent-primary)] bg-[var(--ff-surface-warning)] px-4 py-3 text-sm font-semibold text-[var(--ff-accent-text)]'
-          role='alert'
-        >
-          {state.error}
-        </div>
-      ) : null}
-
-      {result ? (
-        <div className='mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-2'>
-          <AnalysisBlock
-            items={result.treatmentSummary}
-            title={copy.treatment}
-          />
-          <AnalysisBlock items={result.labTrendSummary} title={copy.lab} />
-          <AnalysisBlock
-            items={result.attentionPoints}
-            title={copy.attention}
-          />
-          <AnalysisBlock
-            items={result.followUpQuestions}
-            title={copy.followUp}
-          />
-        </div>
-      ) : null}
-    </section>
-  )
+  return <section className="analysis-panel">
+    <h3>{copy.title}</h3>
+    {onAnalyze && <Button tint="#879D96" isDisabled={disabled || state.isLoading} onPress={onAnalyze} data-html2canvas-ignore>{state.isLoading ? copy.loading : copy.action}</Button>}
+    {state.error && <p className="error-banner" role="alert">{state.error}</p>}
+    {result && <>
+      <AnalysisBlock items={result.treatmentSummary} title={copy.treatment}/>
+      <AnalysisBlock items={result.labTrendSummary} title={copy.lab}/>
+      <AnalysisBlock items={result.attentionPoints} title={copy.attention}/>
+      <AnalysisBlock items={result.followUpQuestions} title={copy.followUp}/>
+    </>}
+    <p className="analysis-disclaimer">{result?.disclaimer ?? copy.disclaimerFallback}</p>
+  </section>
 }

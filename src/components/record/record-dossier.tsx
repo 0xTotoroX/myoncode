@@ -1,41 +1,26 @@
 /**
- * [INPUT]: 共享 UI 控件；依赖 react 的 CSSProperties/RefObject/useId 和 record-dossier-sections 的字段/分区组件、react-router-dom 的 Link、PatientRecord、ClinicalAnalysisPanel、LabTrendsTable、record-copy、record-derived、record 展示类型与 motion.css 的 stagger/control/timeline rail 动效合同。
- * [OUTPUT]: 对外提供 RecordDossier 与 RecordUnavailableDossier 两个病例详情展示组件，以平面文档层级渲染概要证据、实验室趋势、AI 辅助分析、治疗时间线、临床备注、导出和编辑能力，返回录入时保留当前患者。
- * [POS]: components/record 的主阅读层，组合平面病历正文、吸顶章节导航、治疗阶段定位与导出边界；不再用装饰性卡片、系统认证或固定更新时间制造层级。
- * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
+ * [INPUT]: Pearl阅读底面、病历派生、字段/范围提交及固定导出快照。
+ * [OUTPUT]: RecordDossier、RecordUnavailableDossier；完整概要、分阶段检测、指标、备注和可选分析。
+ * [POS]: 连续阅读与纸张共用内容组件；编辑队列和服务仍由路由负责。
+ * [PROTOCOL]: 接口或职责变化时同步本头部和目录AGENTS.md。
  */
-import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
-import { useProductPath } from '@/lib/demo-session'
-import { useId, type CSSProperties, type RefObject } from 'react'
+import { useId, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-
+import { Button, Card } from '@/design-system'
+import { useProductPath } from '@/lib/demo-session'
 import type { Locale } from '@/lib/locale'
 import type { PatientFieldTarget, PatientRangeTarget, PatientRecord } from '@/types/patient'
-
 import { ClinicalAnalysisPanel, type ClinicalAnalysisPanelState } from './ClinicalAnalysisPanel'
 import { getRecordSummaryMetrics, getRecordTimelineEntries } from './record-derived'
 import { LabTrendsTable } from './LabTrendsTable'
 import { getTimelineEntries, labels, summaryMetrics } from './record-copy'
 import type { ExportFormat } from './types'
-import { EditableTextValue, SummaryGrid, TimelineNode, TimelineRailMarker } from './record-dossier-sections'
+import { EditableTextValue, SummaryGrid, TimelineNode } from './record-dossier-sections'
+import './reading.css'
 
-export function RecordDossier({
-  clinicalAnalysisState,
-  exportError,
-  exportFormat,
-  isEditable,
-  isExportDisabled,
-  isExporting,
-  locale,
-  onCommitField,
-  onCommitRange,
-  onClinicalAnalyze,
-  onExport,
-  record,
-  recordRef,
-  hideActions = false,
-  hideHeading = false,
+export function RecordDossier({ clinicalAnalysisState, exportError, exportFormat, isEditable, isExportDisabled,
+  isExporting, locale, onCommitField, onCommitRange, onClinicalAnalyze, onExport, record, recordRef,
+  hideActions = false, hideHeading = false, hideAnalysis = false,
 }: {
   clinicalAnalysisState: ClinicalAnalysisPanelState
   exportError: string | null
@@ -52,162 +37,76 @@ export function RecordDossier({
   recordRef: RefObject<HTMLDivElement>
   hideActions?: boolean
   hideHeading?: boolean
+  hideAnalysis?: boolean
 }) {
   const productPath = useProductPath()
   const text = labels[locale]
-  const sectionPrefix = useId()
-  const sectionId = (section: string) => `${sectionPrefix}-${section}`
-  const anchorClass = 'scroll-mt-[calc(var(--ff-topbar-height)+5rem)]'
+  const prefix = useId()
+  const sectionId = (section: string) => `${prefix}-${section}`
   const entries = record ? getRecordTimelineEntries(record, locale) : getTimelineEntries(locale)
   const metrics = record ? getRecordSummaryMetrics(record, locale) : summaryMetrics[locale]
-  const labTrendRecord = (record?.labResults?.length ?? 0) > 0 ? record : undefined
-  const clinicalNotes =
-    record?.clinicalNotes ??
-    (locale === 'zh'
-      ? '未填写'
-      : 'Not recorded')
-  const patientSummary = [
-    record?.basicInfo?.name,
-    record?.basicInfo?.tumorType,
-    record?.basicInfo?.stage,
-  ]
-    .filter((value): value is string => Boolean(value))
-    .join(' · ')
-
-  return (
-    <div className="mx-auto w-full min-w-0 max-w-[1180px] pb-8 [overflow-wrap:anywhere]" ref={recordRef}>
-      {!hideHeading ? <header className="mb-8 border-b border-[var(--ff-border-default)] pb-7">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-3xl font-semibold leading-tight tracking-normal md:text-4xl">{text.pageTitle}</h1>
-            {patientSummary ? (
-              <p className="mt-3 text-base leading-7 text-[var(--ff-text-secondary)]">{patientSummary}</p>
-            ) : null}
+  const hasLabs = Boolean(record?.labResults?.length)
+  const showAnalysis = !hideAnalysis && Boolean(clinicalAnalysisState.result || onClinicalAnalyze || clinicalAnalysisState.error)
+  const clinicalNotes = record?.clinicalNotes || (locale === 'zh' ? '未填写' : 'Not recorded')
+  const patientSummary = [record?.basicInfo?.name, record?.basicInfo?.tumorType, record?.basicInfo?.stage].filter(Boolean).join(' · ')
+  return <div className="record-document" ref={recordRef}>
+    <Card tone="reading" className="record-reading">
+      {!hideHeading && <header className="record-document-header">
+        <div><h1>{text.pageTitle}</h1>{patientSummary && <p>{patientSummary}</p>}</div>
+        {!hideActions && <div data-html2canvas-ignore>
+          <div className="record-actions">
+            <Button isDisabled={isExportDisabled || isExporting} onPress={() => onExport('pdf')}>{isExporting && exportFormat === 'pdf' ? text.exportPdfLoading : text.exportPdf}</Button>
+            <Button isDisabled={isExportDisabled || isExporting} onPress={() => onExport('png')}>{isExporting && exportFormat === 'png' ? text.exportPngLoading : text.exportPng}</Button>
+            <Link to={productPath(record?.id ? `/add?patient=${encodeURIComponent(record.id)}` : '/add')}>{text.back}</Link>
           </div>
-          {!hideActions ? <div className="shrink-0" data-html2canvas-ignore>
-            <div className="flex flex-wrap gap-2 md:justify-end">
-              <Button variant="outline"
-                className="t-control-press inline-flex min-h-11 items-center rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={isExportDisabled || isExporting}
-                onClick={() => onExport('pdf')}
-                type="button"
-              >
-                {isExporting && exportFormat === 'pdf' ? text.exportPdfLoading : text.exportPdf}
-              </Button>
-              <Button variant="outline"
-                className="t-control-press inline-flex min-h-11 items-center rounded-[var(--ff-radius-sm)] border border-[var(--ff-border-default)] px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={isExportDisabled || isExporting}
-                onClick={() => onExport('png')}
-                type="button"
-              >
-                {isExporting && exportFormat === 'png' ? text.exportPngLoading : text.exportPng}
-              </Button>
-              <Link
-                className="t-control-press inline-flex min-h-11 items-center border-b border-[var(--ff-border-default)] px-1 text-sm font-semibold text-[var(--ff-text-secondary)] hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-text-primary)]"
-                to={productPath(record?.id ? `/add?patient=${encodeURIComponent(record.id)}` : '/add')}
-              >
-                {text.back}
-              </Link>
-            </div>
-            {exportError ? (
-              <div className="mt-3 border-l-2 border-[var(--ff-accent-primary)] py-1 pl-3 text-sm font-semibold text-[var(--ff-accent-text)]">
-                {exportError}
-              </div>
-            ) : null}
-          </div> : null}
-        </div>
-      </header> : null}
-
-      <nav aria-label={locale === 'zh' ? '病历章节' : 'Record sections'} className="sticky top-[var(--ff-topbar-height)] z-20 mb-6 flex gap-5 overflow-x-auto border-b border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] py-1" data-html2canvas-ignore>
+          {exportError && <p role="alert">{exportError}</p>}
+        </div>}
+      </header>}
+      <nav aria-label={locale === 'zh' ? '病历章节' : 'Record sections'} className="record-sections" data-html2canvas-ignore>
         {[
-          ['summary', locale === 'zh' ? '概要' : 'Overview'],
-          ['timeline', text.timeline],
-          ...(labTrendRecord ? [['labs', locale === 'zh' ? '化验指标' : 'Lab results']] : []),
-          ['analysis', locale === 'zh' ? '辅助分析' : 'Analysis'],
-          ['notes', text.clinicalNotes],
-        ].map(([section, title]) => <a className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-[var(--ff-text-secondary)] hover:text-[var(--ff-accent-text)]" href={`#${sectionId(section)}`} key={section}>{title}</a>)}
+          ['summary', locale === 'zh' ? '概要' : 'Overview'], ['timeline', text.timeline],
+          ...(hasLabs ? [['labs', locale === 'zh' ? '化验指标' : 'Lab results']] : []),
+          ...(showAnalysis ? [['analysis', locale === 'zh' ? '辅助分析' : 'Analysis']] : []), ['notes', text.clinicalNotes],
+        ].map(([section, title]) => <a href={`#${sectionId(section)}`} key={section}>{title}</a>)}
       </nav>
-      <section aria-label={locale === 'zh' ? '病历概要' : 'Record overview'} className={anchorClass} id={sectionId('summary')}>
-        <SummaryGrid isEditable={isEditable} metrics={metrics} onCommitField={onCommitField} />
+      <section aria-label={locale === 'zh' ? '病历概要' : 'Record overview'} className="record-section" id={sectionId('summary')}>
+        <SummaryGrid isEditable={isEditable} metrics={metrics} onCommitField={onCommitField}/>
       </section>
-
-      <section className={`${anchorClass} mt-10 border-t border-[var(--ff-border-default)] pt-7`} id={sectionId('timeline')}>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-2xl font-semibold">{text.timeline}</h2>
-          {entries.length > 1 ? <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm" data-html2canvas-ignore>
+      <section className="record-section" id={sectionId('timeline')}>
+        <div className="record-section-heading"><h2>{text.timeline}</h2>
+          {entries.length > 1 && <label className="record-stage-picker" data-html2canvas-ignore>
             {locale === 'zh' ? '跳至阶段' : 'Jump to stage'}
-            <NativeSelect aria-label={locale === 'zh' ? '跳至治疗阶段' : 'Jump to treatment stage'} className="min-h-11 max-w-full rounded border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] px-3" defaultValue="" onChange={(event) => {
-              document.getElementById(event.currentTarget.value)?.scrollIntoView({ block: 'start' })
-              event.currentTarget.value = ''
+            <select aria-label={locale === 'zh' ? '跳至治疗阶段' : 'Jump to treatment stage'} defaultValue="" onChange={event => {
+              document.getElementById(event.currentTarget.value)?.scrollIntoView({ block: 'start' }); event.currentTarget.value = ''
             }}>
               <option disabled value="">{locale === 'zh' ? '选择治疗阶段' : 'Choose a stage'}</option>
-              {entries.map((entry, index) => <option key={entry.index} value={sectionId(`stage-${index}`)}>{entry.index} · {entry.railDate ?? entry.timeframe}</option>)}
-            </NativeSelect>
-          </label> : null}
+              {entries.map((entry, index) => <option key={entry.index} value={sectionId(`stage-${index}`)}>{entry.subtitle} · {entry.railDate ?? entry.timeframe}</option>)}
+            </select>
+          </label>}
         </div>
-
-        <div className="relative">
-          <div className="t-timeline-rail absolute bottom-0 left-5 top-0 hidden w-px bg-[var(--ff-border-default)] md:block" />
-          {entries.map((entry, index) => (
-            <div
-              className={`${anchorClass} relative grid min-w-0 gap-3 md:grid-cols-[32px_10rem_minmax(0,1fr)] md:gap-4 xl:grid-cols-[40px_12rem_minmax(0,1fr)]`}
-              id={sectionId(`stage-${index}`)}
-              data-export-block
-              data-export-timeline
-              key={entry.index}
-            >
-              <TimelineRailMarker entry={entry} isEditable={isEditable} onCommitRange={onCommitRange} />
-              <TimelineNode entry={entry} isEditable={isEditable} onCommitField={onCommitField} onCommitRange={onCommitRange} order={index + 3} />
-            </div>
-          ))}
-        </div>
+        {entries.map((entry, index) => <div className="record-section" id={sectionId(`stage-${index}`)} data-export-block data-export-timeline key={entry.index}>
+          <TimelineNode entry={entry} isEditable={isEditable} onCommitField={onCommitField} onCommitRange={onCommitRange}/>
+        </div>)}
       </section>
-
-      {labTrendRecord ? (
-        <div className={`${anchorClass} t-stagger`} id={sectionId('labs')} style={{ '--t-order': 2 } as CSSProperties}>
-          <LabTrendsTable locale={locale} record={labTrendRecord} />
-        </div>
-      ) : null}
-
-      <div className={anchorClass} id={sectionId('analysis')}>
-      <ClinicalAnalysisPanel
-        disabled={!record}
-        locale={locale}
-        onAnalyze={record ? onClinicalAnalyze : undefined}
-        state={clinicalAnalysisState}
-      />
-      </div>
-
-      <section className={`${anchorClass} mt-10 border-t border-[var(--ff-border-default)] pt-7`} id={sectionId('notes')}>
-        <h3 className="font-semibold">{text.clinicalNotes}</h3>
-        <p className="mt-3 max-w-4xl text-base leading-7 text-[var(--ff-text-secondary)]">
-          <EditableTextValue
-            ariaLabel={locale === 'zh' ? '编辑临床备注' : 'Edit clinical notes'}
-            isEditable={isEditable}
-            onCommitField={onCommitField}
-            target={record ? { field: 'clinicalNotes', section: 'record' } : undefined}
-          >
-            {clinicalNotes}
-          </EditableTextValue>
-        </p>
+      {hasLabs && record && <div className="record-section" id={sectionId('labs')}><LabTrendsTable locale={locale} record={record}/></div>}
+      {showAnalysis && <div className="record-section" id={sectionId('analysis')}><ClinicalAnalysisPanel disabled={!record} locale={locale} onAnalyze={record ? onClinicalAnalyze : undefined} state={clinicalAnalysisState}/></div>}
+      <section className="record-section" id={sectionId('notes')}><h2>{text.clinicalNotes}</h2>
+        <p className="record-prose"><EditableTextValue ariaLabel={locale === 'zh' ? '编辑临床备注' : 'Edit clinical notes'} isEditable={isEditable} onCommitField={onCommitField} target={record ? { field: 'clinicalNotes', section: 'record' } : undefined}>{clinicalNotes}</EditableTextValue></p>
       </section>
-    </div>
-  )
+    </Card>
+  </div>
 }
 
 export function RecordUnavailableDossier({ locale, message, isLoading = false, onRetry }: {
-  locale: Locale
-  message: string
-  isLoading?: boolean
-  onRetry?: () => void
+  locale: Locale; message: string; isLoading?: boolean; onRetry?: () => void
 }) {
   const productPath = useProductPath()
   return <section className="py-8">
     <h1 className="text-3xl font-semibold">{locale === 'zh' ? '病历' : 'Patient record'}</h1>
-    <p role={isLoading ? 'status' : 'alert'} className="mt-6 text-base text-[var(--ff-text-secondary)]">{message}</p>
-    <div className="mt-6 flex flex-wrap gap-3">
-      {!isLoading && onRetry ? <Button variant="outline" onClick={onRetry}>{locale === 'zh' ? '重试读取病历' : 'Retry loading record'}</Button> : null}
-      <Button variant="ghost" asChild><Link to={productPath('/patients')}>{locale === 'zh' ? '全部病历' : 'All records'}</Link></Button>
+    <p role={isLoading ? 'status' : 'alert'} className="my-6">{message}</p>
+    <div className="record-actions">
+      {!isLoading && onRetry && <Button onPress={onRetry}>{locale === 'zh' ? '重试读取病历' : 'Retry loading record'}</Button>}
+      <Link to={productPath('/patients')}>{locale === 'zh' ? '全部病历' : 'All records'}</Link>
     </div>
   </section>
 }

@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { summaryMetrics } from '@/components/record/record-copy'
 import { demoPatientRecord } from '@/components/record/demo-record'
 import { demoLabAnalyticsRecord } from '@/components/analytics/demo-lab-analytics'
-import { getRecordSummaryMetrics } from '@/components/record/record-derived'
+import { getRecordTimelineEntries } from '@/components/record/record-derived'
 import { DemoSessionProvider } from '@/lib/demo-session'
 import { BackgroundAudioProvider } from '@/lib/background-audio'
 import { LocaleProvider } from '@/lib/locale'
@@ -239,7 +239,7 @@ describe('RecordPage responsive dossier shell', () => {
     expect(markup).not.toContain('NSCLC')
     expect(markup).not.toContain('奥希替尼')
     expect(markup).not.toContain('当前治疗线')
-    expect(markup).toContain('t-record-view')
+    expect(markup).toContain('data-active-page="gantt"')
   })
 
   it('can render dossier and Gantt values as editable when page editing is enabled', () => {
@@ -401,7 +401,7 @@ describe('RecordPage responsive dossier shell', () => {
 
     expect(markup).toContain('2024.01 - 2024.03')
     expect(markup).toContain('真实治疗方案')
-    expect(markup).toContain('>L1</span>')
+    expect(markup).toContain('<h3>一线治疗</h3>')
     expect(markup).toContain('PFS=2个月')
     expect(markup).not.toContain('/ 一线治疗')
     expect(markup).toContain('免疫组化')
@@ -444,12 +444,12 @@ describe('RecordPage responsive dossier shell', () => {
     expect(markup).toContain('data-timeline-rail-date="2021.07-2022.10"')
     expect(markup).toContain('data-timeline-rail-date="2022.10-2023.05"')
     expect(markup).toContain('data-timeline-rail-date="2023.06-至今"')
-    expect(markup).toContain('>BL</span>')
-    expect(markup).toContain('>L1</span>')
-    expect(markup).toContain('>L2</span>')
+    expect(markup).toContain('<h3>基线</h3>')
+    expect(markup).toContain('<h3>一线治疗</h3>')
+    expect(markup).toContain('<h3>二线治疗</h3>')
     expect(markup).toContain('PFS=7个月')
     expect(markup).toContain('PFS=进行中')
-    expect(markup).toContain('data-timeline-mobile-pfs="PFS=7个月"')
+    expect(markup).toContain('PFS=7个月')
     expect(markup).not.toContain('PFS=15个月')
   })
 
@@ -465,15 +465,15 @@ describe('RecordPage responsive dossier shell', () => {
 
   it('renders every fictional treatment as its own dossier timeline entry', () => {
     const markup = renderRecordContent({ demoRoute: true, viewMode: 'dossier' })
-    expect(markup).toContain('>BL</span>')
-    expect(markup).toContain('>L1</span>')
-    expect(markup).toContain('>L2</span>')
+    expect(markup).toContain('<h3>基线</h3>')
+    expect(markup).toContain('<h3>一线治疗</h3>')
+    expect(markup).toContain('<h3>二线治疗</h3>')
     expect(markup).not.toContain('>L3</span>')
     expect(markup).toContain('data-timeline-rail-date="2025-03-08-2026-02-10"')
     expect(markup).toContain('data-timeline-rail-date="2026-02-10-2026-06-30"')
     expect(markup).toContain('data-timeline-rail-date="2026-07-15-至今"')
     expect(markup).toContain('aria-label="病历章节"')
-    expect(markup).toContain('data-timeline-mobile-pfs="PFS=进行中"')
+    expect(markup).toContain('PFS=进行中')
     expect(markup).toContain('示例初始报告')
     expect(markup).toContain('示例方案 E（虚构）')
     expect(markup).toContain('示例方案 F（虚构）')
@@ -495,11 +495,13 @@ describe('RecordPage responsive dossier shell', () => {
     expect(geneticTest).toContain('2025-03-08：示例初始检测')
     expect(geneticTest).toContain('2026-02-10：示例复查结果')
     expect(ihc).toContain('2025-03-08：示例初始报告')
-    expect(markup).toContain('whitespace-pre-line')
+    expect(markup).toContain('示例初始检测')
+    expect(markup).toContain('示例复查结果')
+    expect(markup).toContain('示例初始报告')
   })
 
-  it('summarizes persisted genetic tests and IHC without dropping later lines', () => {
-    const metrics = getRecordSummaryMetrics({
+  it('keeps genetic tests and IHC attached to every persisted stage', () => {
+    const entries = getRecordTimelineEntries({
       basicInfo: { diagnosisDate: '2021.07' },
       id: 'patient-42',
       initialOnset: {
@@ -532,16 +534,12 @@ describe('RecordPage responsive dossier shell', () => {
       ],
     }, 'zh')
 
-    expect(getMetricValue(metrics, '基因检测')).toBe([
-      '2021.07：初发 NGS：BRCA1 阴性',
-      '2023.11：血液 NGS：PTEN 拷贝数缺失',
-      '2024.08：CCND1 扩增',
-    ].join('\n'))
-    expect(getMetricValue(metrics, '免疫组化')).toBe([
-      '2021.07：Luminal B；ER90%+，PR90%+',
-      '2024.02：ER-，PR5%+，HER2 0',
-      '2024.08：AR80%，Ki67 80%',
-    ].join('\n'))
+    expect(entries.map(entry => entry.index)).toEqual(['BL', 'L3', 'L5', 'L6'])
+    const evidence = entries.map(entry => entry.cards.flatMap(card => card.items.map(item => item.value)))
+    expect(evidence[0]).toEqual(expect.arrayContaining(['初发 NGS：BRCA1 阴性', 'Luminal B；ER90%+，PR90%+']))
+    expect(evidence[1]).toContain('2023.11 血液 NGS：PTEN 拷贝数缺失')
+    expect(evidence[2]).toEqual(expect.arrayContaining(['ER-，PR5%+，HER2 0', '2024.02 肝部穿刺']))
+    expect(evidence[3]).toEqual(expect.arrayContaining(['CCND1 扩增', 'AR80%，Ki67 80%', '2024.08 肝穿']))
   })
 
   it('moves the demo cancer type into the summary metrics instead of the header subtitle', () => {

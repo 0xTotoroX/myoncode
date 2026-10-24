@@ -96,7 +96,7 @@ describe('public demo isolation', () => {
     const recordHref = window.location.pathname
     expect(recordHref).toMatch(/^\/demo\/record\/demo-patient-/)
     expect(screen.queryByRole('button', { name: '确认并保存病历' })).toBeNull()
-    fireEvent.click(screen.getByRole('link', { name: '检查' }))
+    fireEvent.click(screen.getAllByRole('link', { name: '指标' })[0])
     const uploadLink = await screen.findByRole('link', { name: '上传化验报告' })
     expect(uploadLink.getAttribute('href')).toContain(`patient=${recordHref.split('/').at(-1)}`)
     fireEvent.click(uploadLink)

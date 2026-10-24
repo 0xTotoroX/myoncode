@@ -103,3 +103,10 @@
   }
   .button[data-tint]::before { display:none; }
 }
+.pearl-tabs-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin:20px 0; }
+.pearl-tab-list { max-width:100%; }
+.pearl-tab { position:relative; z-index:1; display:flex; flex:1; align-items:center; justify-content:center; min-height:var(--control-height); padding:10px 16px; color:var(--muted); white-space:nowrap; cursor:pointer; outline:none; border-radius:var(--radius-pill); font-size:var(--text-sm); }
+.pearl-tab[data-selected] { color:var(--text); }
+.pearl-tab[data-focus-visible],.pearl-tab-panel[data-focus-visible] { outline:2px solid var(--accent); outline-offset:3px; }
+.pearl-tab-panel { outline:none; min-width:0; }
+@media(max-width:700px) { .pearl-tab-list { width:100%; } .pearl-tab { padding:10px 8px; } }

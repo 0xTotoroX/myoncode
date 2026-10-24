@@ -8,7 +8,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useDemoSession } from '@/lib/demo-session'
 import { useLocation, useParams } from 'react-router-dom'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/design-system'
+import { ClinicalAnalysisPanel } from '@/components/record/ClinicalAnalysisPanel'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { RecordDossier } from '@/components/record/record-dossier'
 import { ProductLayout } from '@/components/product/product-layout'
@@ -511,7 +512,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
   }
 
   return (
-    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : id)} title={locale === 'zh' ? '病历详情' : 'Record Detail'}>
+    <ProductLayout patientName={getEditableRecord()?.basicInfo?.name} assistant={getEditableRecord() ? <ClinicalAnalysisPanel locale={locale} state={clinicalAnalysisState} onAnalyze={demoRoute ? undefined : handleClinicalAnalyze}/> : undefined} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : id)} title={locale === 'zh' ? '病历详情' : 'Record Detail'}>
 
         <div
           className="product-page"
@@ -548,9 +549,9 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
 
       <Dialog open={Boolean(exportPreview)} onOpenChange={(open) => { if (!open && !exportBusyRef.current) setExportPreview(null) }}>
         <DialogContent className="ff-export-dialog" onEscapeKeyDown={(event) => { if (exportBusyRef.current) event.preventDefault() }} onPointerDownOutside={(event) => { if (exportBusyRef.current) event.preventDefault() }}>
-          <div className="ff-export-toolbar"><DialogTitle className="text-xl font-semibold">{locale === 'zh' ? '导出预览' : 'Export preview'}</DialogTitle><div className="flex flex-wrap gap-3"><Button tint="mint" disabled={exportState.isExporting} onClick={() => void handleExport('pdf')}>{exportState.format === 'pdf' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PDF'}</Button><Button variant="outline" disabled={exportState.isExporting} onClick={() => void handleExport('png')}>{exportState.format === 'png' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PNG'}</Button></div></div>
+          <div className="ff-export-toolbar"><DialogTitle className="text-xl font-semibold">{locale === 'zh' ? '导出预览' : 'Export preview'}</DialogTitle><div className="flex flex-wrap gap-3"><Button tint="#879D96" isDisabled={exportState.isExporting} onPress={() => void handleExport('pdf')}>{exportState.format === 'pdf' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PDF'}</Button><Button isDisabled={exportState.isExporting} onPress={() => void handleExport('png')}>{exportState.format === 'png' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PNG'}</Button></div></div>
           {exportState.error ? <p className="my-4 text-[var(--ff-critical)]" role="alert">{exportState.error}</p> : null}
-          {exportPreview ? <div className="ff-export-paper" style={{ '--ff-accent-text': paperAccent.text, '--ff-accent-soft': paperAccent.soft, '--ff-accent-warning': paperAccent.warning, '--ff-accent-success': paperAccent.success, '--ff-critical': paperAccent.critical, '--ff-low': paperAccent.low } as CSSProperties}><RecordDossier record={exportPreview.record} recordRef={previewRef} locale={locale} clinicalAnalysisState={{ result: exportPreview.analysis, error: null, isLoading: false }} exportError={null} exportFormat={null} isEditable={false} isExportDisabled isExporting={false} onExport={() => {}} hideActions /></div> : null}
+          {exportPreview ? <div className="ff-export-paper record-export" style={{ '--ff-accent-text': paperAccent.text, '--ff-accent-soft': paperAccent.soft, '--ff-accent-warning': paperAccent.warning, '--ff-accent-success': paperAccent.success, '--ff-critical': paperAccent.critical, '--ff-low': paperAccent.low } as CSSProperties}><RecordDossier record={exportPreview.record} recordRef={previewRef} locale={locale} clinicalAnalysisState={{ result: exportPreview.analysis, error: null, isLoading: false }} exportError={null} exportFormat={null} isEditable={false} isExportDisabled isExporting={false} onExport={() => {}} hideActions /></div> : null}
         </DialogContent>
       </Dialog>
     </ProductLayout>

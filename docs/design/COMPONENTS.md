@@ -198,3 +198,7 @@ React Aria 的受控选择接口与状态约定参考[官方 ToggleButtonGroup �
 组件预览默认原色，九个便利色点与卡片共享数据；这不是颜色上限，API 接受任意六位 HEX。预览选择仅在内存中，不联动卡片，不覆盖四页的固定主操作色或用户偏好。金属探索的历史验证保留在 VALIDATION.md，已不属于当前设计。
 
 四页采用范围（2026-10-23）：`Review` 从现有 `cardTints` 取 `mint`，只在 v0.6 把 `actionTint` 传入保持挂载的 `App`，再传给阅读页；四个主操作共用 `Button tint`。其他按钮无需传色；历史版本在独立 iframe 中使用冻结源码。返回当前版保留当前草稿，历史版不读写当前草稿。手机阅读页主操作与其他三页统一为至少 48px。
+
+## 内容视图
+
+`ContentTabs` 用于完整病历/表格/治疗进程等同一任务的内容切换：传入 `label`、`value`、`items`、`onChange`、当前 `children`，`trailing` 可放当前任务动作。React Aria提供tab/tabpanel关联、方向键、Home/End和焦点；普通开关继续用SegmentedControl，不以Button强行覆写role来模拟页签。

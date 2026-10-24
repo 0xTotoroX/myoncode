@@ -5,7 +5,6 @@
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import {
-  createContext,
   type PropsWithChildren,
   useCallback,
   useContext,
@@ -17,20 +16,11 @@ import {
 import { ThemeScope, useLiquidLight } from '@/design-system'
 
 import { ACCENT_STORAGE_KEY, applyAccent, defaultAccentHex, normalizeAccentHex } from '@/lib/accent'
+import { ThemeContext, type Theme } from './theme/context'
 
-export type Theme = 'dark' | 'light'
+export type { Theme } from './theme/context'
 
 export const THEME_STORAGE_KEY = 'firefly-theme'
-
-type ThemeContextValue = {
-  accent: string
-  setAccent: (accent: string) => void
-  setTheme: (theme: Theme) => void
-  theme: Theme
-  toggleTheme: () => void
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 function readStoredTheme(): Theme {
   if (typeof window === 'undefined') {

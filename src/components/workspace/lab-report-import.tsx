@@ -4,14 +4,11 @@
  * [POS]: 按患者 key 隔离化验队列和迟到请求；真实文件走服务，演示只加载固定文本并保存到内存。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Input } from '@/components/ui/input'
-import { NativeSelect } from '@/components/ui/native-select'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/choice-input'
+import { Button, Card, Checkbox, Field } from '@/design-system'
+import './intake.css'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ActionSurface } from '@/components/system/surfaces'
 import { getLabIndicatorsByCategory } from '@/lib/labs/lab-dictionary'
 import { extractLabReportReviewRows, getLabReviewIssues, hasBlockingReviewRows, toConfirmedLabReadings, type LabReviewIssue, type LabReviewRow } from '@/lib/labs/lab-report-ingestion'
 import { saveLabReportBatch } from '@/lib/labs/lab-report-storage'
@@ -60,7 +57,7 @@ export function LabReportImport(props: LabReportImportProps) {
   return <PatientLabReportImport key={props.record?.id ?? 'no-patient'} {...props} />
 }
 
-function PatientLabReportImport({ disabled, record, theme, onActiveChange, onSaved }: LabReportImportProps) {
+function PatientLabReportImport({ disabled, record, onActiveChange, onSaved }: LabReportImportProps) {
   const demo = useDemoSession()
   const productPath = useProductPath()
   const { locale } = useLocale()
@@ -197,7 +194,7 @@ function PatientLabReportImport({ disabled, record, theme, onActiveChange, onSav
   }
 
   function textField(row: LabReviewRow, index: number, key: 'value' | 'unit' | 'referenceLow' | 'referenceHigh' | 'testDate', label: string) {
-    return <Input aria-label={`${label} ${index + 1}`} className="w-full" inputMode={key === 'testDate' || key === 'unit' ? undefined : 'decimal'} onChange={(event) => updateRow(row.id, { [key]: event.target.value })} type={key === 'testDate' ? 'date' : 'text'} value={row[key]} />
+    return <Field label={`${label} ${index + 1}`} className="lab-cell-field" isDisabled={busy || phase === 'committed'} inputMode={key === 'testDate' || key === 'unit' ? undefined : 'decimal'} onChange={value => updateRow(row.id, { [key]: value })} type={key === 'testDate' ? 'date' : 'text'} value={row[key]} />
   }
 
   function reviewStatus(row: LabReviewRow) {
@@ -209,30 +206,30 @@ function PatientLabReportImport({ disabled, record, theme, onActiveChange, onSav
   }
 
   return (
-    <ActionSurface className="p-4 sm:p-6" theme={theme}>
+    <Card tone="plain" className="lab-intake">
       <h2 className="text-lg font-bold">{locale === 'zh' ? '上传化验报告' : 'Upload a lab report'}</h2>
       {patientId ? <p className="mt-2 break-words text-sm">{locale === 'zh' ? '当前患者：' : 'Patient: '}<Link className="font-semibold text-[var(--ff-accent-text)] underline" to={productPath(`/record/${patientId}`)}>{record?.basicInfo?.name || record?.basicInfo?.tumorType || (locale === 'zh' ? '未填写姓名' : 'Unnamed patient')}</Link></p> : <p className="mt-2 text-sm text-[var(--ff-text-secondary)]">{locale === 'zh' ? '请先提取并保存病历，再为这位患者上传化验报告。' : 'Save a patient record before uploading their lab report.'}</p>}
       {saved ? <p className="mt-3 text-sm text-[var(--ff-accent-success)]" role="status">{locale === 'zh' ? '化验报告已保存。' : 'Lab report saved.'}</p> : null}
       <fieldset className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end" disabled={!patientId || disabled || queue.length > 0}>
-        <label className="min-w-40 text-sm">{locale === 'zh' ? '报告类型' : 'Report type'}<NativeSelect className="mt-1 w-full" onChange={(event) => setUploadCategory(event.target.value as LabResultCategory)} value={uploadCategory}>{CATEGORIES.map((entry) => <option key={entry.value} value={entry.value}>{entry[locale]}</option>)}</NativeSelect></label>
-        {demo ? <div className="min-w-0 flex-1 text-sm"><Button variant="outline" className="w-full" onClick={() => void recognizeFiles([new File([''], '虚构化验1.txt'), new File([''], '虚构化验2.txt')])} type="button">{locale === 'zh' ? '载入两份固定识别示例' : 'Load two fixed OCR examples'}</Button><p className="mt-2">{locale === 'zh' ? '不会读取或上传文件。可体验逐份核对、保存和重复报告确认。' : 'No files are read or uploaded. Review, save, and duplicate checks use fixed examples.'}</p></div> : (<label className="min-w-0 flex-1 text-sm">{locale === 'zh' ? '报告图片或 PDF' : 'Report image or PDF'}<Input accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" className="mt-1 w-full" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void recognizeFiles(files) }} type="file" /></label>)}
+        <label className="min-w-40 text-sm">{locale === 'zh' ? '报告类型' : 'Report type'}<select className="mt-1 w-full" onChange={(event) => setUploadCategory(event.target.value as LabResultCategory)} value={uploadCategory}>{CATEGORIES.map((entry) => <option key={entry.value} value={entry.value}>{entry[locale]}</option>)}</select></label>
+        {demo ? <div className="min-w-0 flex-1 text-sm"><Button className="w-full" onPress={() => void recognizeFiles([new File([''], '虚构化验1.txt'), new File([''], '虚构化验2.txt')])} type="button">{locale === 'zh' ? '载入两份固定识别示例' : 'Load two fixed OCR examples'}</Button></div> : (<label className="min-w-0 flex-1 text-sm">{locale === 'zh' ? '报告图片或 PDF' : 'Report image or PDF'}<input accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" className="mt-1 w-full" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void recognizeFiles(files) }} type="file" /></label>)}
       </fieldset>
-      {queue.length > 1 ? <div aria-label={locale === 'zh' ? '报告队列' : 'Report queue'} className="mt-4 flex flex-wrap gap-2">{queue.map((entry) => <Button variant="outline" aria-pressed={entry.id === selectedId} className="aria-pressed:border-[var(--ff-accent-text)] aria-pressed:bg-[var(--ff-accent-soft)]" key={entry.id} onClick={() => setSelectedId(entry.id)} type="button">{entry.file.name} · {entry.phase === 'committed' ? (locale === 'zh' ? '已保存' : 'Saved') : entry.error ? (locale === 'zh' ? '失败，可重试' : 'Failed, retry available') : entry.phase === 'review' ? (locale === 'zh' ? '待审核' : 'Review') : (locale === 'zh' ? '处理中' : 'Processing')}</Button>)}</div> : null}
+      {queue.length > 1 ? <div aria-label={locale === 'zh' ? '报告队列' : 'Report queue'} className="mt-4 flex flex-wrap gap-2">{queue.map((entry) => <Button aria-pressed={entry.id === selectedId} className="aria-pressed:border-[var(--ff-accent-text)] aria-pressed:bg-[var(--ff-accent-soft)]" key={entry.id} onPress={() => setSelectedId(entry.id)} type="button">{entry.file.name} · {entry.phase === 'committed' ? (locale === 'zh' ? '已保存' : 'Saved') : entry.error ? (locale === 'zh' ? '失败，可重试' : 'Failed, retry available') : entry.phase === 'review' ? (locale === 'zh' ? '待审核' : 'Review') : (locale === 'zh' ? '处理中' : 'Processing')}</Button>)}</div> : null}
       {refreshError ? <p className="mt-3 text-sm text-[var(--ff-critical)]" role="alert">{refreshError}</p> : null}
       {busy ? <p className="mt-3 text-sm" role="status">{refreshing ? (locale === 'zh' ? '正在刷新病历…' : 'Refreshing the record…') : queue.some((entry) => entry.phase === 'ocr') ? (locale === 'zh' ? '正在识别化验报告…' : 'Reading the report…') : (locale === 'zh' ? '正在保存…' : 'Saving…')}</p> : null}
       {error ? <p className="mt-3 text-sm text-[var(--ff-critical)]" role="alert">{error}</p> : null}
       {phase !== 'idle' && ocrText ? <>
-        <label className="mt-4 block max-w-xs text-sm">{locale === 'zh' ? '当前报告类型' : 'Selected report type'}<NativeSelect className="mt-1 w-full" disabled={busy || phase === 'committed'} onChange={(event) => { if (selected) { const nextCategory = event.target.value as LabResultCategory; updateDraft(selected.id, { category: nextCategory, rows: extractLabReportReviewRows(ocrText, nextCategory), duplicate: false, error: null }) } }} value={category}>{CATEGORIES.map((entry) => <option key={entry.value} value={entry.value}>{entry[locale]}</option>)}</NativeSelect></label>
+        <label className="mt-4 block max-w-xs text-sm">{locale === 'zh' ? '当前报告类型' : 'Selected report type'}<select className="mt-1 w-full" disabled={busy || phase === 'committed'} onChange={(event) => { if (selected) { const nextCategory = event.target.value as LabResultCategory; updateDraft(selected.id, { category: nextCategory, rows: extractLabReportReviewRows(ocrText, nextCategory), duplicate: false, error: null }) } }} value={category}>{CATEGORIES.map((entry) => <option key={entry.value} value={entry.value}>{entry[locale]}</option>)}</select></label>
         <SourceDocument file={file} text={ocrText} />
         <fieldset disabled={busy || phase === 'committed'}>
-          <label className="mt-3 block max-w-xs text-sm">{locale === 'zh' ? '统一检查日期' : 'Set all reading dates'}<Input className="mt-1 w-full" onChange={(event) => updateRows(rows.map((row) => ({ ...row, testDate: event.target.value })))} type="date" /></label>
+          <label className="mt-3 block max-w-xs text-sm">{locale === 'zh' ? '统一检查日期' : 'Set all reading dates'}<input className="mt-1 w-full" onChange={(event) => updateRows(rows.map((row) => ({ ...row, testDate: event.target.value })))} type="date" /></label>
           <div className="mt-4 overflow-x-auto">
             <table className="ff-lab-review w-full min-w-[1060px] text-left text-sm">
               <caption className="sr-only">{locale === 'zh' ? '化验指标审核' : 'Review lab readings'}</caption>
               <thead><tr>{(locale === 'zh' ? ['保存', '指标', '数值', '单位', '参考下限', '参考上限', '检查日期'] : ['Include', 'Indicator', 'Value', 'Unit', 'Lower limit', 'Upper limit', 'Test date']).map((label) => <th className="px-2 py-2 font-semibold" key={label}>{label}</th>)}</tr></thead>
               <tbody>{rows.map((row, index) => <tr className="border-t border-[var(--ff-border-default)] align-top" key={row.id}>
-                <td data-label={locale === 'zh' ? '保存' : 'Include'} className="px-2 py-2"><label className="flex min-h-[44px] items-center"><Checkbox aria-label={`${locale === 'zh' ? '保存第' : 'Include row'} ${index + 1} ${locale === 'zh' ? '行' : ''}`} checked={row.include} onChange={(event) => updateRow(row.id, { include: event.target.checked })}  /></label></td>
-                <td data-label={locale === 'zh' ? '指标' : 'Indicator'} className="min-w-64 px-2 py-2"><NativeSelect aria-label={`${locale === 'zh' ? '指标' : 'Indicator'} ${index + 1}`} className="w-full" onChange={(event) => { const item = indicators.find((entry) => entry.code === event.target.value); updateRow(row.id, { itemCode: item?.code ?? '', itemName: item?.name ?? row.itemName, unit: item?.unit ?? '', referenceLow: String(item?.referenceLow ?? ''), referenceHigh: String(item?.referenceHigh ?? ''), status: item ? 'mapped' : 'needs-review' }) }} value={row.itemCode}><option value="">{locale === 'zh' ? '请选择指标或排除此行' : 'Select an indicator or exclude'}</option>{indicators.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</NativeSelect><p className="mt-1 max-w-sm break-words text-[var(--ff-text-secondary)]">{row.rawText}</p><p className={`mt-1 ${getLabReviewIssues(row, category).length ? 'text-[var(--ff-critical)]' : 'text-[var(--ff-text-secondary)]'}`}>{reviewStatus(row)}</p></td>
+                <td data-label={locale === 'zh' ? '保存' : 'Include'} className="px-2 py-2"><Checkbox aria-label={`${locale === 'zh' ? '保存第' : 'Include row'} ${index + 1} ${locale === 'zh' ? '行' : ''}`} isSelected={row.include} isDisabled={busy || phase === 'committed'} onChange={include => updateRow(row.id, { include })}>{null}</Checkbox></td>
+                <td data-label={locale === 'zh' ? '指标' : 'Indicator'} className="min-w-64 px-2 py-2"><select aria-label={`${locale === 'zh' ? '指标' : 'Indicator'} ${index + 1}`} className="w-full" onChange={(event) => { const item = indicators.find((entry) => entry.code === event.target.value); updateRow(row.id, { itemCode: item?.code ?? '', itemName: item?.name ?? row.itemName, unit: item?.unit ?? '', referenceLow: String(item?.referenceLow ?? ''), referenceHigh: String(item?.referenceHigh ?? ''), status: item ? 'mapped' : 'needs-review' }) }} value={row.itemCode}><option value="">{locale === 'zh' ? '请选择指标或排除此行' : 'Select an indicator or exclude'}</option>{indicators.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</select><p className="mt-1 max-w-sm break-words text-[var(--ff-text-secondary)]">{row.rawText}</p><p className={`mt-1 ${getLabReviewIssues(row, category).length ? 'text-[var(--ff-critical)]' : 'text-[var(--ff-text-secondary)]'}`}>{reviewStatus(row)}</p></td>
                 <td data-label={locale === 'zh' ? '数值' : 'Value'} className="min-w-28 px-2 py-2">{textField(row, index, 'value', locale === 'zh' ? '数值' : 'Value')}</td>
                 <td data-label={locale === 'zh' ? '单位' : 'Unit'} className="min-w-28 px-2 py-2">{textField(row, index, 'unit', locale === 'zh' ? '单位' : 'Unit')}</td>
                 <td data-label={locale === 'zh' ? '参考下限' : 'Lower limit'} className="min-w-28 px-2 py-2">{textField(row, index, 'referenceLow', locale === 'zh' ? '参考下限' : 'Lower limit')}</td>
@@ -247,16 +244,16 @@ function PatientLabReportImport({ disabled, record, theme, onActiveChange, onSav
       </> : null}
       {duplicate ? <div className="mt-4 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] p-4" role="alert">
         <p className="text-sm">{locale === 'zh' ? `这位患者已有 ${includedRows[0]?.testDate} 的${CATEGORIES.find((entry) => entry.value === category)?.zh}报告。替换会覆盖该批次的原有读数。` : 'This patient already has a report for this category and date. Replacing it overwrites that batch’s readings.'}</p>
-        <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={() => selected && updateDraft(selected.id, { duplicate: false })} type="button">{locale === 'zh' ? '取消替换' : 'Cancel replacement'}</Button><Button variant="outline" disabled={busy || blocked} onClick={() => void save(true)} type="button">{locale === 'zh' ? '确认替换已有批次' : 'Replace existing batch'}</Button></div>
+        <div className="mt-3 flex flex-wrap gap-2"><Button isDisabled={busy} onPress={() => selected && updateDraft(selected.id, { duplicate: false })} type="button">{locale === 'zh' ? '取消替换' : 'Cancel replacement'}</Button><Button isDisabled={busy || blocked} onPress={() => void save(true)} type="button">{locale === 'zh' ? '确认替换已有批次' : 'Replace existing batch'}</Button></div>
       </div> : null}
       {phase !== 'idle' ? <div className="mt-4 flex flex-wrap gap-2">
-        {phase === 'committed' ? <Button variant="outline" disabled={busy} onClick={() => void refreshSavedRecord()} type="button">{locale === 'zh' ? '重试刷新病历' : 'Retry record refresh'}</Button> : <>
-          <Button variant="outline" disabled={busy} onClick={discard} type="button">{locale === 'zh' ? '取消本次上传' : 'Cancel upload'}</Button>
-          {!ocrText && file ? <Button variant="outline" disabled={busy} onClick={() => selected && void recognizeDraft(selected, generationRef.current)} type="button">{locale === 'zh' ? '重试识别' : 'Retry recognition'}</Button> : null}
-          {!duplicate && ocrText ? <Button variant="default" tint="mint" disabled={disabled || busy || blocked} onClick={() => void save()} type="button">{locale === 'zh' ? '确认并保存化验报告' : 'Confirm and save lab report'}</Button> : null}
+        {phase === 'committed' ? <Button isDisabled={busy} onPress={() => void refreshSavedRecord()} type="button">{locale === 'zh' ? '重试刷新病历' : 'Retry record refresh'}</Button> : <>
+          <Button isDisabled={busy} onPress={discard} type="button">{locale === 'zh' ? '取消本次上传' : 'Cancel upload'}</Button>
+          {!ocrText && file ? <Button isDisabled={busy} onPress={() => selected && void recognizeDraft(selected, generationRef.current)} type="button">{locale === 'zh' ? '重试识别' : 'Retry recognition'}</Button> : null}
+          {!duplicate && ocrText ? <Button tint="#879D96" isDisabled={disabled || busy || blocked} onPress={() => void save()} type="button">{locale === 'zh' ? '确认并保存化验报告' : 'Confirm and save lab report'}</Button> : null}
         </>}
       </div> : null}
-    </ActionSurface>
+    </Card>
   )
 }
 
