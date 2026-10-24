@@ -1,0 +1,21 @@
+/* Review composition. Input surfaces, focus, actions and glass remain in Pearl. */
+.review-sheet { padding:26px; }
+.review-sheet>section+section { border-top:1px solid var(--border); margin-top:24px; padding-top:24px; }
+.review-sheet h2 { margin-bottom:12px; }
+.review-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:4px 20px; }
+.review-cell.button { display:flex; width:100%; min-width:0; min-height:72px; padding:12px 0; border:0; border-bottom:1px solid var(--border); border-radius:0; text-align:left; align-items:flex-start; justify-content:space-between; white-space:normal; box-shadow:none; background:none; }
+.review-cell-content { display:flex; flex:1; min-width:0; flex-direction:column; gap:7px; }
+.review-cell-label { color:var(--muted); font-size:14px; font-weight:400; }
+.review-cell-value { white-space:pre-wrap; overflow-wrap:anywhere; font-size:16px; line-height:1.8; font-weight:400; }
+.review-edit-icon { flex-shrink:0; margin-top:3px; color:var(--muted); }
+.review-cell[data-missing] .review-cell-value,.review-missing { color:var(--amber); }
+.review-cell.button[data-disabled] { opacity:1; }
+.review-field-editor { min-width:0; padding:12px 0; }
+.review-field-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:10px; }
+.review-label-hidden>label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.review-completeness { margin:0 0 18px; font-size:14px; color:var(--amber); }
+.review-labs { overflow-x:auto; margin-top:16px; }
+.review-labs table { width:100%; border-collapse:collapse; font-size:14px; }
+.review-labs th,.review-labs td { padding:12px 8px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
+.review-labs th { font-weight:500; }
+@media(max-width:700px) { .review-sheet { padding:20px; } .review-fields { grid-template-columns:1fr; } }

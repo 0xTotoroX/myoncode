@@ -1,0 +1,31 @@
+/* Input and review composition; no alternate palette or glass implementation. */
+.intake-drop { min-width:0; outline:none; border-radius:var(--radius-card); }
+.intake-drop[data-drop-target] { outline:2px solid var(--accent); outline-offset:4px; }
+.intake-composer { padding:0; overflow:hidden; }
+.intake-text>label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.intake-text textarea { min-height:220px; padding:24px; border:0; background:transparent; resize:vertical; box-shadow:none; line-height:1.85; border-radius:0; }
+.intake-composer:focus-within { outline:2px solid var(--accent); outline-offset:3px; }
+.intake-link { display:inline-flex; gap:8px; min-height:44px; align-items:center; padding:8px 0; text-decoration:none; color:var(--accent); }
+.workspace-intake { max-width:840px; margin:0 auto; }
+.workspace-review { container-type:inline-size; container-name:review; }
+.workspace-review-tabs { display:flex; gap:8px; margin-bottom:20px; }
+.workspace-review-grid { display:grid; gap:24px; }
+.workspace-review-pane[data-active=false] { display:none; }
+.workspace-review-source { min-width:0; }
+.workspace-review-source pre { background:var(--surface-reading); }
+.workspace-review-actions { display:flex; flex-wrap:wrap; gap:12px; padding:24px 0 8px; }
+@container review (min-width:860px) {
+ .workspace-review-tabs { display:none; }
+ .workspace-review-grid { grid-template-columns:minmax(270px,.8fr) minmax(0,1.2fr); align-items:start; }
+ .workspace-review-pane[data-active=false] { display:block; }
+ .workspace-review-source { position:sticky; top:20px; max-height:calc(100dvh - 40px); overflow:auto; }
+}
+@media(max-width:700px) {
+ .intake-text textarea { padding:20px; min-height:200px; }
+ .workspace-review-actions>.button:first-child { flex:1; }
+}
+
+.review-source-content h2 { margin-bottom:18px; }
+.review-source-content pre { padding:20px; border-radius:var(--radius-field); font-family:var(--font-sans); white-space:pre-wrap; overflow-wrap:anywhere; font-size:16px; line-height:1.85; }
+.review-source-content summary { min-height:44px; padding:12px 0; cursor:pointer; }
+.review-source-filename { margin-bottom:16px; font-size:14px; color:var(--muted); overflow-wrap:anywhere; }

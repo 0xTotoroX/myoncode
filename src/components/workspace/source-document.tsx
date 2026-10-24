@@ -87,10 +87,11 @@ function FilePreview({ file }: { file: File }) {
   </div>
 }
 
-export function SourceDocument({ file, text, initiallyOpen = false }: { file?: File | null; text?: string | null; initiallyOpen?: boolean }) {
+export function SourceDocument({ file, text, initiallyOpen = false, inline = false }: { file?: File | null; text?: string | null; initiallyOpen?: boolean; inline?: boolean }) {
   const { locale } = useLocale()
   const [open, setOpen] = useState(initiallyOpen)
   if (!file && !text) return null
+  if (inline) return <section className="review-source-content"><h2>{locale === 'zh' ? '原始资料' : 'Source'}</h2>{file && <><p className="review-source-filename">{file.name}</p><FilePreview file={file}/></>}{text && (file && /^(image\/|application\/pdf)/.test(file.type) ? <details><summary>{locale === 'zh' ? '识别文字' : 'Recognized text'}</summary><pre>{text}</pre></details> : <pre>{text}</pre>)}</section>
   return <details className="ff-source-document" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary className="flex min-h-12 cursor-pointer items-center gap-3 py-3 text-sm"><FileText aria-hidden="true" size={18} /><span className="min-w-0 flex-1 break-words">{locale === 'zh' ? '查看原文' : 'View source'}{file ? ` · ${file.name}` : ''}</span></summary>
     {open ? <div className="space-y-3 pb-4">{file ? <FilePreview file={file} /> : null}{text ? <details open={!file || !/^(image\/|application\/pdf)/.test(file.type)}><summary className="min-h-11 cursor-pointer py-3 text-sm">{locale === 'zh' ? '识别文字' : 'Recognized text'}</summary><pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--ff-surface-panel)] p-4 font-[var(--ff-font-ui)] text-base leading-7">{text}</pre></details> : null}</div> : null}

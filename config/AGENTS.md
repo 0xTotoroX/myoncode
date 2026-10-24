@@ -5,7 +5,7 @@
 
 成员清单
 dependency-policy.json: 统一依赖职责、宿主与当前/按需状态；正式和两个 Demo 共用，不在检查器硬编码库名。
-vite.config.ts: Web 开发、生产构建、Vitest 与 PWA 清单；root、别名、环境文件和输出均以项目根定位，保留 SHA-256 缓存版本和 archive 测试排除。
+vite.config.ts: Web 开发、生产构建、Vitest 与 PWA 清单；root、别名、环境文件和输出均以项目根定位，保留 SHA-256 缓存版本和 archive 测试排除；React/RAC去重，Query/RHF等共享运行依赖显式预打包，避免懒路由首次进入重建依赖图。
 pdfjs-assets.ts: 开发和构建提供 PDF.js 同源 CMap、标准字体和图像解码资源。
 edgeone-middleware.ts: 根据公开构建资产生成腾讯云中间件，保留缺失资源/API 的 404/no-store，通过同步 next 控制响应仅为真实 assets/icons 的 GET/HEAD 设置长期缓存，其余公开请求再验证。
 edgeone-middleware.test.ts: 同步控制 Response 验证 404/no-store、真实静态读取长期缓存、公开文件/登录透传及部署头的缓存归属。

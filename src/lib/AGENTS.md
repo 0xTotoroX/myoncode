@@ -65,5 +65,7 @@ file-size-contract.test.ts: src、functions、supabase 中源码文件的 800 �
 边界: 页面组合数据和动作，不重复实现存储/权限协议。Demo、账户会话与真实服务保持隔离。
 
 patient-context.tsx: 同一账号/演示会话的当前患者记忆，深链接优先；不写浏览器存储，跨账号卸载。
+product-queries.tsx: 每个产品会话独立的Query缓存，仅存已保存事实；按模式/账号/患者/资源隔离并在保存后失效，草稿仍属原控制器。
+product-queries.dom.test.tsx: 患者/账号迟到结果隔离，以及显式保存后才刷新缓存的生命周期回归。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md。

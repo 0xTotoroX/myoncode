@@ -129,7 +129,7 @@ describe('WorkspacePage report shell', () => {
   it('offers supported report uploads and the input length limit', () => {
     const markup = renderWorkspace('light')
 
-    expect(markup).toContain('id="patient-history-input"')
+    expect(markup).toContain('<textarea')
     expect(markup).toContain('maxLength="8000"')
     expect(markup).toContain('上传病历 / 检验报告')
     expect(markup).toContain('type="file"')
@@ -259,7 +259,8 @@ describe('WorkspacePage report shell', () => {
 
     expect(markup).toContain('AC方案4次、放疗25+5；依西美坦+亮丙')
     expect(markup).toContain('阿贝西利+氟维司群+亮丙瑞林+地舒单抗')
-    expect(markup).toContain('2022-10 → 2023-05')
+    expect(markup).toContain('2022-10')
+    expect(markup).toContain('2023-05')
     expect(markup).toContain('哌柏西利+氟维司群+亮丙瑞林+地舒单抗')
     expect(markup).not.toContain('初发治疗（可选）')
     expect(markup).not.toContain('3L 治疗线')
@@ -287,7 +288,8 @@ describe('WorkspacePage report shell', () => {
     expect(markup).not.toContain('张三')
     expect(markup).not.toContain('56 岁')
     expect(markup).not.toContain('>女<')
-    expect(markup).toContain('等待病程节点')
+    expect(markup).toContain('data-editable-field="initialOnset.treatment"')
+    expect(markup).toContain('data-missing="true"')
     expect(markup).not.toContain('>待</div>')
     expect(markup).not.toContain('>草稿</span>')
     expect(markup).not.toContain('border-dotted')

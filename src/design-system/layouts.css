@@ -70,5 +70,5 @@
   .pearl-shell[data-keyboard-open] .pearl-mobile-dock { visibility:hidden; pointer-events:none; }
   .pearl-topbar { margin-top:max(12px,env(safe-area-inset-top)); }
 }
-.mobile-nav[data-inactive]:before { opacity:0; }
+.mobile-nav[data-inactive]:before,.glass-navigation[data-inactive]:before { opacity:0; }
 

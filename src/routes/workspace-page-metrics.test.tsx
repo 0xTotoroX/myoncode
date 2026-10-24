@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 react-dom/server 的静态渲染，依赖 LocaleProvider，依赖 workspace 的 ExtractionComposer 与 ReportPreviewFrame。
- * [OUTPUT]: 对外提供已有病历编辑/新病历提取分流、工作台姓名/性别/年龄/身高/体重展示、BMI/患者类型标签隐藏、Dense Clinical Ledger 预览、诊断日期前置、紧凑治疗时间线、最新检测摘要与预览提示条显隐回归测试。
- * [POS]: routes 的工作区局部合同测试，承接 workspace-page.test.tsx 的人口学指标、模式分流、ledger 预览和预览提示条断言，保持主测试文件不越过 800 行结构门禁。
+ * [OUTPUT]: 对外提供已有病历编辑/新病历提取分流、工作台姓名/性别/年龄/身高/体重展示、BMI/患者类型标签隐藏、Pearl 分阶段核对、诊断日期前置、紧凑治疗时间线、最新检测摘要与预览提示条显隐回归测试。
+ * [POS]: routes 的工作区局部合同测试，承接 workspace-page.test.tsx 的人口学指标、模式分流、分阶段核对和预览提示条断言，保持主测试文件不越过 800 行结构门禁。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -126,7 +126,7 @@ describe('WorkspacePage metrics and record mode contracts', () => {
     expect(markup).not.toContain('Non-Advanced')
   })
 
-  it('renders the preview basic fields as a dense clinical ledger with subtle missing markers', () => {
+  it('keeps missing clinical values identifiable and editable', () => {
     const record: PatientRecord = {
       basicInfo: { age: 63, height: 168, weight: 62 },
       treatmentLines: [],
@@ -146,14 +146,11 @@ describe('WorkspacePage metrics and record mode contracts', () => {
       </LocaleProvider>,
     )
 
-    expect(markup).toContain('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5')
-    expect(markup).toContain('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')
-    expect(markup).toContain('data-ledger-missing-bar="true"')
-    expect(markup).toContain('border-b')
-    expect(markup).toContain('border-r')
-    expect(markup).toContain('border-[var(--ff-border-default)]')
-    expect(markup).not.toContain('min-h-[64px]')
-    expect(markup).not.toContain('bg-[var(--ff-surface-warning)]')
+    expect(markup).toContain('data-editable-field="basicInfo.tumorType"')
+    expect(markup).toContain('data-editable-field="basicInfo.stage"')
+    expect(markup).toContain('data-editable-field="initialOnset.treatment"')
+    expect(markup).toContain('data-missing="true"')
+    expect(markup).toContain('待补充')
   })
 
   it('keeps every preview identity and evidence field editable and moves other information into clinical notes', () => {
@@ -198,7 +195,7 @@ describe('WorkspacePage metrics and record mode contracts', () => {
     expect(markup).not.toContain('>其他信息<')
   })
 
-  it('shows only the latest genetic and immunohistochemistry results in the summary and moves older tests below notes', () => {
+  it('keeps all genetic and immunohistochemistry results attached to their stages', () => {
     const record: PatientRecord = {
       basicInfo: {
         tumorType: '肺癌',
@@ -239,17 +236,13 @@ describe('WorkspacePage metrics and record mode contracts', () => {
       </LocaleProvider>,
     )
 
-    expect(markup).toContain('基因检测（最新）')
-    expect(markup).toContain('免疫组化（最新）')
+    expect(markup).toContain('aria-label="初发治疗"')
+    expect(markup).toContain('aria-label="第 1 线"')
+    expect(markup).toContain('aria-label="第 2 线"')
     expect(markup).toContain('data-editable-field="treatmentLine.2.geneticTest"')
     expect(markup).toContain('data-editable-field="treatmentLine.2.immunohistochemistry"')
     expect(markup).toContain('2024 组织 NGS：MET 扩增')
     expect(markup).toContain('2024 IHC：PD-L1 50%')
-    expect(markup).toContain('既往检测历史')
-    expect(markup).toContain('基因检测 · 初发')
-    expect(markup).toContain('基因检测 · 1L 治疗线')
-    expect(markup).toContain('免疫组化 · 初发')
-    expect(markup).toContain('免疫组化 · 1L 治疗线')
     expect(markup).toContain('2021 组织 NGS：EGFR 19del')
     expect(markup).toContain('2023 IHC：PD-L1 10%')
   })
@@ -296,7 +289,7 @@ describe('WorkspacePage metrics and record mode contracts', () => {
     )
   })
 
-  it('renders treatment history as a compact clinical course track', () => {
+  it('renders all treatment periods and regimens without truncation', () => {
     const record: PatientRecord = {
       initialOnset: {
         treatment: '同步放化疗',
@@ -331,13 +324,14 @@ describe('WorkspacePage metrics and record mode contracts', () => {
       </LocaleProvider>,
     )
 
-    expect(markup).toContain('data-preview-timeline="clinical-course"')
+    expect(markup).toContain('data-editable-field="treatmentLine.1.startDate"')
+    expect(markup).toContain('data-editable-field="treatmentLine.1.endDate"')
     expect(markup).toContain('初发治疗')
     expect(markup).toContain('2022-01-10')
-    expect(markup).toContain('1L 治疗线')
-    expect(markup).toContain('2023-02-01 → 2024-03-01')
-    expect(markup).toContain('2L 治疗线')
-    expect(markup).toContain('2024-04-01 起')
+    expect(markup).toContain('第 1 线')
+    expect(markup).toContain('2023-02-01')
+    expect(markup).toContain('第 2 线')
+    expect(markup).toContain('2024-04-01')
     expect(markup).toContain('同步放化疗')
     expect(markup).toContain('培美曲塞+卡铂')
     expect(markup).not.toContain('暂无治疗线内容')

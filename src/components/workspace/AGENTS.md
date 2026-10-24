@@ -9,12 +9,13 @@ follow-up-panel.tsx: 追问输入和提交；处理期间禁用重复请求，�
 llm-provider-settings-panel.tsx: 由 /models 承载的 BYOK 配置面板；保存、脱敏读取、系统恢复与连接测试通过 settings client，Demo 只保存非敏感预览状态。
 llm-provider-settings-panel.test.ts: 模型设置字段显隐合同测试，约束系统内置无第二行、API 自提供显示 Provider/API Key/模型名、自定义显示 Base URL/API Key/模型名且 URL 在前，并渲染 DeepSeek 服务测试入口
 report-preview-frame.tsx: 平面草稿预览，组合基本信息、完整治疗经过、分阶段检测、备注与真实缺失提示；保留正式病历入口及 setReportRef。
-report-preview-field.tsx: 字段阅读/编辑和保存/取消；处理期间锁住输入和提交。
+report-preview-field.tsx: Pearl字段阅读/编辑；RHF/Zod保留草稿、数值校验和焦点，保存委托既有控制器，处理期间锁住输入和重复提交。
 report-preview-field.dom.test.tsx: 字段提交、取消和异步锁定行为回归。
 
 法则: feature 层承载任务内容，展示结构由 Pearl 统一；输入、提取、核对和导出按新流程组合，模型设置与完整病历导出仍可达。/app 等旧地址作为兼容入口，不固定页面分工。
 
 edit-review.tsx: 展示自然语言修改前后的字段值及阶段，确认/放弃由工作台动作执行。
 source-document.tsx: 图片/PDF 分页缩放与文字核对；按需加载 PDF.js，关闭/切换释放资源，手机原文弹层保留焦点返回。
+intake.css · review.css: 上传、原文对照和分阶段核对的内容排列；小屏原文/字段切换保留挂载和未提交值，颜色与材质消费Pearl变量。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。

@@ -43,9 +43,13 @@ export default defineConfig({
   root: projectRoot,
   plugins: [react(), tailwindcss(), pdfjsAssets(), ...sourceDistribution(projectRoot), precacheBuildAssets()],
   resolve: {
+    dedupe: ['react', 'react-dom', 'react-aria-components'],
     alias: {
       '@': path.join(projectRoot, 'src'),
     },
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-aria-components', '@tanstack/react-query', 'react-hook-form', '@hookform/resolvers/zod', 'zod', 'recharts'],
   },
   test: {
     exclude: [...configDefaults.exclude, 'archive/**'],

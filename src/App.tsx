@@ -23,6 +23,7 @@ import { ThemeProvider } from '@/lib/theme'
 import { getOAuthCallbackErrorMessage } from '@/routes/auth-callback-page.logic'
 
 import { PatientContextProvider } from '@/lib/patient-context'
+import { ProductQueriesProvider } from '@/lib/product-queries'
 import { WorkspaceSessionProvider } from '@/lib/workspace/session'
 
 const HomePage = lazy(() => import('@/routes/home-page').then((module) => ({ default: module.HomePage })))
@@ -47,7 +48,7 @@ function AppBootScreen() {
 }
 
 function ProductSession({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
-  return enabled ? <PatientContextProvider><WorkspaceSessionProvider><RouteErrorBoundary>{children}</RouteErrorBoundary></WorkspaceSessionProvider></PatientContextProvider> : <RouteErrorBoundary>{children}</RouteErrorBoundary>
+  return enabled ? <ProductQueriesProvider><PatientContextProvider><WorkspaceSessionProvider><RouteErrorBoundary>{children}</RouteErrorBoundary></WorkspaceSessionProvider></PatientContextProvider></ProductQueriesProvider> : <RouteErrorBoundary>{children}</RouteErrorBoundary>
 }
 
 function getUserLabel(locale: 'zh' | 'en', isAnonymous: boolean, email?: string | null) {

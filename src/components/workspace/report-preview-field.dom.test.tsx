@@ -5,7 +5,7 @@
  * [POS]: 工作台预览字段的可访问性与写入互斥检查。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部与所属 AGENTS.md。
  */
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { LocaleProvider } from '@/lib/locale'
 import { EditableCell } from './report-preview-field'
@@ -22,7 +22,17 @@ function field(onCommitField = vi.fn(), disabled = false) {
 }
 
 describe('preview field editing', () => {
-  it('associates the label with the multiline input and saves the complete text', () => {
+  it('keeps an invalid numeric correction visible instead of silently clearing the saved value', async () => {
+    const commit = vi.fn()
+    render(<LocaleProvider persist={false}><EditableCell disabled={false} label="身高" value="168 cm" editValue="168" target={{ section:'basicInfo', field:'height' }} onCommitField={commit}/></LocaleProvider>)
+    fireEvent.click(screen.getByRole('button', { name:/身高/ }))
+    fireEvent.change(screen.getByRole('textbox', { name:'身高' }), { target:{ value:'abc' } })
+    fireEvent.click(screen.getByRole('button', { name:'保存' }))
+    await screen.findByText('请填写数值，或留空')
+    expect(commit).not.toHaveBeenCalled()
+    expect((screen.getByRole('textbox', { name:'身高' }) as HTMLInputElement).value).toBe('abc')
+  })
+  it('associates the label with the multiline input and saves the complete text', async () => {
     const onCommit = vi.fn()
     render(field(onCommit))
     fireEvent.click(screen.getByRole('button', { name: /临床备注/ }))
@@ -32,7 +42,7 @@ describe('preview field editing', () => {
     const revised = `${initialNote}\n${'很长的合成备注。'.repeat(40)}`
     fireEvent.change(input, { target: { value: revised } })
     fireEvent.click(screen.getByRole('button', { name: '保存' }))
-    expect(onCommit).toHaveBeenCalledExactlyOnceWith(target, revised)
+    await waitFor(() => expect(onCommit).toHaveBeenCalledExactlyOnceWith(target, revised))
     expect(screen.queryByRole('textbox')).toBeNull()
   })
 
@@ -47,7 +57,7 @@ describe('preview field editing', () => {
     expect((screen.getByRole('textbox', { name: '临床备注' }) as HTMLTextAreaElement).value).toBe(initialNote)
   })
 
-  it('blocks a form already open when extraction or saving locks editing', () => {
+  it('blocks a form already open when extraction or saving locks editing', async () => {
     const onCommit = vi.fn()
     const view = render(field(onCommit))
     fireEvent.click(screen.getByRole('button', { name: /临床备注/ }))
@@ -60,6 +70,6 @@ describe('preview field editing', () => {
     expect(onCommit).not.toHaveBeenCalled()
     view.rerender(field(onCommit, false))
     fireEvent.click(screen.getByRole('button', { name: '保存' }))
-    expect(onCommit).toHaveBeenCalledExactlyOnceWith(target, '等待解锁的草稿')
+    await waitFor(() => expect(onCommit).toHaveBeenCalledExactlyOnceWith(target, '等待解锁的草稿'))
   })
 })

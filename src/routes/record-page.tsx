@@ -21,6 +21,7 @@ import { useLocale } from '@/lib/locale'
 import { getOnlineRequiredMessage, isOnlineRequiredError } from '@/lib/network-status'
 import { createRecordEditQueue } from '@/lib/records/record-edit-queue'
 import { persistPatientRecord } from '@/lib/records/patient-record-storage'
+import { useInvalidateSavedPatient } from '@/lib/product-queries'
 import { type PatientRecordEdit } from '@/lib/records/record-editing'
 import { createRecordShare, listRecordShares, revokeRecordShare, type RecordShare } from '@/lib/records/record-sharing'
 import { usePageExitGuard } from '@/lib/workspace/session'
@@ -112,6 +113,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
   const paperAccent = deriveAccentStops(accent, 'light')
   const recordRef = useRef<HTMLDivElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
+  const invalidateSaved = useInvalidateSavedPatient()
   const [exportPreview, setExportPreview] = useState<{ record: PatientRecord; analysis: ClinicalAnalysisResult | null } | null>(null)
   const exportBusyRef = useRef(false)
   const actionScope = useRef(Symbol())
@@ -325,6 +327,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
         if (editVersionsRef.current.get(key) === operation) failedEditsRef.current.delete(key)
       }
       setEditableRecord(persistedRecord)
+      if (persistedRecord.id) invalidateSaved(persistedRecord.id)
       setSaveState({ error: failedEditsRef.current.size ? (locale === 'zh' ? '还有修改未保存，请重试。' : 'Some changes remain unsaved. Please retry.') : null, status: queue.pending ? 'saving' : failedEditsRef.current.size ? 'error' : 'saved' })
     } catch (error) {
       if (editQueueRef.current !== queue) return
