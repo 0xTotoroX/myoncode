@@ -6,7 +6,7 @@ app-shell.tsx: 共享壳层入口，只导出 ClinicalTopBar 与 ArchiveSideNav�
 analytics/: 实验室趋势统计展示组件目录，承载全产品 Demo 指标/AI 预览数据、分类指标索引、折线图、等价表格与监测面板；上传入口归 /add
 background-music-toggle.tsx: 全局背景音乐共享控件，消费 BackgroundAudioProvider 状态并以可访问标签表达播放、暂停、拦截、不可用、当前曲目、上一首/下一首、control press、紧凑顶栏直接切换、hover 播放器弹层与按钮到弹层桥接层
 background-music-toggle.test.tsx: 背景音乐控制入口回归测试，约束登录页工具区与 账户菜单共用同一音乐开关、曲目标题、切歌语义、暂停文案、紧凑顶栏直接切换、hover 弹层触发与桥接层合同
-login/: 简短产品介绍与直接认证表单，保留模式、受支持渠道、主题/语言/音乐和公开说明；旧八章叙事、弹层与 WebGL 已归档。登录页不提供 Demo CTA
+login/: 当前为简短产品介绍与直接认证表单，保留模式、受支持渠道、主题/语言/音乐和公开说明；旧八章叙事、弹层与 WebGL 已归档。Demo 入口位置由当前设计决定，不固化在此地图
 login-page-view.tsx: 登录页稳定 facade，继续导出 LoginPageView 与 AuthMode/AuthMethod/AuthFeedback/LoginPageViewProps，内部转交 components/login 实现
 login-page-view.test.tsx: 单一表单、认证模式、可用渠道和公共隐私/许可内容；具体认证由 DOM 与路由行为测试覆盖
 privacy-gate.tsx: 首次使用隐私门控层，负责 localStorage 确认状态、独立隐私页放行与可滚动全屏阻塞弹层；确认之前也可获取源码许可

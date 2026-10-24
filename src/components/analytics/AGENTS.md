@@ -17,6 +17,6 @@ lab-analytics-dashboard.test.tsx: 摘要、趋势/等价表格、监测、真实
 lab-analytics-interactions.test.tsx: 真实 React 交互回归，覆盖监测回选、分类清除高亮、搜索、日期定位、实际年份范围、拖动误选保护和患者上传链接。
 lab-chart-export.test.ts: 导出独立 SVG 的连续上涨状态色、坐标轴恢复和原图不变回归。
 
-法则: /analytics 做只读展示，/app 做输入；OCR、归一化、计算与 Supabase 写入必须留在 lib 边界。不以隐藏单位、日期或临床说明换取视觉简化。
+法则: 此处承担只读指标展示，输入入口当前为 /add；页面和路由可按新设计重组，保留患者上下文及旧深链接兼容。OCR、归一化、计算与 Supabase 写入留在 lib 边界。不以隐藏单位、日期或临床说明换取视觉简化。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md。

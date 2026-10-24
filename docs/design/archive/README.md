@@ -6,6 +6,7 @@
 
 | 历史资料 | 位置 | 说明 |
 | --- | --- | --- |
+| 2026-10-24 RSI 与规则清理 | [核对记录与原文](2026-10-24-rsi-rule-cleanup/README.md) | 清理前的设计/地图快照；记录旧限制、保留行为及当前品牌来源，快照不是活动规则 |
 | 2026-10-24 旧约束清理与归档 | [旧约束总索引](2026-10-24-superseded-constraints/README.md) | 原 current 输入、旧视觉合同、重构阶段与原文快照；当前结构可重新规划 |
 | A v1.1 评审 | [规范](saas-review/DESIGN-SYSTEM.md) · [交互评审板](saas-review/index.html) · [概念页](saas-review/concepts/index.html) | 2026-10-02 新稿及后续修改，属于真实历史候选，本轮不继续强制选 A/B |
 | B 与 A/B 对比 | [评审](ab-review/MyOncode-review.html) · [离线 Demo](ab-review/MyOncode-demo.html) · [B 原稿](ab-review/CLAUDE-DESIGN.md) | 复制四份既有交付作集中查阅，外部原件保持不变；全部为虚构演示 |

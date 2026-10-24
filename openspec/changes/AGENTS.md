@@ -22,13 +22,13 @@ archive/2026-10-24-superseded-calm-record-reading-surface/: 原方案和历史�
 archive/2026-10-24-superseded-refine-product-motion-feedback/: 原方案和历史验收原文；已被整体重规划取代，未重新应用旧视觉delta。
 archive/2026-10-24-superseded-remove-private-origin-story-content/: 原方案和历史验收原文；已被整体重规划取代，未重新应用旧视觉delta。
 
-archive/2026-10-02-harden-record-integrity-and-simplify/: 已完成并归档的病历/报告事务、授权码分享、配额、状态修复、代码精简及独立设计交付；当前行为见 record-integrity baseline，新视觉仍待确认。
+archive/2026-10-02-harden-record-integrity-and-simplify/: 已完成并归档的病历/报告事务、授权码分享、配额、状态修复、代码精简及独立设计交付；当前行为见 record-integrity baseline，当前视觉决定见根 DESIGN.md，不沿用当时待确认状态。
 archive/2026-10-02-superseded-refresh-product-visual-system-v4/: 废弃 V4 候选的历史证据；未应用其 delta，预览代码已移除。
 archive/: 已归档 OpenSpec 变更集合，保存历史 proposal/design/spec/tasks 作为 rationale，不作为当前 baseline 直接入口
 archive/2026-05-16-add-capacitor-mobile-shell/: 已归档 Capacitor 移动壳合同，定义 iOS/Android 外壳、平台工程配置、WebView 隐私边界、移动构建脚本、native 检查受限记录与商店发布延后语义
 archive/2026-05-16-add-cross-platform-pwa-foundation/: 已归档 PWA foundation 合同，定义 Web-first 跨平台入口、manifest、隐私优先 service worker、离线/弱网边界、移动 installed shell 适配与平台验证矩阵；归档时仍保留 6 个真机 installed PWA 验证任务 warning
 archive/2026-05-16-add-clinical-ai-analysis/: 已归档 P0 合同，定义 /record/:id 非诊断 AI 辅助分析、PatientRecord + lab_results 输入、llm-proxy 调用边界、schema 校验、失败态和免责声明
-archive/2026-05-16-add-lab-analytics-page/: 已归档统计页合同，定义 /app 实验室报告输入、/analytics/:id 与 /analytics/demo 实验室统计页、Supabase lab_report_batches / lab_results 扩展与 V3 深色临床控制塔视觉基准
+archive/2026-05-16-add-lab-analytics-page/: 已归档统计页合同，记录当时 /app 输入、/analytics/:id 与 /analytics/demo 展示、Supabase lab_report_batches / lab_results 扩展及历史 V3 视觉基准；旧路由分工和视觉不约束新设计
 archive/2026-05-16-add-secure-record-sharing/: 已归档 P0 合同，定义单份病历只读分享、授权码 hash、过期撤销、分享只读路由与 record_shares 权限边界
 archive/2026-05-16-make-demo-mode-cover-full-product/: 已归档 Demo 合同，定义公开 /demo 全产品演示、统一 Demo 病历/指标、静态 AI/分享预览、真实工作区空白态与 Demo 导航 fallback
 archive/2026-05-16-restore-minimal-timeline-table-view/: 已归档 P0 合同，定义 /record/:id 极简 TimelineTable 视图回归、三视图切换、复用 PatientRecord 与导出不劫持边界

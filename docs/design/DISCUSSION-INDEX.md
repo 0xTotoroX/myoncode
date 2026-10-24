@@ -4,7 +4,7 @@
 
 ## 当前接续（2026-10-24）
 
-[结构方案](PRODUCT-STRUCTURE-PROPOSAL.md)已采纳并完成本地接入；[迁移清单与证据](INTEGRATION.md)是本轮唯一实施入口，[依赖取舍与待定事项](DECISIONS-2026-10-24.md)集中记录最后交给用户的决定。v0.6 的颜色、薄玻璃与 Dock 延续，图标暂停；旧布局和视觉约束见[归档](archive/2026-10-24-superseded-constraints/README.md)。下文保留早期讨论和来源，不恢复已失效限制。
+[结构方案](PRODUCT-STRUCTURE-PROPOSAL.md)的此前正式 Web 本地实施见[迁移记录](INTEGRATION.md)与[阶段取舍](DECISIONS-2026-10-24.md)。当前唯一入口是根 [DESIGN.md](../../DESIGN.md)：Pearl 在独立 Demo 验证，保留中性底色、低饱和玻璃与 Dock，补齐柔白底面及 RSI；品牌已选定 `unicorn-sign`，正式资源尚未替换。本轮旧约束核对与原文见[清理记录](archive/2026-10-24-rsi-rule-cleanup/README.md)。下文保留早期讨论和来源，不恢复已失效限制。
 
 ## 接续入口与读取范围
 

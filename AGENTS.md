@@ -8,12 +8,20 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Radix/shadcn + Supabase Auth/Po
 - 面向肿瘤患者与家属的全程治疗信息管理，核心闭环为文字/报告输入 → AI/OCR 提取 → 人工复核 → 病历持久化 → 时间线、指标、症状、随访 → 受控分享与导出。基因变异和信号通路解读仍是未来能力。
 - 17 项功能及实现/验收缺口以 [SaaS 验收表](docs/products/saas-acceptance.md)为准；不通过删功能或降低标准精简代码。本地测试、开发环境、生产服务分别验收。
 - 最新用户指令优先于文档快照。产品名及域名见 [命名记录](docs/products/product-naming.md)，部署与微信入口见 [国内上线评估](docs/products/domestic-launch.md)；不得把候选品牌或未来能力视为已上线。
-- 设计入口为根 [DESIGN.md](DESIGN.md)：2026-10-24 用户已采纳从内容和任务出发的[全产品结构](docs/design/PRODUCT-STRUCTURE-PROPOSAL.md)，授权正式 Web 本地实施；唯一执行与验证清单见[迁移记录](docs/design/INTEGRATION.md)。保留 v0.6 中性底色、低饱和玻璃卡片与 Dock，旧视觉限制集中在 [archive](docs/design/archive/README.md)，不覆盖新方案。图标暂停，不发布；原生、小程序与真实服务分别验收。
+- 设计唯一入口为根 [DESIGN.md](DESIGN.md)，包含 Pearl 的视觉、公共布局、底面、品牌与 RSI 演进规则；依赖职责见 [DEPENDENCIES.md](docs/design/DEPENDENCIES.md)。当前设计在独立 Demo 验证，正式仓库本轮只改文档、不改运行代码、不发布。此前[全产品结构](docs/design/PRODUCT-STRUCTURE-PROPOSAL.md)的正式 Web 本地实施与证据保留在[迁移记录](docs/design/INTEGRATION.md)，不把当时授权当作本轮自动接入许可。品牌已选定 `unicorn-sign`，正式图标资源尚未替换；原生、小程序与真实服务分别验收。
 - 设计原则：避免不必要的二级标签或说明。让布局来传达说明。
 - 已记录的行为合同在 [openspec/specs/AGENTS.md](openspec/specs/AGENTS.md)，活动变更在 [openspec/changes/AGENTS.md](openspec/changes/AGENTS.md)。规范需与当前实现、验收表交叉核对；旧规范不得覆盖最新用户指令，发现差异先明确待同步项，不按旧文档回退有效功能。archive 只作历史依据，不充当执行清单。根文档迁移前的详细基线与既有约定完整保存在 [repository-context.md](docs/architecture/repository-context.md)。
 - 保留有效业务逻辑、数据与后端；前端的信息架构、页面分工、导航和组件可重新规划，不要求逐页套用原结构；成熟版本的独立迁仓与生产切换需要各自验收。不创建第二套长期开发真相，不盲目 checkout/reset 或全局替换。
 
-本轮设计授权覆盖全局“沿用原有主题”等默认维护偏好。下方目录、组件和技术栈描述用于定位现有实现，不要求复刻其布局或保留其文件结构；复用现有业务能力不等于必须复用原展示组件。
+用户已采纳的新设计优先于“沿用原有主题”等默认维护偏好。下方及各级地图的目录、组件、库名和技术栈描述用于定位现有实现，不冻结布局、CSS、文件结构或供应库；正式运行现状不等于新设计约束。旧视觉限制集中在 [archive](docs/design/archive/README.md)，只作历史依据。
+
+## RSI 自进化与规则维护
+
+- 本项目采用基于证据的持续改进：用户重复纠正、实际任务受阻或规则与实现冲突时，先核对当前源码、设计决定和原始证据，区分漏读、未落实、过时、歧义与需求变化。已有要求未执行时修正加载入口或实现，不重复堆“必须”与库名禁令。
+- 项目协作约定在本文件，模块事实在对应 AGENTS.md，设计与演进流程在 [DESIGN.md](DESIGN.md#rsi设计系统如何演进)，依赖取舍在依赖表；可由程序防止的错误优先修代码或有意义的检查。只维护受影响的唯一源及导航，不复制第二份规则，不改全局 Magpie 分发源。
+- 清理失效规定时保留来源快照，撤下活动入口的旧要求；历史 AGENTS、OpenSpec、参考图和 CSS 不可重新覆盖当前决定。内容、服务、隐私、数据和可访问性合同继续有效，不能以清理设计为由删掉行为。
+- 在已有授权内完成修正并做相称验证；记录候选、已采纳、Demo 验证、正式接入与发布的实际阶段。模型能力升级只触发提案和验证，不自动换设计或扩大授权。
+- 以原问题是否减少复发判断改进；本轮仅验证规则一致性时，后续同类任务仍需复核。无效或过宽条款应收窄、合并或移除，不以规则数量增加当作进步。
 
 ## L1 目录地图
 

@@ -6,6 +6,7 @@
 成员清单
 README.md: 全部历史视觉资料的分类入口、原件保留与校验边界。
 relocation-manifest.json: 移动、快照和外部复制的路径/大小/SHA-256记录，保留归档来源提交。
+2026-10-24-rsi-rule-cleanup/: 本次设计与各级 AGENTS 审核记录、修改前文档快照及校验值；快照均使用 .before.md，不作为活动指令，当前 RSI 与品牌决定见根 DESIGN.md。
 2026-10-24-superseded-constraints/: 已失效的视觉/页面约束、原current输入、旧重构阶段与清理原文；独立manifest记录本轮移动和快照，链接退出活动目录的OpenSpec方案。
 saas-review/: A v1.1规范、tokens、HTML评审板、概念稿和截图。
 Image-2/: V1—V4历史图像批次与提示词，含保持忽略的本地QA图片。

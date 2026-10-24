@@ -1,0 +1,208 @@
+{
+  "status": "historical-before-edit-not-active-instructions",
+  "date": "2026-10-24",
+  "formal_head": "96507573f1aa9174f44a3c889b39b959d93a7880",
+  "source_roots": {
+    "formal": "/Users/Totoro/Documents/Projects/myoncode",
+    "pearl": "/Users/Totoro/Documents/Projects/myoncode-interactive-demo",
+    "layout": "/Users/Totoro/Documents/Projects/myoncode-layout-preview"
+  },
+  "entries": [
+    {
+      "source_group": "formal",
+      "source": "DESIGN.md",
+      "snapshot": "formal--DESIGN.before.md",
+      "sha256": "0c6b48f0031d67a48ecae720580bf4536b0810cf252ab3958c49a3fd4ab38631",
+      "bytes": 9520
+    },
+    {
+      "source_group": "formal",
+      "source": "AGENTS.md",
+      "snapshot": "formal--AGENTS.before.md",
+      "sha256": "8ae7db7c0756aaf175e6cf11e1dd312f0d9aa86424cd04a3a9ae5bf6c8d75a04",
+      "bytes": 15359
+    },
+    {
+      "source_group": "formal",
+      "source": "src/AGENTS.md",
+      "snapshot": "formal--src--AGENTS.before.md",
+      "sha256": "9082d91a165924e0c04ee2a30baf8d2a21515258604d1d9a276b7b1787437911",
+      "bytes": 1869
+    },
+    {
+      "source_group": "formal",
+      "source": "src/components/AGENTS.md",
+      "snapshot": "formal--src--components--AGENTS.before.md",
+      "sha256": "b7cbc76f8313e33b5066aafafb8ae35051a3287c99597de843868cba012737ce",
+      "bytes": 3654
+    },
+    {
+      "source_group": "formal",
+      "source": "src/components/ui/AGENTS.md",
+      "snapshot": "formal--src--components--ui--AGENTS.before.md",
+      "sha256": "c9aa5b9bdb27a470876d98119c989572de62043af413554002a120a909ef2398",
+      "bytes": 2007
+    },
+    {
+      "source_group": "formal",
+      "source": "src/components/system/AGENTS.md",
+      "snapshot": "formal--src--components--system--AGENTS.before.md",
+      "sha256": "c80cbd17a18b98914bb2a4edc19524299e8244471e9bed3be7acf415fca8f820",
+      "bytes": 2211
+    },
+    {
+      "source_group": "formal",
+      "source": "src/lib/theme/AGENTS.md",
+      "snapshot": "formal--src--lib--theme--AGENTS.before.md",
+      "sha256": "195738fda891ef24c733c3ed006115143d4d96aad99df3aebefdcd5e29835b1f",
+      "bytes": 638
+    },
+    {
+      "source_group": "formal",
+      "source": "src/styles/AGENTS.md",
+      "snapshot": "formal--src--styles--AGENTS.before.md",
+      "sha256": "e117a359b64409b3277f32813a7d43ffd1083cd7ec44ee834f45dbaec8031a18",
+      "bytes": 951
+    },
+    {
+      "source_group": "formal",
+      "source": "src/components/analytics/AGENTS.md",
+      "snapshot": "formal--src--components--analytics--AGENTS.before.md",
+      "sha256": "24d8293ad634abe553a13bd525dad2ee1511e41546db383198c0528072d9959a",
+      "bytes": 2321
+    },
+    {
+      "source_group": "formal",
+      "source": "public/AGENTS.md",
+      "snapshot": "formal--public--AGENTS.before.md",
+      "sha256": "4c64e09be3409e9e792e977f6a1d3393c9f6b33030f0030bb40fb1fcfe1f0cda",
+      "bytes": 2242
+    },
+    {
+      "source_group": "formal",
+      "source": "public/login/AGENTS.md",
+      "snapshot": "formal--public--login--AGENTS.before.md",
+      "sha256": "71b12ee9b3576e54d28164b43676fa8dff16e1193a7caa290e172beb588d98ad",
+      "bytes": 1261
+    },
+    {
+      "source_group": "formal",
+      "source": "openspec/changes/AGENTS.md",
+      "snapshot": "formal--openspec--changes--AGENTS.before.md",
+      "sha256": "9b7b191921ae9bd6eb1f7632a2d9fa4f63eb3d3704ecb7388fa152f5e4c745d1",
+      "bytes": 5238
+    },
+    {
+      "source_group": "formal",
+      "source": "docs/design/AGENTS.md",
+      "snapshot": "formal--docs--design--AGENTS.before.md",
+      "sha256": "444cfefa7453f490a866efc980ce4c5228f0624bedb03b2c5011ac3cfa9d9374",
+      "bytes": 1907
+    },
+    {
+      "source_group": "formal",
+      "source": "docs/design/DEPENDENCIES.md",
+      "snapshot": "formal--docs--design--DEPENDENCIES.before.md",
+      "sha256": "e6ae46fe7e4f75fd83f642021e8277fdb1808523739d39419ce111c084f45ba0",
+      "bytes": 8169
+    },
+    {
+      "source_group": "formal",
+      "source": "docs/design/INTEGRATION.md",
+      "snapshot": "formal--docs--design--INTEGRATION.before.md",
+      "sha256": "a63e5dceed108a71139a626b98246fe20ce859b00424919c65e48ef20035826f",
+      "bytes": 10891
+    },
+    {
+      "source_group": "formal",
+      "source": "docs/design/PRODUCT-STRUCTURE-PROPOSAL.md",
+      "snapshot": "formal--docs--design--PRODUCT-STRUCTURE-PROPOSAL.before.md",
+      "sha256": "f9759214b0fbe8a60594dd6b8cf62d08fedb2e20f83914b3f08ae9a5b781756d",
+      "bytes": 20906
+    },
+    {
+      "source_group": "formal",
+      "source": "docs/design/DISCUSSION-INDEX.md",
+      "snapshot": "formal--docs--design--DISCUSSION-INDEX.before.md",
+      "sha256": "c86381154b631cb6e2914dd6a0b6ddd526146f017b48826b32990efe67deb0a3",
+      "bytes": 17694
+    },
+    {
+      "source_group": "formal",
+      "source": "docs/design/archive/AGENTS.md",
+      "snapshot": "formal--docs--design--archive--AGENTS.before.md",
+      "sha256": "1dcc954201c77026ae0320c8289e165bd2b4d1806c01eb6cb5a4faac12041062",
+      "bytes": 1517
+    },
+    {
+      "source_group": "formal",
+      "source": "docs/design/archive/README.md",
+      "snapshot": "formal--docs--design--archive--README.before.md",
+      "sha256": "c02e23e713fd8ed5679a2c68653f185ca7febdac6f22fa85a476474da614cf63",
+      "bytes": 3227
+    },
+    {
+      "source_group": "pearl",
+      "source": "AGENTS.md",
+      "snapshot": "pearl--AGENTS.before.md",
+      "sha256": "b42cb5411a36043e5d1c1bde9a3e12b60148662e799aa7c14456e9352e5514e4",
+      "bytes": 2683
+    },
+    {
+      "source_group": "pearl",
+      "source": "src/AGENTS.md",
+      "snapshot": "pearl--src--AGENTS.before.md",
+      "sha256": "9eb7ea4ec419b6bbc7e575384b7527c017694a84e6fc04a6c6b6c8d8f50ca1d9",
+      "bytes": 1881
+    },
+    {
+      "source_group": "pearl",
+      "source": "src/design-system/AGENTS.md",
+      "snapshot": "pearl--src--design-system--AGENTS.before.md",
+      "sha256": "a05310ddcb963330235dc2871d1254af6a181d0e45a03c481be4a78668802858",
+      "bytes": 2171
+    },
+    {
+      "source_group": "pearl",
+      "source": "docs/AGENTS.md",
+      "snapshot": "pearl--docs--AGENTS.before.md",
+      "sha256": "159a4885a508d4a6e64f79e957478e24c0d6f6edf0e55ea918ca04fda5473bfb",
+      "bytes": 511
+    },
+    {
+      "source_group": "pearl",
+      "source": "docs/COMPONENTS.md",
+      "snapshot": "pearl--docs--COMPONENTS.before.md",
+      "sha256": "eaec339f6a65814a886298556ece4e9de9eb528ab9c5ef428dae790e6cc7d297",
+      "bytes": 15669
+    },
+    {
+      "source_group": "pearl",
+      "source": "public/brand/AGENTS.md",
+      "snapshot": "pearl--public--brand--AGENTS.before.md",
+      "sha256": "0d3a279df3b0577419098a297b76328413f45d7a0f95cabec6301675313a16f3",
+      "bytes": 2902
+    },
+    {
+      "source_group": "layout",
+      "source": "AGENTS.md",
+      "snapshot": "layout--AGENTS.before.md",
+      "sha256": "fd833c899d1eb5429766acacc0a0227fcfe2e9f6e3dc876e7d29499ff6b5f314",
+      "bytes": 1964
+    },
+    {
+      "source_group": "pearl",
+      "source": "README.md",
+      "snapshot": "pearl--README.before.md",
+      "sha256": "5d37b933fb927a23f96dee2abd9854baf08caab7aaaca4b321d6a717feb07d9d",
+      "bytes": 2058
+    },
+    {
+      "source_group": "pearl",
+      "source": "VALIDATION.md",
+      "snapshot": "pearl--VALIDATION.before.md",
+      "sha256": "83d948f92e1fd8b71cf1c028451944cf32e1c4bf2aca2961e60c41d0570cc304",
+      "bytes": 69387
+    }
+  ]
+}

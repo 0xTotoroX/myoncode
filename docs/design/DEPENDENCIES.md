@@ -9,7 +9,7 @@
 | 视觉与布局 | Pearl 变量、组件 CSS、AppShell / DashboardLayout / MobileDock；控制配色、玻璃与信息层级 | 5188 四页/组件/布局预览及 5190 产品预览共用同一源码；总览无 AI，任务页可三栏，手机玻璃 Dock |
 | 基础交互 | React Aria Components：无预设视觉，适合字段、焦点、键盘、触控、日期与文件交互 | Pearl 控件已使用；不再把正式项目原 Nova/Radix 视为新设计底座的硬约束 |
 | 样式 | CSS 变量 + 组件 CSS；Grid/Flex 负责响应式；Tailwind 仅作已有工具/preflight 辅助 | 不增加另一套主题、CSS-in-JS 或默认组件皮肤；不是每页必须使用 Tailwind |
-| 功能图标 | Lucide：现有覆盖足够，统一线条语言与尺寸 | 两个 Demo 已使用；品牌不属于功能图标选型，继续暂停 |
+| 功能图标 | Lucide：现有覆盖足够，统一线条语言与尺寸 | 两个 Demo 已使用；品牌独立采用 unicorn-sign，来源与接入状态见根 DESIGN.md，不增加功能图标库 |
 | 表单与校验 | React Hook Form + Zod + resolvers：字段编辑、校验与确认分离 | 5188 四页已使用；5190 人工核对接入同一方案。简单搜索、筛选继续局部 state |
 | 已保存数据 | TanStack Query：读取、提交结果与缓存更新统一；不与表单草稿混在同一 state | 两个 Demo 对接纯内存仓库，无后端；关闭无意义的重试/聚焦刷新，刷新页面恢复虚构初始值 |
 | 本地交互状态 | hooks / reducer + 有范围的 Context | 菜单、主题、AI 面板、步骤状态；不让 Query 管弹窗，不让表单状态成为已保存病历 |

@@ -1,6 +1,6 @@
 # 知见 / MyOncode：产品结构与交互方案
 
-状态：2026-10-24 用户已采纳全部方案并授权自主实施，必要决策最后汇总；不发布，图标暂停。实施与验收见 [INTEGRATION.md](INTEGRATION.md)。
+状态：2026-10-24 此方案曾获采纳并用于正式 Web 本地实施，结果见 [INTEGRATION.md](INTEGRATION.md)。后续公共布局、品牌与 RSI 的当前决定以根 [DESIGN.md](../../DESIGN.md) 为准；任务与内容保留，本文的页面结构不是不可调整的模板。当前阶段在独立 Demo 验证，不修改正式运行代码、不发布。
 
 ## 1. 产品围绕什么组织
 
@@ -226,4 +226,4 @@ flowchart TB
 3. 再连通随访、复诊摘要、预览/导出和受控分享。
 4. 最后核对账户、认证、支持、Demo、PWA 和全部 17 项能力，并完善设计系统组件清单。
 
-用户已采纳本方案并授权自主完成正式 Web 本地实施；上述顺序作为验证顺序，实际结果见 [INTEGRATION.md](INTEGRATION.md)。不执行发布，图标继续暂停。旧约束及原文从[归档入口](archive/2026-10-24-superseded-constraints/README.md)查阅。
+用户当时采纳本方案并授权完成正式 Web 本地实施；上述顺序是该阶段的验证顺序，实际结果见 [INTEGRATION.md](INTEGRATION.md)。后续品牌与实施范围以根 DESIGN.md 为准；旧约束及原文从[归档入口](archive/2026-10-24-superseded-constraints/README.md)查阅。
