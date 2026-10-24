@@ -2,6 +2,7 @@
 > L2 | 父级: [AGENTS.md](../../AGENTS.md)
 
 成员清单
+DEPENDENCIES.md: 当前统一依赖职责、准入/退出与独立 Demo/正式实现边界；规则由根 DESIGN.md 链入。
 PRODUCT-STRUCTURE-PROPOSAL.md: 2026-10-24 从用户任务出发的全产品结构与交互提案；覆盖17项能力、手机流程和新增能力边界，已采纳并授权正式 Web 本地实施，不发布。
 archive/: 全部历史视觉资料，含旧设计约束、原current输入、Image-2、Stitch、A评审、Figma、旧产品设计说明及A/B副本；不作为默认输入。
 SOURCE-CHANGES.md: 从仓库提交与本次用户要求追踪品牌、目标、状态和材料依据，不改写历史验收结果。

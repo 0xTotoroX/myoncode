@@ -1,3 +1,5 @@
+> 以下是此前正式 Web 本地实施记录，不是独立 Demo 的当前设计合同。最新统一规则见 [DESIGN.md](../../DESIGN.md) 与 [DEPENDENCIES.md](DEPENDENCIES.md)；本轮设计系统整理未修改正式运行代码。
+
 # 本轮设计与接入取舍
 
 2026-10-24。用户暂时采纳全部方案，授权自主完成本地实施，必须由用户决定的事项集中到最后。实际实施与证据见 [INTEGRATION.md](INTEGRATION.md)。
