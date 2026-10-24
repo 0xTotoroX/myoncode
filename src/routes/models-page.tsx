@@ -4,18 +4,15 @@
  * [POS]: routes 的模型配置页，按 Codex++ 目录协议展示默认模型目录（文字 deepseek-v4-flash / 图像 deepseek-flash），并承载从工作区输入区迁移过来的自带密钥设置面板。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { useDemoSession, useProductPath } from '@/lib/demo-session'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
+import { useProductPath } from '@/lib/demo-session'
 import { Link } from 'react-router-dom'
 
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
-import { MainShell } from '@/components/system/surfaces'
+import { ProductLayout } from '@/components/product/product-layout'
 import { LlmProviderSettingsPanel } from '@/components/workspace/llm-provider-settings-panel'
 import { copy, getCopy } from '@/lib/copy'
 import { useLocale } from '@/lib/locale'
 import { useTheme } from '@/lib/theme'
 import { listVisibleModels } from '@/lib/model-catalog'
-import { shellWideContentClass, sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 
 const DEFAULT_SLUGS = new Set(['deepseek-v4-flash', 'deepseek-flash'])
 
@@ -36,28 +33,18 @@ type ModelsPageProps = {
 
 export function ModelsPage({ isSigningOut, onSignOut, userIsAnonymous, userLabel }: ModelsPageProps) {
   const { locale } = useLocale()
-  const demo = useDemoSession()
   const productPath = useProductPath()
   const { theme } = useTheme()
-  const dark = theme === 'dark'
   const entries = listVisibleModels()
 
   return (
-    <div className={dark ? 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]' : 'ff-light-record-bg min-h-screen text-[var(--ff-text-primary)]'}>
-      <ClinicalTopBar theme={theme} title={getCopy(copy.models.title, locale)} withRail />
-      <ArchiveSideNav
-        dark={dark}
-        isSigningOut={isSigningOut}
-        onSignOut={onSignOut}
-        userIsAnonymous={userIsAnonymous}
-        userLabel={userLabel}
-      />
-      <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
-        <div className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}>
+    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.models.title, locale)}>
+
+        <div className="product-page">
           <div className="text-sm font-medium text-[var(--ff-text-muted)]">
             {getCopy(copy.models.eyebrow, locale)}
           </div>
-          {demo ? <DemoModeBanner /> : null}
+
           <h1 className="mt-1 font-[var(--ff-font-display)] text-3xl font-semibold tracking-tight">{getCopy(copy.models.title, locale)}</h1>
 
           <section className="mt-6 rounded-[var(--ff-radius-lg)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-6">
@@ -113,7 +100,7 @@ export function ModelsPage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
             {getCopy(copy.settings.title, locale)}
           </Link>
         </div>
-      </MainShell>
-    </div>
+
+    </ProductLayout>
   )
 }

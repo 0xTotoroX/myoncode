@@ -9,16 +9,14 @@ import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { useDemoSession } from '@/lib/demo-session'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
+import { ProductLayout } from '@/components/product/product-layout'
 import { ClinicalRecordNav } from '@/components/record/clinical-record-nav'
 import { DeleteRecordButton } from '@/components/record/delete-record-button'
 import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
 import { calendarDateOffset, calendarDaysBetween, isCalendarDate, localCalendarDate } from '@/lib/calendar-date'
-import { MainShell } from '@/components/system/surfaces'
 import { useAsyncResource } from '@/lib/async-resource'
 import { writeClipboardText } from '@/lib/clipboard'
 import { copy, getCopy } from '@/lib/copy'
@@ -27,8 +25,6 @@ import { loadFollowUpVisits } from '@/lib/follow-up-storage'
 import { loadPatientRecordById } from '@/lib/records/patient-record-storage'
 import { type SideEffectRecord, type SideEffectSeverity, deleteSideEffect, createSideEffect, loadSideEffects, updateSideEffect } from '@/lib/side-effect-storage'
 import { usePageExitGuard } from '@/lib/workspace/session'
-import { useTheme } from '@/lib/theme'
-import { shellWideContentClass, sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 
 const SEVERITIES: SideEffectSeverity[] = ['mild', 'moderate', 'severe']
 
@@ -113,9 +109,7 @@ export function SideEffectsPage(props: SideEffectsPageProps) {
 
 function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIsAnonymous, userLabel }: SideEffectsPageProps & { patientId: string }) {
   const { locale } = useLocale()
-  const { theme } = useTheme()
   const demo = useDemoSession()
-  const dark = theme === 'dark'
   const recordResource = useAsyncResource(() => (demo ? demo.session.loadRecord : loadPatientRecordById)(id), [id])
   const effectsResource = useAsyncResource(() => (demo ? demo.session.loadSymptoms : loadSideEffects)(id), [id])
   const visitsResource = useAsyncResource(() => (demo ? demo.session.loadVisits : loadFollowUpVisits)(id), [id])
@@ -315,14 +309,11 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
   }
 
   return (
-    <div className={dark ? 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]' : 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]'}>
-      <ClinicalTopBar theme={theme} title={getCopy(copy.sideEffects.title, locale)} withRail />
-      <ArchiveSideNav analyticsHref={`/analytics/${id}`} recordHref={`/record/${id}`} dark={dark} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} />
-      <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
-        <div className={`${shellWideContentClass} t-route-reveal mx-auto mt-5 max-w-3xl md:mt-6`}>
+    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.sideEffects.title, locale)}>
+
+        <div className="product-page">
           <div className="ff-task-heading"><div><h1>{recordResource.data?.basicInfo?.name || (locale === 'zh' ? '症状' : 'Symptoms')}</h1><p className="mt-2 text-[var(--ff-text-secondary)]">{[recordResource.data?.basicInfo?.tumorType, recordResource.data?.basicInfo?.stage].filter(Boolean).join(' · ')}</p></div></div>
 
-          {demo ? <DemoModeBanner /> : null}
           <ClinicalRecordNav locale={locale} active="symptoms" patientId={id} />
           {!ready ? <RecordLoadFeedback isLoading={loading} message={getCopy(recordResource.error || !recordResource.data ? copy.clinicalWorkflow.recordUnavailable : copy.sideEffects.loadFailedFeedback, locale)} onRetry={() => { recordResource.reload(); effectsResource.reload() }} /> : <>
           <form id="new-entry" className="scroll-mt-24 mt-6 rounded-[var(--ff-radius-lg)] bg-[var(--ff-surface-panel)] p-4 sm:p-6" noValidate onSubmit={(event) => { event.preventDefault(); void handleSave() }}>
@@ -554,7 +545,7 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
           </section>
           </>}
         </div>
-      </MainShell>
-    </div>
+
+    </ProductLayout>
   )
 }

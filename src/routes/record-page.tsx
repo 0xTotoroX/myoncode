@@ -5,19 +5,17 @@
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useDemoSession, useProductPath } from '@/lib/demo-session'
+import { useDemoSession } from '@/lib/demo-session'
 import { useLocation, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { RecordDossier } from '@/components/record/record-dossier'
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
+import { ProductLayout } from '@/components/product/product-layout'
 import { demoClinicalAnalysisResult, demoLabAnalyticsRecord } from '@/components/analytics/demo-lab-analytics'
 import type { RecordSharePanelState } from '@/components/record/RecordSharePanel'
 import { labels } from '@/components/record/record-copy'
 import type { ExportFormat } from '@/components/record/types'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
-import { MainShell } from '@/components/system/surfaces'
 import { analyzePatientRecord, ClinicalAnalysisParseError, type ClinicalAnalysisResult } from '@/lib/clinical-analysis'
 import { useLocale } from '@/lib/locale'
 import { getOnlineRequiredMessage, isOnlineRequiredError } from '@/lib/network-status'
@@ -28,7 +26,6 @@ import { createRecordShare, listRecordShares, revokeRecordShare, type RecordShar
 import { usePageExitGuard } from '@/lib/workspace/session'
 import { deriveAccentStops } from '@/lib/accent'
 import { useTheme } from '@/lib/theme'
-import { shellWideContentClass, sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 import type { PatientFieldTarget, PatientRangeTarget, PatientRecord } from '@/types/patient'
 
 import { loadDemoPatientRecord } from './demo-mode.logic'
@@ -107,7 +104,6 @@ export function parseRecordRangeEdits(target: PatientRangeTarget, value: string)
 export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, userLabel }: RecordPageProps) {
   const { id = 'demo' } = useParams()
   const demoSession = useDemoSession()?.session
-  const productPath = useProductPath()
   const location = useLocation()
   const { locale } = useLocale()
   const localeRef = useRef(locale)
@@ -143,7 +139,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
     isExporting: false,
   })
   const [loadAttempt, setLoadAttempt] = useState(0)
-  const [recordViewMode, setRecordViewMode] = useState<RecordViewMode>('dossier')
+  const [recordViewMode, setRecordViewMode] = useState<RecordViewMode>(() => location.pathname.endsWith('/treatment') ? 'gantt' : 'dossier')
   const [isChartEditing, setIsChartEditing] = useState(false)
   const [demoRecord, setDemoRecord] = useState<PatientRecord>(() => demoSession?.getState().records.find((record) => record.id === id) ?? demoLabAnalyticsRecord)
   const [saveState, setSaveState] = useState<RecordSaveState>({ error: null, status: 'idle' })
@@ -168,7 +164,6 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
     shares: [],
   })
   usePageExitGuard(isChartEditing || failedEditsRef.current.size > 0, saveState.status === 'saving' || exportState.isExporting)
-  const dark = theme === 'dark'
 
   useEffect(() => {
     editQueueRef.current = null
@@ -513,23 +508,13 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
   }
 
   return (
-    <div className={dark ? 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]' : 'ff-light-record-bg min-h-screen text-[var(--ff-text-primary)]'}>
-      <ClinicalTopBar theme={theme} title={locale === 'zh' ? '病历详情' : 'Record Detail'} withRail />
-      <ArchiveSideNav
-        analyticsHref={productPath(`/analytics/${id}`)}
-        dark={dark}
-        isSigningOut={isSigningOut}
-        onSignOut={onSignOut}
-        recordHref={productPath(`/record/${id}`)}
-        userIsAnonymous={userIsAnonymous}
-        userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : id)}
-      />
-      <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-4 md:px-6 md:pb-6`} theme={theme}>
+    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : id)} title={locale === 'zh' ? '病历详情' : 'Record Detail'}>
+
         <div
-          className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}
+          className="product-page"
           data-testid="record-responsive-canvas"
         >
-          {demoRoute ? <DemoModeBanner /> : null}
+
           <RecordPageContent
             activeRecordLoadState={activeRecordLoadState}
             clinicalAnalysisState={clinicalAnalysisState}
@@ -557,7 +542,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
             viewMode={recordViewMode}
           />
         </div>
-      </MainShell>
+
       <Dialog open={Boolean(exportPreview)} onOpenChange={(open) => { if (!open && !exportBusyRef.current) setExportPreview(null) }}>
         <DialogContent className="ff-export-dialog" onEscapeKeyDown={(event) => { if (exportBusyRef.current) event.preventDefault() }} onPointerDownOutside={(event) => { if (exportBusyRef.current) event.preventDefault() }}>
           <div className="ff-export-toolbar"><DialogTitle className="text-xl font-semibold">{locale === 'zh' ? '导出预览' : 'Export preview'}</DialogTitle><div className="flex flex-wrap gap-3"><Button tint="mint" disabled={exportState.isExporting} onClick={() => void handleExport('pdf')}>{exportState.format === 'pdf' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PDF'}</Button><Button variant="outline" disabled={exportState.isExporting} onClick={() => void handleExport('png')}>{exportState.format === 'png' ? (locale === 'zh' ? '正在生成…' : 'Preparing…') : 'PNG'}</Button></div></div>
@@ -565,6 +550,6 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
           {exportPreview ? <div className="ff-export-paper" style={{ '--ff-accent-text': paperAccent.text, '--ff-accent-soft': paperAccent.soft, '--ff-accent-warning': paperAccent.warning, '--ff-accent-success': paperAccent.success, '--ff-critical': paperAccent.critical, '--ff-low': paperAccent.low } as CSSProperties}><RecordDossier record={exportPreview.record} recordRef={previewRef} locale={locale} clinicalAnalysisState={{ result: exportPreview.analysis, error: null, isLoading: false }} exportError={null} exportFormat={null} isEditable={false} isExportDisabled isExporting={false} onExport={() => {}} hideActions /></div> : null}
         </DialogContent>
       </Dialog>
-    </div>
+    </ProductLayout>
   )
 }

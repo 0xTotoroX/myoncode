@@ -6,10 +6,9 @@
  */
 import { Link, Navigate } from 'react-router-dom'
 import { ArrowRight, Plus } from 'lucide-react'
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
+import { ProductLayout } from '@/components/product/product-layout'
 import { Button } from '@/components/ui/button'
-import { MainShell, PanelSurface } from '@/components/system/surfaces'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
+import { PanelSurface } from '@/components/system/surfaces'
 import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
 import { useOptionalAuth } from '@/lib/auth'
 import { useAsyncResource } from '@/lib/async-resource'
@@ -22,7 +21,6 @@ import { usePatientContext } from '@/lib/patient-context'
 import { useWorkspaceSession } from '@/lib/workspace/session'
 import { useLocale } from '@/lib/locale'
 import { useTheme } from '@/lib/theme'
-import { sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 import { DashboardRecords, DemoDashboardContent } from './dashboard-page'
 
 type Props = { isSigningOut?: boolean; onSignOut?: () => void; userLabel?: string; selectFor?: 'follow-up' }
@@ -95,12 +93,10 @@ export function HomePage({ selectFor, ...identity }: Props) {
   const task = useWorkspaceSession()
   const zh = locale === 'zh'
   if (selectFor && patientId) return <Navigate replace to={productPath(`/record/${patientId}/follow-up`)} />
-  return <div className="min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]">
-    <ClinicalTopBar theme={theme} withRail />
-    <ArchiveSideNav dark={theme === 'dark'} {...identity} />
-    <MainShell theme={theme} className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen`}>
-      <div className="ff-page-content t-route-reveal">
-        {demo ? <DemoModeBanner /> : null}
+  return <ProductLayout {...identity} overview>
+
+      <div className="product-page">
+
         <div className="ff-task-heading"><h1>{selectFor ? (zh ? '选择随访病历' : 'Choose a patient') : (zh ? '近况' : 'Today')}</h1><Button variant="outline" asChild><Link to={productPath(`/add${patientId ? `?patient=${encodeURIComponent(patientId)}` : ''}`)}><Plus size={18} aria-hidden="true" />{zh ? '添加资料' : 'Add information'}</Link></Button></div>
         {task?.hasDraft ? <PanelSurface theme={theme} tint="lavender" className="mb-7 flex flex-wrap items-center justify-between gap-3 p-5"><p>{zh ? '还有一份资料待整理' : 'You have an unfinished draft'}</p><Button asChild variant="outline"><Link to={productPath(task.taskHref)}>{zh ? '继续核对' : 'Continue review'}<ArrowRight size={16} aria-hidden="true" /></Link></Button></PanelSurface> : null}
         {patientId ? <PatientSnapshot key={patientId} patientId={patientId} /> : <>
@@ -108,6 +104,6 @@ export function HomePage({ selectFor, ...identity }: Props) {
           {selectFor ? <Button asChild><Link to={productPath('/patients?select=follow-up')}>{zh ? '选择病历' : 'Choose a record'}</Link></Button> : demo ? <DemoDashboardContent /> : <DashboardRecords key={user?.id} userId={user?.id ?? ''} />}
         </>}
       </div>
-    </MainShell>
-  </div>
+
+  </ProductLayout>
 }

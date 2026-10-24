@@ -2,6 +2,7 @@
 > L2 | 父级: [AGENTS.md](../AGENTS.md)
 
 成员清单
+product/: 正式与 /demo 共用的 Pearl 壳适配、独角兽与账号/添加入口；外观来自 src/design-system。
 app-shell.tsx: 共享壳层入口，只导出 ClinicalTopBar 与 ArchiveSideNav；不再保留旧头部兼容组件和占位素材
 analytics/: 实验室趋势统计展示组件目录，承载全产品 Demo 指标/AI 预览数据、分类指标索引、折线图、等价表格与监测面板；上传入口归 /add
 background-music-toggle.tsx: 全局背景音乐共享控件，消费 BackgroundAudioProvider 状态并以可访问标签表达播放、暂停、拦截、不可用、当前曲目、上一首/下一首、control press、紧凑顶栏直接切换、hover 播放器弹层与按钮到弹层桥接层

@@ -8,19 +8,15 @@ import { CalendarClock as CalendarClockIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
+import { ProductLayout } from '@/components/product/product-layout'
 import { PatientRecordList } from '@/components/record/patient-record-list'
 import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
-import { MainShell } from '@/components/system/surfaces'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { getDemoDashboard, useDemoSession, useProductPath } from '@/lib/demo-session'
 import { useOptionalAuth } from '@/lib/auth'
 import { loadPatientRecordSummaries, type PatientRecordCursor, type PatientRecordSummary } from '@/lib/records/patient-record-storage'
 import { useAsyncResource } from '@/lib/async-resource'
 import { copy, getCopy } from '@/lib/copy'
 import { useLocale } from '@/lib/locale'
-import { useTheme } from '@/lib/theme'
-import { shellWideContentClass, sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 import { loadDashboardData, type DashboardData } from '@/lib/dashboard-data'
 
 function DashboardStat({ label, value }: { label: string; value: string }) {
@@ -244,7 +240,6 @@ function DashboardPageContent({ userId }: { userId: string }) {
   )
 }
 
-
 export function DemoDashboardContent() {
   const demo = useDemoSession()!
   const { locale } = useLocale()
@@ -253,7 +248,6 @@ export function DemoDashboardContent() {
   const [params] = useSearchParams()
   const selectionHref = (id: string) => params.get('select') === 'labs' ? `/add?patient=${id}&task=labs` : params.get('select') === 'symptoms' ? `/record/${id}/side-effects#new-entry` : params.get('select') === 'follow-up' ? `/record/${id}/follow-up` : `/home?patient=${id}`
   return <div className="mt-6 space-y-4">
-    <DemoModeBanner />
     <PatientRecordList locale={locale} isLoading={false} hasError={false} hasMore={false} onRetry={() => {}} onLoadMore={() => {}} emptyActionHref={productPath('/app')} records={demo.state.records.map((record) => ({ id: record.id!, name: record.basicInfo?.name ?? null, tumorType: record.basicInfo?.tumorType ?? null, updatedAt: '2026-10-01T08:00:00Z', recordHref: productPath(`/record/${record.id}`), analyticsHref: productPath(`/analytics/${record.id}`), intakeHref: productPath(`/add?patient=${record.id}`), overviewHref: productPath(selectionHref(record.id!)) }))} />
     <details className="py-5"><summary className="cursor-pointer text-[var(--ff-text-secondary)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary><div className="mt-5 space-y-5"><DashboardSummary data={data} onRetry={() => {}} /><DashboardClinicalSections data={data} onRetry={() => {}} /></div></details>
   </div>
@@ -268,27 +262,17 @@ type DashboardPageProps = {
 
 export function DashboardPage({ isSigningOut, onSignOut, userIsAnonymous, userLabel }: DashboardPageProps) {
   const { locale } = useLocale()
-  const { theme } = useTheme()
   const user = useOptionalAuth()?.user
   const demo = useDemoSession()
-  const dark = theme === 'dark'
 
   return (
-    <div className={dark ? 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]' : 'ff-light-record-bg min-h-screen text-[var(--ff-text-primary)]'}>
-      <ClinicalTopBar theme={theme} title={getCopy(copy.dashboard.title, locale)} withRail />
-      <ArchiveSideNav
-        dark={dark}
-        isSigningOut={isSigningOut}
-        onSignOut={onSignOut}
-        userIsAnonymous={userIsAnonymous}
-        userLabel={userLabel}
-      />
-      <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
-        <div className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}>
+    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.dashboard.title, locale)}>
+
+        <div className="product-page">
           <div className="ff-task-heading"><h1>{locale === 'zh' ? '全部病历' : 'All records'}</h1><Link className="ff-menu-item text-[var(--ff-accent-text)]" to={demo ? '/demo/add' : '/add'}>{locale === 'zh' ? '建立病历' : 'New record'}</Link></div>
           {demo ? <DemoDashboardContent /> : <DashboardPageContent key={user?.id} userId={user?.id ?? ''} />}
         </div>
-      </MainShell>
-    </div>
+
+    </ProductLayout>
   )
 }

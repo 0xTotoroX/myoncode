@@ -8,9 +8,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
-import { MainShell } from '@/components/system/surfaces'
+import { ProductLayout } from '@/components/product/product-layout'
 import { ExtractionComposer } from '@/components/workspace/extraction-composer'
 import { FollowUpPanel } from '@/components/workspace/follow-up-panel'
 import { LabReportImport } from '@/components/workspace/lab-report-import'
@@ -22,7 +20,6 @@ import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { MAX_FOLLOW_UP_ROUNDS } from '@/lib/extraction'
 import { useLocale } from '@/lib/locale'
 import { useTheme } from '@/lib/theme'
-import { sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 import { getWorkspaceComposerMode } from '@/lib/workspace/state'
 import { useWorkspaceController } from '@/lib/workspace/use-workspace-controller'
 import { useWorkspaceSession } from '@/lib/workspace/session'
@@ -57,12 +54,10 @@ function WorkspaceView({ controller, ...identity }: Props & { controller: Contro
   const name = record?.basicInfo?.name || record?.basicInfo?.tumorType || (zh ? '姓名待填写' : 'Name not recorded')
   const chooseTask = (next: string) => { const updated = new URLSearchParams(params); if (next === 'labs') updated.set('task', 'labs'); else updated.delete('task'); setParams(updated, { replace: true }) }
   async function saveAndRead() { if (hasUncommittedFields) return; const saved = await confirmRecord(); if (saved?.id) { if (!patientId) startNew(); navigate(productPath(`/record/${saved.id}`)) } }
-  return <div className="min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]">
-    <ClinicalTopBar theme={theme} withRail />
-    <ArchiveSideNav dark={theme === 'dark'} {...identity} />
-    <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen`} theme={theme}>
-      <div className="ff-page-content t-route-reveal max-w-[960px]">
-        {demo ? <DemoModeBanner /> : null}
+  return <ProductLayout {...identity}>
+
+      <div className="product-page">
+
         <div className="ff-task-heading"><h1>{pendingReview ? (zh ? '核对病历' : 'Review your record') : task === 'labs' ? (zh ? '添加化验报告' : 'Add lab reports') : (zh ? '添加资料' : 'Add information')}</h1>{record ? <span className="text-[var(--ff-text-secondary)]">{name}</span> : null}</div>
         {!pendingReview ? <div aria-label={zh ? '资料类型' : 'Information type'} className="ff-segmented mb-6 text-sm">
           <Button variant="ghost" size="content" aria-pressed={task === 'record'} disabled={locked} onClick={() => chooseTask('record')}>{zh ? '病历与文字' : 'Medical records & text'}</Button>
@@ -90,7 +85,7 @@ function WorkspaceView({ controller, ...identity }: Props & { controller: Contro
         </div>
         {!record && recentRecord?.id ? <div className="mt-10 border-t border-[var(--ff-border-default)] pt-6"><Button variant="ghost" asChild><Link to={productPath(`/add?patient=${recentRecord.id}`)}>{zh ? '继续整理：' : 'Continue: '}{recentRecord.basicInfo?.name || recentRecord.basicInfo?.tumorType || (zh ? '最近病历' : 'Recent record')}</Link></Button></div> : null}
       </div>
-    </MainShell>
+
     <AlertDialog open={discarding} onOpenChange={setDiscarding}><AlertDialogContent><AlertDialogTitle>{zh ? '放弃本次草稿？' : 'Discard this draft?'}</AlertDialogTitle><AlertDialogDescription>{zh ? '未保存的内容会被清除，原有病历不受影响。' : 'Unsaved information will be cleared. Your saved records remain unchanged.'}</AlertDialogDescription><div className="ff-task-actions justify-end"><AlertDialogCancel asChild><Button variant="outline">{zh ? '返回核对' : 'Return to review'}</Button></AlertDialogCancel><Button variant="destructive" onClick={() => { startNew(); setDiscarding(false); if (patientId) navigate(productPath(`/record/${patientId}`)) }}>{zh ? '确认放弃' : 'Discard'}</Button></div></AlertDialogContent></AlertDialog>
-  </div>
+  </ProductLayout>
 }

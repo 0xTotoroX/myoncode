@@ -2,12 +2,12 @@
 
 本文件是唯一当前设计合同。两个独立 Demo 的 DESIGN.md 只指向这里；组件 API、依赖规则和归档均从下表进入，不各自定义另一套“当前设计”。最新用户决定优先于本文与历史规范。
 
-2026-10-24 当前授权：在正式项目本地连续完成 Pearl 全产品改造与统一验收，不逐页请求批准，不推送、不发布。六阶段任务、17项能力映射与实际验证仅维护在 [INTEGRATION.md](docs/design/INTEGRATION.md)。迁移前正式界面尚非 Pearl；源码、组件和品牌按该清单逐步接入，完成状态以证据为准。
+2026-10-24 当前授权：在正式项目本地连续完成 Pearl 全产品改造与统一验收，不逐页请求批准，不推送、不发布。六阶段任务、17项能力映射与实际验证仅维护在 [INTEGRATION.md](docs/design/INTEGRATION.md)。公共源码、壳层和品牌已接入正式项目，页面内容正在按该清单重组，完成状态以证据为准。
 
 | 内容 | 入口 |
 | --- | --- |
-| 公共源码 | [Pearl index.ts](../myoncode-interactive-demo/src/design-system/index.ts) |
-| 组件和布局 API | [COMPONENTS.md](../myoncode-interactive-demo/docs/COMPONENTS.md) |
+| 公共源码 | [Pearl index.ts](src/design-system/index.ts) |
+| 组件和布局 API | [COMPONENTS.md](docs/design/COMPONENTS.md) |
 | 依赖职责、准入和替换规则 | [DEPENDENCIES.md](docs/design/DEPENDENCIES.md) |
 | 组件、布局、产品预览 | [组件](http://127.0.0.1:5188/?view=components) · [公共布局](http://127.0.0.1:5188/?view=layouts) · [产品预览](http://127.0.0.1:5190/) |
 | 本轮源码与参考归档 | [归档索引](../myoncode-interactive-demo/archive/README.md) |
@@ -42,11 +42,11 @@
 
 2026-10-24 用户选定 **`unicorn-sign` 独角兽**：朝右、长角、双流线鬃毛的现有轮廓；不是 R1、线描版或独角兽四叶草融合稿。用户对“站在马背上、马回头看”的联想作为品牌意向保留，不再继续发散候选。
 
-- 轮廓：[Demo 单色 SVG](../myoncode-interactive-demo/public/brand/unicorn-sign-mark.svg) 与 [design-lab 原始 SVG](../design-lab/applications/unicorn-sign/shape.svg) 已按字节核对一致。
+- 轮廓：[正式单色 SVG](public/brand/unicorn-sign.svg) 与 [design-lab 原始 SVG](../design-lab/applications/unicorn-sign/shape.svg) 已按字节核对一致。
 - 光效：[design-lab 使用说明](../design-lab/applications/unicorn-sign/README.md)，本次确认的本地版本为 `4fcc5ae`。采用连续向上交叠的光带，下端 → 颈部 → 头部 → 角尖，主要高光落在角上；不采用整幅渐暗后重新起光的旧循环。
 - 小尺寸入口以单色矢量保持清晰；光效用于按需展示，保留减少动态的静态回退，不为普通导航图标加载整套着色器。功能图标继续按依赖表统一管理，与品牌图形分工。
 
-这是品牌选择记录。正式产品的灯塔、favicon 与 PWA 资源尚未替换；现有 Demo 的候选选择器保留历史对比，不代表每个候选仍待选择。素材来源与许可记录继续保留。
+这是品牌选择记录。正式导航、favicon 与 PWA 已接入同一静态独角兽，旧资源按消费者退出；现有 Demo 的候选选择器保留历史对比，不代表每个候选仍待选择。素材来源与许可记录继续保留。
 
 ## Colors
 
@@ -67,7 +67,7 @@
 
 保留输入色相、压低饱和度、不继承输入亮度，灰色保持中性。当前算法将 HSL 饱和度上限设为 28%，再按主题生成亮度、透明度和实底回退。这是可调整的实现参数，不是行业对低饱和的通用定义；临床颜色不经过此算法。
 
-运行时唯一来源为 [tokens.css](../myoncode-interactive-demo/src/design-system/tokens.css)、[accent.ts](../myoncode-interactive-demo/src/design-system/accent.ts) 和 [card-tint.ts](../myoncode-interactive-demo/src/design-system/card-tint.ts)。本文色值是基线摘录；修改源值时同步摘录与样例，不另建完整手工 token 副本。
+运行时唯一来源为 [tokens.css](src/design-system/tokens.css)、[accent.ts](src/design-system/accent.ts) 和 [card-tint.ts](src/design-system/card-tint.ts)。本文色值是基线摘录；修改源值时同步摘录与样例，不另建完整手工 token 副本。
 
 ## Typography
 
@@ -96,7 +96,7 @@
 
 先用顺序、间距和对齐组织标题、操作、清单与输入框；只有独立内容集合需要边界时才加卡片。输入框已经表达边界时，不再仅为分组套一层大白卡；随访“问医生”使用带标题的 section，行为和问题内容保留。
 
-不把所有容器都改为透明：病历正文与核对字段保持稳定实底，确有任务分组的卡片仍可保留。彩色摘要继续使用低饱和玻璃；Dock 与按钮的材质不跟着内容底面改变。公共变量集中定义，页面选择角色，不另写一组背景色；旧 `--surface` 等兼容变量不全局替换。具体接口与用例见 [COMPONENTS.md](../myoncode-interactive-demo/docs/COMPONENTS.md#底面与容器层级)。
+不把所有容器都改为透明：病历正文与核对字段保持稳定实底，确有任务分组的卡片仍可保留。彩色摘要继续使用低饱和玻璃；Dock 与按钮的材质不跟着内容底面改变。公共变量集中定义，页面选择角色，不另写一组背景色；旧 `--surface` 等兼容变量不全局替换。具体接口与用例见 [COMPONENTS.md](docs/design/COMPONENTS.md#底面与容器层级)。
 
 ## Elevation & Depth
 

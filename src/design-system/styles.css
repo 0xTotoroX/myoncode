@@ -1,0 +1,5 @@
+/* Pearl 静态样式入口；宿主构建为独立CSS资源，适配正式CSP。 */
+@import "./tokens.css";
+@import "./foundation.css";
+@import "./components.css";
+@import "./layouts.css";

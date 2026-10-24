@@ -2,6 +2,7 @@
 > L2 | 父级: [AGENTS.md](../../AGENTS.md)
 
 成员清单
+COMPONENTS.md: 正式仓库单一 Pearl API 文档；两个独立 Demo 只链接此文，不维护副本。
 DEPENDENCIES.md: 已采用方案、按需条件与暂缓候选；职责/provider 可修订，原提示词不是固定库约束；区分独立 Demo 落地与正式接入边界，由根 DESIGN.md 链入。
 PRODUCT-STRUCTURE-PROPOSAL.md: 此前已采纳并实施的内容与任务结构方案，覆盖17项能力、手机流程和新增能力边界；属于此前阶段，不覆盖当前 INTEGRATION 的整体授权与新骨架。
 archive/: 全部历史视觉资料，含旧设计约束、原current输入、Image-2、Stitch、A评审、Figma、旧产品设计说明及A/B副本；不作为默认输入。

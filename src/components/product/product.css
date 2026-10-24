@@ -1,0 +1,36 @@
+/* [INPUT]: 已选单色 SVG 与宿主文字颜色。[OUTPUT]: 品牌自身排布，不覆盖公共壳或玻璃材质。 */
+.product-brand { display:flex; align-items:center; gap:10px; min-height:44px; margin:0 12px; color:var(--text); text-decoration:none; flex-shrink:0; }
+.product-brand svg { display:block; flex-shrink:0; }
+.product-brand-name { font-size:24px; line-height:1.2; font-weight:600; letter-spacing:1px; }
+.product-brand-compact { justify-content:center; width:44px; height:44px; margin:0; }
+.product-brand:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:8px; }
+@media(min-width:701px) and (max-width:900px) {
+  .product-brand { justify-content:center; margin:0; }
+  .product-brand-name { display:none; }
+}
+
+.product-context { display:inline-flex; align-items:center; gap:7px; min-height:44px; max-width:100%; color:var(--text); text-decoration:none; padding:0 8px; font-size:14px; }
+.product-context>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.product-context svg { flex-shrink:0; }
+.product-add { min-height:44px; }
+.product-menu { display:flex; flex-direction:column; min-width:220px; gap:3px; outline:none; }
+.product-menu>* { min-height:44px; }
+.product-menu a,.product-menu .button { display:flex; align-items:center; justify-content:flex-start; padding:10px 12px; text-decoration:none; border-radius:12px; }
+.product-menu a:hover { background:var(--surface-soft); }
+.product-account-label { color:var(--muted); padding:8px 12px; overflow-wrap:anywhere; font-size:14px; }
+.product-menu-music { display:flex; align-items:center; justify-content:space-between; padding-inline:12px; font-size:14px; }
+.product-popover { z-index:65; max-width:calc(100vw - 24px); max-height:calc(100dvh - 100px); overflow:auto; padding:8px; background:var(--surface-content); border:1px solid var(--border); border-radius:20px; box-shadow:0 8px 40px #0002; outline:none; }
+.product-add-options { display:grid; gap:8px; margin-top:20px; }
+.product-add-options .button { justify-content:flex-start; padding:16px; white-space:normal; text-align:left; }
+.product-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:12px; margin-top:24px; }
+.product-feedback { padding:24px; }
+.product-page { min-width:0; }
+.product-page-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
+.product-page-heading h1 { font-size:30px; font-weight:600; letter-spacing:-1px; }
+@media(max-width:700px) {
+ .product-add { width:44px; padding:10px; }
+ .product-add>span { display:none; }
+ .product-theme { display:none; }
+ .product-context { padding:0 4px; }
+ .product-page-heading h1 { font-size:28px; }
+}

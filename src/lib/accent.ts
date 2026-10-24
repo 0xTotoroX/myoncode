@@ -5,6 +5,8 @@
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 
+import { deriveAccentStyle } from '@/design-system'
+
 export const ACCENT_STORAGE_KEY = 'firefly-accent'
 
 export const accentPresets = [
@@ -125,4 +127,13 @@ export function applyAccent(accent: string, theme: 'dark' | 'light' = 'dark') {
   }
   for (const [key, value] of Object.entries(properties)) root.style.setProperty(key, value)
   root.dataset.accent = stops.accent
+  // Default retains the approved Pearl material; stored custom colors are mapped once.
+  const custom = stops.accent !== defaultAccentHex.toUpperCase()
+  const pearl = deriveAccentStyle(custom ? stops.accent : null, theme === 'dark')
+  const keys = ['--accent', '--accent-hover', '--accent-soft', '--accent-on-fill', '--accent-button-foreground', '--accent-button-solid', '--button-primary', '--button-primary-hover']
+  for (const key of keys) root.style.removeProperty(key)
+  for (const [key, value] of Object.entries(pearl)) root.style.setProperty(key, String(value))
+  root.classList.add('accent-scope')
+  if (custom) root.setAttribute('data-accent-active', '')
+  else root.removeAttribute('data-accent-active')
 }

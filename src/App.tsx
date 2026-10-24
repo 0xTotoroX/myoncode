@@ -99,6 +99,7 @@ function DemoRoutes() {
     <Route path="/demo/record" element={<Navigate replace to={`/demo/record/${DEMO_DEFAULT_PATIENT_ID}`} />} />
     <Route path="/demo/analytics" element={<Navigate replace to={`/demo/analytics/${DEMO_DEFAULT_PATIENT_ID}`} />} />
     <Route path="/demo/record/:id" element={<DemoPatientBoundary><RecordPage {...identity} /></DemoPatientBoundary>} />
+    <Route path="/demo/record/:id/treatment" element={<DemoPatientBoundary><RecordPage {...identity} /></DemoPatientBoundary>} />
     <Route path="/demo/analytics/:id" element={<DemoPatientBoundary><LabAnalyticsPage {...identity} /></DemoPatientBoundary>} />
     <Route path="/demo/record/:id/side-effects" element={<DemoPatientBoundary><SideEffectsPage {...identity} /></DemoPatientBoundary>} />
     <Route path="/demo/record/:id/follow-up" element={<DemoPatientBoundary><FollowUpPage {...identity} /></DemoPatientBoundary>} />
@@ -225,6 +226,7 @@ function AppRoutes() {
             )
           }
         />
+        <Route path="/record/:id/treatment" element={isAuthenticated ? <RecordPage isSigningOut={isSigningOut} onSignOut={signOut} userId={user?.id} userIsAnonymous={userIsAnonymous} userLabel={userLabel} /> : <Navigate replace to="/login" />} />
         <Route
           path="/record/:id/side-effects"
           element={

@@ -148,9 +148,9 @@ it.each([[-2, '已逾期 · 2 天'], [0, '今天复查']])('distinguishes the ca
 
 it('keeps navigation available without a selected patient', async () => {
   renderDashboard()
-  expect(await screen.findByRole('link', { name: '病历' })).toHaveAttribute('href', '/patients')
-  expect(screen.getByRole('link', { name: '近况' })).toHaveAttribute('href', '/home')
-  expect(screen.getByRole('link', { name: '随访' })).toHaveAttribute('href', '/follow-up')
+  expect(within(await screen.findByRole('navigation', { name: '主要导航' })).getByRole('link', { name: '病历' })).toHaveAttribute('href', '/patients')
+  expect(within(screen.getByRole('navigation', { name: '主要导航' })).getByRole('link', { name: '总览' })).toHaveAttribute('href', '/home')
+  expect(within(screen.getByRole('navigation', { name: '主要导航' })).getByRole('link', { name: '随访' })).toHaveAttribute('href', '/follow-up')
   expect(screen.queryByText('先提取')).not.toBeInTheDocument()
 })
 

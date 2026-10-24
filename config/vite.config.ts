@@ -26,7 +26,7 @@ function precacheBuildAssets(): Plugin {
     async closeBundle() {
       const { manifestEntries, warnings } = await getManifest({
         globDirectory: outDir,
-        globPatterns: ['index.html', 'assets/**/*.{js,mjs,css,woff,woff2}', 'manifest.webmanifest', 'icons/*', 'logo-island-lighthouse.ico'],
+        globPatterns: ['index.html', 'assets/**/*.{js,mjs,css,woff,woff2}', 'manifest.webmanifest', 'icons/*', 'favicon.svg', 'brand/unicorn-sign.svg'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       })
       if (warnings.length) throw new Error(warnings.join('\n'))

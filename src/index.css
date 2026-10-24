@@ -8,6 +8,8 @@
 @import "./styles/motion.css";
 @import "./styles/material.css";
 @import "./styles/product.css";
+@import "./design-system/styles.css";
+@import "./styles/pearl-bridge.css";
 
 * {
   box-sizing: border-box;
@@ -17,147 +19,6 @@ html,
 body,
 #root {
   min-height: 100%;
-}
-
-/* 单强调色体系唯一色源：改这一个变量即换全站强调色。
-   emphasis/soft 是同族停档，critical 是临床危急值语义色，不属于强调色。 */
-:root {
-  --ff-accent: #3c6260;
-  --ff-accent-primary: var(--ff-accent);
-  --ff-accent-strong: #2d4e4c;
-  --ff-accent-foreground: #ffffff;
-  --ff-accent-text: #3c6260;
-  --ff-danger-solid: #B42318;
-  --ff-accent-soft: #eaf1ef;
-  --ff-accent-success: #18743F;
-  --ff-accent-warning: #805400;
-  --ff-critical: #B42318;
-  --ff-low: #175CD3;
-  --ff-border-default: #e1e5e6;
-  --ff-border-muted: rgba(41, 45, 47, 0.12);
-  --ff-border-strong: var(--ff-accent);
-  --ff-surface-base: #f4f5f5;
-  --ff-surface-shell: #f4f5f5;
-  --ff-surface-sidebar: #f4f5f5;
-  --ff-surface-panel: #ffffff;
-  --ff-surface-inset: #f6f7f7;
-  --ff-surface-soft: #f6f7f7;
-  --ff-surface-subtle: #f6f7f7;
-  --ff-surface-accent: var(--ff-accent-soft);
-  --ff-surface-warning: #FFF1D6;
-  --ff-surface-paper: #ffffff;
-  --ff-surface-paper-muted: #f6f7f7;
-  --ff-text-primary: #292d2f;
-  --ff-text-muted: #657078;
-  --ff-text-secondary: #657078;
-  --ff-text-subtle: #465158;
-  --ff-text-ink: #0a0a0a;
-  --ff-line: #858585;
-  --ff-radius-sm: 8px;
-  --ff-radius-md: 12px;
-  --ff-radius-lg: 22px;
-  --ff-radius-full: 9999px;
-  --ff-radius-card: 22px;
-  --ff-control-height: 44px;
-  --ff-action-height: 48px;
-  --ff-font-reading: "Songti SC", "STSong", serif;
-  --ff-safe-top: env(safe-area-inset-top, 0px);
-  --ff-safe-right: env(safe-area-inset-right, 0px);
-  --ff-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --ff-safe-left: env(safe-area-inset-left, 0px);
-  --ff-shell-topbar-height: 68px;
-  --ff-topbar-height: calc(var(--ff-shell-topbar-height) + var(--ff-safe-top));
-  --ff-font-display-zh: var(--ff-font-ui-zh);
-  --ff-font-ui-zh: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  --ff-font-display-en: var(--ff-font-ui-en);
-  --ff-font-ui-en: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  --ff-font-display: var(--ff-font-display-zh);
-  --ff-font-ui: var(--ff-font-ui-zh);
-  --ff-font-mono: "IBM Plex Mono", "SFMono-Regular", "SF Mono", ui-monospace, monospace;
-  --ff-timeline-shell-bg: var(--ff-surface-panel);
-  --ff-timeline-shell-border: var(--ff-border-default);
-  --ff-timeline-shell-text: var(--ff-text-primary);
-  --ff-timeline-section-bg: var(--ff-surface-panel);
-  --ff-timeline-section-border: var(--ff-border-default);
-  --ff-timeline-header-panel-bg: var(--ff-surface-inset);
-  --ff-timeline-cell-bg: var(--ff-surface-panel);
-  --ff-timeline-cell-border: var(--ff-border-default);
-  --ff-timeline-cell-critical-bg: var(--ff-surface-warning);
-  --ff-timeline-cell-critical-border: var(--ff-accent-warning);
-  --ff-timeline-label: var(--ff-text-muted);
-  --ff-timeline-text-strong: var(--ff-text-primary);
-  --ff-timeline-text-body: var(--ff-text-subtle);
-  --ff-timeline-text-muted: var(--ff-text-muted);
-  --ff-timeline-order: var(--ff-accent-text);
-  --ff-timeline-accent: var(--ff-accent-text);
-  --ff-timeline-badge-bg: var(--ff-surface-accent);
-  --ff-timeline-badge-border: var(--ff-accent-primary);
-  --ff-timeline-badge-text: var(--ff-accent-text);
-}
-
-:root[data-locale="en"] {
-  --ff-font-display: var(--ff-font-display-en);
-  --ff-font-ui: var(--ff-font-ui-en);
-}
-
-html {
-  background: var(--ff-surface-base);
-  color: var(--ff-text-primary);
-}
-
-html.dark {
-  --ff-accent: #3c6260;
-  --ff-accent-primary: var(--ff-accent);
-  --ff-accent-strong: #2d4e4c;
-  --ff-accent-foreground: #ffffff;
-  --ff-accent-text: #a9cbc3;
-  --ff-danger-solid: #B42318;
-  --ff-accent-soft: #31413e;
-  --ff-accent-success: #6FCF97;
-  --ff-accent-warning: #E5B76A;
-  --ff-critical: #FF8A80;
-  --ff-low: #83B4FF;
-  --ff-border-default: #ffffff18;
-  --ff-border-muted: rgba(245, 245, 245, 0.14);
-  --ff-border-strong: var(--ff-accent);
-  --ff-surface-base: #17191c;
-  --ff-surface-shell: #17191c;
-  --ff-surface-sidebar: #17191c;
-  --ff-surface-panel: #25282c;
-  --ff-surface-inset: #2a2d31;
-  --ff-surface-soft: #202326;
-  --ff-surface-subtle: #202326;
-  --ff-surface-accent: var(--ff-accent-soft);
-  --ff-surface-warning: #2B2111;
-  --ff-surface-paper: #ffffff;
-  --ff-surface-paper-muted: #f6f7f7;
-  --ff-text-primary: #edf0f0;
-  --ff-text-muted: #afb7bb;
-  --ff-text-secondary: #afb7bb;
-  --ff-text-subtle: #d2d8db;
-  --ff-text-ink: #0a0a0a;
-  --ff-line: #858585;
-  --ff-timeline-shell-bg: var(--ff-surface-panel);
-  --ff-timeline-shell-border: var(--ff-border-default);
-  --ff-timeline-shell-text: var(--ff-text-primary);
-  --ff-timeline-section-bg: var(--ff-surface-inset);
-  --ff-timeline-section-border: var(--ff-border-default);
-  --ff-timeline-header-panel-bg: var(--ff-surface-soft);
-  --ff-timeline-cell-bg: rgba(255, 255, 255, 0.02);
-  --ff-timeline-cell-border: var(--ff-border-muted);
-  --ff-timeline-cell-critical-bg: var(--ff-surface-warning);
-  --ff-timeline-cell-critical-border: var(--ff-accent-warning);
-  --ff-timeline-label: var(--ff-text-muted);
-  --ff-timeline-text-strong: var(--ff-text-primary);
-  --ff-timeline-text-body: var(--ff-text-subtle);
-  --ff-timeline-text-muted: var(--ff-text-muted);
-  --ff-timeline-order: var(--ff-accent-text);
-  --ff-timeline-accent: var(--ff-accent-text);
-  --ff-timeline-badge-bg: var(--ff-surface-accent);
-  --ff-timeline-badge-border: var(--ff-accent-primary);
-  --ff-timeline-badge-text: var(--ff-accent-text);
-  background: var(--ff-surface-base);
-  color: var(--ff-text-primary);
 }
 
 html,

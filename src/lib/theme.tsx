@@ -14,6 +14,8 @@ import {
   useState,
 } from 'react'
 
+import { ThemeScope, useLiquidLight } from '@/design-system'
+
 import { ACCENT_STORAGE_KEY, applyAccent, defaultAccentHex, normalizeAccentHex } from '@/lib/accent'
 
 export type Theme = 'dark' | 'light'
@@ -62,6 +64,7 @@ function readStoredAccent() {
 }
 
 export function ThemeProvider({ children, persist = true }: PropsWithChildren<{ persist?: boolean }>) {
+  useLiquidLight()
   const [theme, setThemeState] = useState<Theme>(() => persist ? readStoredTheme() : 'dark')
   const [accent, setAccentState] = useState(() => persist ? readStoredAccent() : defaultAccentHex)
 
@@ -95,7 +98,7 @@ export function ThemeProvider({ children, persist = true }: PropsWithChildren<{ 
     [accent, setAccent, setTheme, theme, toggleTheme],
   )
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  return <ThemeContext.Provider value={value}><ThemeScope dark={theme === 'dark'} onToggle={toggleTheme}>{children}</ThemeScope></ThemeContext.Provider>
 }
 
 export function useTheme() {

@@ -8,23 +8,19 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
+import { ProductLayout } from '@/components/product/product-layout'
 import { VisitPreparation } from '@/components/record/visit-preparation'
 import { usePageExitGuard } from '@/lib/workspace/session'
 import { DeleteRecordButton } from '@/components/record/delete-record-button'
 import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
-import { MainShell } from '@/components/system/surfaces'
 import { useAsyncResource } from '@/lib/async-resource'
 import { isCalendarDate, localCalendarDate } from '@/lib/calendar-date'
 import { copy, getCopy } from '@/lib/copy'
 import { createFollowUpVisit, deleteFollowUpVisit, loadFollowUpVisits, setFollowUpStatus, updateFollowUpVisit, type FollowUpVisit } from '@/lib/follow-up-storage'
 import { useLocale } from '@/lib/locale'
 import { loadPatientRecordById } from '@/lib/records/patient-record-storage'
-import { useTheme } from '@/lib/theme'
-import { sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 import type { FollowUpStatus } from '@/types/patient'
 
 const LABEL_CLASS = 'text-sm font-semibold text-[var(--ff-text-secondary)]'
@@ -53,7 +49,6 @@ export function FollowUpPage(props: FollowUpPageProps) {
 
 function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymous, userLabel }: FollowUpPageProps & { patientId: string }) {
   const { locale } = useLocale()
-  const { theme } = useTheme()
   const demo = useDemoSession()
   const productPath = useProductPath()
   const recordResource = useAsyncResource(() => (demo ? demo.session.loadRecord : loadPatientRecordById)(patientId), [patientId])
@@ -139,13 +134,11 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
   }
 
   return (
-    <div className="min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]">
-      <ClinicalTopBar theme={theme} title={getCopy(copy.followUp.title, locale)} withRail />
-      <ArchiveSideNav analyticsHref={`/analytics/${patientId}`} recordHref={`/record/${patientId}`} dark={theme === 'dark'} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} />
-      <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
+    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.followUp.title, locale)}>
+
         <div className="t-route-reveal mx-auto mt-6 w-full max-w-3xl">
           <div className="ff-task-heading"><div><h1>{locale === 'zh' ? '随访' : 'Visits'}</h1><p className="mt-2 text-[var(--ff-text-secondary)]">{recordResource.data?.basicInfo?.name}</p></div><Button variant="outline" asChild><Link to={productPath(`/record/${patientId}`)}>{locale === 'zh' ? '查看病历' : 'Read record'}</Link></Button></div>
-          {demo ? <DemoModeBanner /> : null}
+
           {feedback ? <p className="my-3 text-sm text-[var(--ff-accent-success)]" role="status">{feedback}</p> : null}
           {error ? <p className="my-3 text-sm text-[var(--ff-critical)]" role="alert">{error}</p> : null}
           {!ready ? (
@@ -213,7 +206,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
             </>
           )}
         </div>
-      </MainShell>
-    </div>
+
+    </ProductLayout>
   )
 }

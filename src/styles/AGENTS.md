@@ -2,6 +2,7 @@
 > L2 | 父级: [AGENTS.md](../AGENTS.md)
 
 成员清单
+pearl-bridge.css: 有限期旧 ff token 到 Pearl 角色的映射；消费者迁移后删除，不添加第二套主题。
 product.css: 顶部/手机底部导航、更多菜单、输入容器、焦点与手机化验逐字段布局；不改变导出布局。
 motion.css: 正式产品现有 transform/opacity 进入、指针 hover、press/tab/icon 反馈及 reduced-motion；具体形式随设计演进，保留减少动态、资源清理与交互可用性。旧登录滚动叙事专用样式已归档
 motion.test.ts: 共享产品动效合同回归测试，验证 reduced-motion、性能和组合边界；不冻结旧动效时长、幅度或选中态形状

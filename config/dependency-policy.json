@@ -1,0 +1,383 @@
+{
+  "version": 2,
+  "contract": "../docs/design/DEPENDENCIES.md",
+  "roles": {
+    "runtime": {
+      "status": "active",
+      "provider": [
+        "react"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "design-system",
+        "application"
+      ],
+      "reason": "共享 React 运行时；版本兼容与正式接入分开验收。"
+    },
+    "mounting": {
+      "status": "active",
+      "provider": [
+        "react-dom"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "reason": "宿主挂载，不进入 Pearl 控件。"
+    },
+    "interaction": {
+      "status": "active",
+      "provider": [
+        "react-aria-components"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "design-system",
+        "application"
+      ],
+      "reason": "无预设视觉的控件、键盘/触控/焦点与文件输入。"
+    },
+    "icons": {
+      "status": "active",
+      "provider": [
+        "lucide-react"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "design-system",
+        "application"
+      ],
+      "reason": "当前统一功能图标；品牌另行评审。"
+    },
+    "forms": {
+      "status": "active",
+      "provider": [
+        "react-hook-form",
+        "zod",
+        "@hookform/resolvers"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "reason": "草稿、校验与确认；不进入公共视觉组件。"
+    },
+    "queries": {
+      "status": "active",
+      "provider": [
+        "@tanstack/react-query"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "reason": "已保存快照及异步提交，不管理未确认草稿。"
+    },
+    "charts": {
+      "status": "active",
+      "provider": [
+        "recharts"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "reason": "完整交互趋势按需加载；三点装饰微图可用原生 SVG。临床规则、单位与来源留在领域层。"
+    },
+    "documents": {
+      "status": "active",
+      "provider": [
+        "pdfjs-dist"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "reason": "按需加载 PDF 原件；布局预览不增加文档后端。"
+    },
+    "motion": {
+      "status": "on-demand",
+      "provider": [
+        "motion"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "design-system",
+        "application"
+      ],
+      "reason": "当前使用 CSS 与 Dock 局部 rAF。",
+      "trigger": "复杂退出、布局过渡或弹簧确有需求时启用并验证 reduced-motion。"
+    },
+    "resizing": {
+      "status": "on-demand",
+      "provider": [
+        "react-resizable-panels"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "design-system"
+      ],
+      "reason": "当前公共布局使用 Grid/Flex。",
+      "trigger": "用户需要拖动调整工作区宽度，且键盘/最小宽度/手机降级已验证。"
+    },
+    "clientStore": {
+      "status": "deferred",
+      "provider": [
+        "zustand"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "reason": "当前 hooks/reducer/Context 足够；出现跨区域订阅缺口时重新比较。"
+    },
+    "sorting": {
+      "status": "deferred",
+      "provider": [
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "reason": "无复杂排序需求；文件拖入不构成引入理由。"
+    },
+    "build": {
+      "status": "active",
+      "provider": [
+        "vite",
+        "@vitejs/plugin-react",
+        "typescript",
+        "@types/node",
+        "@types/react",
+        "@types/react-dom"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling"
+      ],
+      "reason": "共用一个工具链与锁文件，缓存分离。"
+    },
+    "cssBuild": {
+      "status": "active",
+      "provider": [
+        "tailwindcss",
+        "@tailwindcss/vite"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling",
+        "application"
+      ],
+      "reason": "保留已有 preflight/工具构建，不提供第二套视觉主题。"
+    },
+    "localDocuments": {
+      "status": "active",
+      "provider": [
+        "playwright"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling"
+      ],
+      "reason": "既有本机虚构文档生成；不自动成为正式服务架构。",
+      "hosts": [
+        "demo"
+      ]
+    },
+    "routing": {
+      "status": "active",
+      "provider": [
+        "react-router-dom"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "产品路由与既有深链接；保留账号/模式边界。"
+    },
+    "backend": {
+      "status": "active",
+      "provider": [
+        "@supabase/supabase-js"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "既有鉴权、事务和受控查询；公共设计组件不调用服务。"
+    },
+    "native": {
+      "status": "active",
+      "provider": [
+        "@capacitor/android",
+        "@capacitor/core",
+        "@capacitor/ios"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "现有Web原生壳；Web改造不代表原生验收。"
+    },
+    "fonts": {
+      "status": "active",
+      "provider": [
+        "@fontsource/inter",
+        "@fontsource/ibm-plex-mono"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "现有本地字体与导出兼容，退出前检查字体消费者。"
+    },
+    "classComposition": {
+      "status": "active",
+      "provider": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "兼容既有组件class组合；不提供第二套主题。"
+    },
+    "export": {
+      "status": "active",
+      "provider": [
+        "html2canvas-pro",
+        "jspdf"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "冻结快照导出与分页；保留失败恢复。"
+    },
+    "legacyInteraction": {
+      "status": "active",
+      "provider": [
+        "radix-ui"
+      ],
+      "kind": "runtime",
+      "scopes": [
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "临时兼容未迁移消费者；完成React Aria行为替换后退出。"
+    },
+    "nativeTooling": {
+      "status": "active",
+      "provider": [
+        "@capacitor/cli"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling",
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "既有原生构建工具，本次不执行sync或发布。"
+    },
+    "lint": {
+      "status": "active",
+      "provider": [
+        "@eslint/js",
+        "eslint",
+        "eslint-plugin-react-hooks",
+        "eslint-plugin-react-refresh",
+        "globals",
+        "typescript-eslint"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling",
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "统一静态检查，不引入另一个格式/规则体系。"
+    },
+    "test": {
+      "status": "active",
+      "provider": [
+        "@testing-library/jest-dom",
+        "@testing-library/react",
+        "@testing-library/user-event",
+        "@vitest/coverage-v8",
+        "happy-dom",
+        "vitest"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling",
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "现有行为回归；测试依赖不进入运行产物。"
+    },
+    "legacyGenerator": {
+      "status": "active",
+      "provider": [
+        "shadcn"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling",
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "旧源码生成器，迁移完成后退出；不作为Pearl底座。"
+    },
+    "pwa": {
+      "status": "active",
+      "provider": [
+        "workbox-build"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling",
+        "application"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "现有PWA预缓存与摘要完整性。"
+    }
+  },
+  "hosts": [
+    "product",
+    "demo"
+  ]
+}

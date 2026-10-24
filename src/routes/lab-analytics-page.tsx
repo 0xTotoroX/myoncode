@@ -8,18 +8,15 @@ import { Button } from '@/components/ui/button'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
+import { ProductLayout } from '@/components/product/product-layout'
 import { demoLabAnalyticsRecord } from '@/components/analytics/demo-lab-analytics'
 import { LabAnalyticsDashboard } from '@/components/analytics/lab-analytics-dashboard'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { ClinicalRecordNav } from '@/components/record/clinical-record-nav'
-import { MainShell } from '@/components/system/surfaces'
 import { useAsyncResource } from '@/lib/async-resource'
 import { useLocale } from '@/lib/locale'
 import { getOnlineRequiredMessage, isOnlineRequiredError } from '@/lib/network-status'
 import { loadPatientRecordById } from '@/lib/records/patient-record-storage'
 import { useTheme } from '@/lib/theme'
-import { shellWideContentClass, sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 import type { PatientRecord } from '@/types/patient'
 
 import { loadDemoPatientRecord } from './demo-mode.logic'
@@ -47,7 +44,6 @@ export function LabAnalyticsPage({ isSigningOut, onSignOut, userIsAnonymous, use
   const location = useLocation()
   const { locale } = useLocale()
   const { theme } = useTheme()
-  const dark = theme === 'dark'
   const publicDemoRoute = location.pathname.startsWith('/demo')
   const demoRoute = publicDemoRoute || id.trim() === 'demo'
   const initialDemoRecord = demoSession?.getState().records.find((record) => record.id === id) ?? demoLabAnalyticsRecord
@@ -67,24 +63,12 @@ export function LabAnalyticsPage({ isSigningOut, onSignOut, userIsAnonymous, use
     : resource.data && !resource.data.found
       ? (locale === 'zh' ? '没有找到这份病历的指标数据。' : 'Patient record not found.')
       : null
-  const analyticsHref = productPath(`/analytics/${id}`)
-  const recordHref = productPath(`/record/${id}`)
 
   return (
-    <div className={dark ? 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]' : 'ff-light-record-bg min-h-screen text-[var(--ff-text-primary)]'}>
-      <ClinicalTopBar theme={theme} title="指标管理" withRail />
-      <ArchiveSideNav
-        analyticsHref={analyticsHref}
-        dark={dark}
-        isSigningOut={isSigningOut}
-        onSignOut={onSignOut}
-        recordHref={recordHref}
-        userIsAnonymous={userIsAnonymous}
-        userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : undefined)}
-      />
-      <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
-        <div className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}>
-          {demoRoute ? <DemoModeBanner /> : null}
+    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : undefined)} title="指标管理">
+
+        <div className="product-page">
+
           <div className="ff-task-heading"><div><h1>{record?.basicInfo?.name || (locale === 'zh' ? '检查' : 'Results')}</h1><p className="mt-2 text-[var(--ff-text-secondary)]">{[record?.basicInfo?.tumorType, record?.basicInfo?.stage].filter(Boolean).join(' · ')}</p></div></div>
           <ClinicalRecordNav active="labs" locale={locale} patientId={id} />
           {record ? <Button variant="outline" asChild className="my-3"><Link to={productPath(`/add?patient=${encodeURIComponent(id)}&task=labs`)}>{locale === 'zh' ? '为当前患者上传化验报告' : 'Upload this patient’s lab report'}</Link></Button> : null}
@@ -97,7 +81,7 @@ export function LabAnalyticsPage({ isSigningOut, onSignOut, userIsAnonymous, use
             theme={theme}
           />
         </div>
-      </MainShell>
-    </div>
+
+    </ProductLayout>
   )
 }

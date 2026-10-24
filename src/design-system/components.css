@@ -1,0 +1,105 @@
+/* [INPUT]: tokens.css、公共控件语义和状态。[OUTPUT]: 可独立复用的组件状态与外观。
+ * [POS]: 组件不依赖 .main；内容/阅读底面独立，彩色卡片与玻璃按钮保留现有材质。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md */
+.button { min-height:var(--control-height);font-size:var(--text-sm); }
+.button-primary { min-height:var(--action-height); }
+.field>label { font-size:var(--text-sm);line-height:1.5; }
+.input-wrap { min-height:var(--action-height); }
+.input-wrap>input,.note-field textarea { font-size:var(--text-md); }
+.field[data-disabled],.checkbox[data-disabled],.react-aria-Switch[data-disabled] { opacity:.45;cursor:default; }
+.field[data-invalid] .input-wrap,.note-field[data-invalid] textarea { border-color:var(--amber); }
+.react-aria-FieldError { font-size:var(--text-sm);line-height:1.6;color:var(--amber); }
+.button[data-pending] { cursor:progress; }
+.checkbox { min-height:var(--action-height);font-size:var(--text-sm);gap:var(--space-3); }
+.checkbox[data-focus-visible],.react-aria-Switch[data-focus-visible] { outline:2px solid var(--accent);outline-offset:4px; }
+.segmented-control { grid-template-columns:repeat(var(--segment-count,2),minmax(0,1fr)); }
+.segmented-control:before { width:calc((100% - 8px - (var(--segment-count,2) - 1)*4px)/var(--segment-count,2)); }
+.segmented-control>button { min-height:var(--control-height);font-size:var(--text-sm); }
+.pearl-card[data-tone],.pearl-card[data-material] { border:1px solid var(--rim);border-radius:var(--radius-card);box-shadow:var(--card-shadow);background:var(--card-background,var(--surface)); }
+.pearl-card[data-tone=plain] { --card-background:var(--surface-content);border-color:var(--border); }
+.pearl-card[data-tone=reading] { --card-background:var(--surface-reading);border-color:var(--border); }
+.pearl-card[data-tone=glass] { --card-background:var(--glass-face),var(--glass);backdrop-filter:blur(18px) saturate(145%); }
+.pearl-card[data-tone=sage] { --card-background:var(--card-sage); }
+.pearl-card[data-tone=sage-subtle] { --card-background:var(--card-sage-subtle); }
+.pearl-card[data-tone=blue] { --card-background:var(--card-blue); }
+.pearl-card[data-tone=peach] { --card-background:var(--card-peach); }
+.pearl-card[data-tone=peach-subtle] { --card-background:var(--card-peach-subtle); }
+.pearl-card[data-tone=lavender] { --card-background:var(--card-lavender); }
+/* 色系只生成底色。材质统一控制透色、模糊与回退，不给每个颜色另写外观。 */
+.pearl-card[data-material] {
+  --card-tint-solid:var(--card-tint-solid-light);
+  --card-tint-glass:var(--card-tint-glass-light);
+  --card-caption:#465158;
+  --card-background:var(--card-tint-solid);
+  color:var(--text);border-color:var(--rim);
+}
+[data-theme=dark] .pearl-card[data-material] {
+  --card-tint-solid:var(--card-tint-solid-dark);
+  --card-tint-glass:var(--card-tint-glass-dark);
+  --card-caption:#c0c8cc;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .pearl-card[data-material=glass] {
+    --card-background:var(--card-tint-glass);
+    backdrop-filter:blur(18px) saturate(110%);-webkit-backdrop-filter:blur(18px) saturate(110%);
+  }
+}
+.glass-navigation { display:grid;position:relative;isolation:isolate;gap:10px; }
+.glass-navigation a,.mobile-nav a { text-decoration:none; }
+.glass-navigation a:not(.active):hover { color:var(--text);background:color-mix(in srgb,var(--text) 5%,transparent); }
+.glass-navigation a[aria-disabled=true],.mobile-nav a[aria-disabled=true] { opacity:.4;cursor:default; }
+/* Dock 的几何在所有尺寸可复用；产品在桌面继续隐藏底部导航。 */
+.mobile-nav {
+  isolation:isolate;gap:3px;padding:6px;border:1px solid var(--rim);border-radius:29px;
+  background:var(--glass-face),var(--glass);box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);
+}
+.mobile-nav:before {
+  top:6px;bottom:6px;left:6px;width:calc((100% - 12px - (var(--nav-count,4) - 1)*3px)/var(--nav-count,4));
+  border-radius:23px;transform:translateX(calc(var(--nav-index,0)*(100% + 3px)));
+}
+.mobile-nav .button { position:relative;z-index:1;flex:1;min-width:0;min-height:54px;padding:7px 4px;gap:5px;border-radius:23px;display:flex;flex-direction:column; }
+.mobile-nav .button>span { font-size:11px; }
+.mobile-nav .button.active,.mobile-nav .button.active[data-hovered] { color:var(--text);background:transparent;box-shadow:none;border-color:transparent; }
+.mobile-nav .button.active svg { color:var(--accent); }
+/* 可选强调色只在显式作用域生效；玻璃面、卡片和临床状态不消费这些覆盖。 */
+.accent-scope[data-accent-active] .button-primary { color:var(--accent-button-foreground);background:var(--button-primary); }
+.accent-scope[data-accent-active] .button-primary[data-hovered] { background:var(--button-primary-hover); }
+.accent-scope[data-accent-active] .checkbox[data-selected] .checkbox-box { color:var(--accent-on-fill); }
+.accent-scope[data-accent-active] [data-selected]>.switch-track:before { background:var(--accent-on-fill); }
+.accent-scope[data-accent-active] .segmented-control>button[data-selected] { color:var(--accent); }
+/* 原有玻璃面上加淡色底层；不替换轮廓、阴影、局部光泽或按压反馈。 */
+.button[data-tint]:is(.button-primary,.button-secondary) {
+  --button-tint-solid:var(--card-tint-solid-light);
+  --button-tint-glass:var(--card-tint-glass-light);
+  --button-tint-background:var(--button-tint-solid);
+}
+[data-theme=dark] .button[data-tint] {
+  --button-tint-solid:var(--card-tint-solid-dark);
+  --button-tint-glass:var(--card-tint-glass-dark);
+}
+.button[data-tint]:is(.button-primary,.button-secondary),
+.button[data-tint]:is(.button-primary,.button-secondary)[data-hovered] {
+  color:var(--text);background:var(--glass-face),var(--button-tint-background);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .button[data-tint]:is(.button-primary,.button-secondary) { --button-tint-background:var(--button-tint-glass); }
+}
+@media(max-width:700px) { .pearl-card[data-tone],.pearl-card[data-material] { border-radius:var(--radius-mobile-card); } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  .pearl-card[data-material=glass] { --card-background:var(--card-tint-solid);backdrop-filter:none;-webkit-backdrop-filter:none; }
+  .pearl-card[data-tone=glass],.mobile-nav { background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none; }
+  .accent-scope[data-accent-active] .button-primary,.accent-scope[data-accent-active] .button-primary[data-hovered] { background:var(--accent-button-solid); }
+  .button[data-tint]:is(.button-primary,.button-secondary),
+  .button[data-tint]:is(.button-primary,.button-secondary)[data-hovered] {
+    background:var(--button-tint-solid);backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+}
+@media(forced-colors:active) {
+  .pearl-card[data-material] { background:Canvas;color:CanvasText;--card-caption:CanvasText;border-color:CanvasText;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none; }
+  .button[data-tint]:is(.button-primary,.button-secondary),
+  .button[data-tint]:is(.button-primary,.button-secondary)[data-hovered] {
+    background:ButtonFace;color:ButtonText;border-color:ButtonText;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .button[data-tint]::before { display:none; }
+}

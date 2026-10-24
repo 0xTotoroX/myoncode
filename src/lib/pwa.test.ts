@@ -32,9 +32,9 @@ describe('PWA install metadata', () => {
     expect(manifest.display).toBe('standalone')
     expect(manifest.icons).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ sizes: '192x192', src: '/icons/firefly-pwa-192.png', type: 'image/png' }),
-        expect.objectContaining({ sizes: '512x512', src: '/icons/firefly-pwa-512.png', type: 'image/png' }),
-        expect.objectContaining({ purpose: 'maskable', sizes: '512x512', src: '/icons/firefly-maskable-512.png' }),
+        expect.objectContaining({ sizes: '192x192', src: '/icons/unicorn-192.png', type: 'image/png' }),
+        expect.objectContaining({ sizes: '512x512', src: '/icons/unicorn-512.png', type: 'image/png' }),
+        expect.objectContaining({ purpose: 'maskable', sizes: '512x512', src: '/icons/unicorn-maskable-512.png' }),
       ]),
     )
   })

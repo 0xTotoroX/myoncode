@@ -1,0 +1,11 @@
+{
+  "adoptedAt": "2026-10-24",
+  "shape": "unicorn-sign.svg",
+  "sha256": "56a8a29a5a1db93000a78c7148fd8eab88a09b0d5346acf82788f3e59478084a",
+  "source": "myoncode-interactive-demo/public/brand/unicorn-sign-mark.svg",
+  "verifiedAgainst": "design-lab/applications/unicorn-sign/shape.svg",
+  "designLabCommit": "4fcc5ae",
+  "modified": false,
+  "rendering": "Static vector in navigation/favicon; existing continuous upward halo remains in the isolated preview. No shader runtime copied into the product.",
+  "rights": "Preserves the existing source and rights record; this adoption does not assert trademark clearance."
+}

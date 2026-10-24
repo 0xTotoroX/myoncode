@@ -8,14 +8,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useState } from 'react'
 
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
-import { MainShell } from '@/components/system/surfaces'
+import { ProductLayout } from '@/components/product/product-layout'
 import { useAuth } from '@/lib/auth'
 import { copy, getCopy } from '@/lib/copy'
 import { useLocale } from '@/lib/locale'
 import { getSupabaseClient, hasSupabaseEnv, hasSupabaseFunctionEnv, supabaseEdgeFunctionUrl } from '@/lib/supabase'
-import { useTheme } from '@/lib/theme'
-import { shellWideContentClass, sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 
 const PRESET_AMOUNTS = [1, 5, 10, 15, 20]
 
@@ -28,9 +25,7 @@ type DonatePageProps = {
 
 export function DonatePage({ isSigningOut, onSignOut, userIsAnonymous, userLabel }: DonatePageProps) {
   const { locale } = useLocale()
-  const { theme } = useTheme()
   const { user } = useAuth()
-  const dark = theme === 'dark'
   const [amount, setAmount] = useState(15)
   const [custom, setCustom] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -85,11 +80,9 @@ export function DonatePage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
   }
 
   return (
-    <div className={dark ? 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]' : 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]'}>
-      <ClinicalTopBar theme={theme} title={getCopy(copy.donate.title, locale)} withRail />
-      <ArchiveSideNav dark={dark} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} />
-      <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
-        <div className={`${shellWideContentClass} t-route-reveal mt-5 max-w-2xl md:mt-6`}>
+    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.donate.title, locale)}>
+
+        <div className="product-page">
           <div className="text-sm font-medium text-[var(--ff-text-muted)]">{getCopy(copy.donate.eyebrow, locale)}</div>
           <h1 className="mt-1 font-[var(--ff-font-display)] text-3xl font-semibold tracking-tight">{getCopy(copy.donate.title, locale)}</h1>
           <p className="mt-4 text-sm leading-6 text-[var(--ff-text-secondary)]">{getCopy(copy.donate.description, locale)}</p>
@@ -139,7 +132,7 @@ export function DonatePage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
             <p className="mt-4 text-xs leading-5 text-[var(--ff-text-muted)]">{getCopy(copy.donate.note, locale)}</p>
           </section>
         </div>
-      </MainShell>
-    </div>
+
+    </ProductLayout>
   )
 }

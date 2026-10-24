@@ -2,9 +2,11 @@
 > L2 | 父级: [AGENTS.md](../AGENTS.md)
 
 成员清单
+favicon.svg: 当前独角兽单色矢量，随系统深浅主题变化。
+brand/: 选定独角兽原始矢量与来源记录。
 icon.ico: 旧版时间线脉冲品牌 icon 多尺寸容器，保留作历史兼容但不再由 index.html 作为当前 favicon 引用
 logo-island-lighthouse.svg: 岛屿微光灯塔方案的 standalone SVG 容器，内嵌当前 PNG 以保证像素级一致而不做失真的矢量描摹
-logo-island-lighthouse.png: 从生成板第 1 案“岛屿微光灯塔”直接裁取并重建透明背景的 1024x1024 PNG 过渡图标；正式运行代码仍使用，已选定的 unicorn-sign 与后续资源迁移边界见根 DESIGN.md
+logo-island-lighthouse.png: 从生成板第 1 案“岛屿微光灯塔”直接裁取并重建透明背景的 1024x1024 PNG 过渡图标；正式 favicon/PWA 已由 unicorn-sign 替换；旧消费者退出后移到归档
 logo-island-lighthouse.webp: 由当前 PNG 以 lossless WebP 转出的透明品牌 mark，用于现代 Web 轻量加载场景
 logo-island-lighthouse.ico: 由当前 PNG 多尺寸封装的 ICO 品牌 mark，包含 16/24/32/48/64/128/256 图标尺寸用于 favicon/系统入口
 manifest.webmanifest: PWA 安装 manifest，定义知见 / MyOncode 展示名称（安装 identity 保留）、启动 URL、display、主题色与公开图标集合

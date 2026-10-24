@@ -4,6 +4,7 @@
 开发与构建配置集中在这里；日常命令仍在项目根通过 npm scripts 执行。
 
 成员清单
+dependency-policy.json: 统一依赖职责、宿主与当前/按需状态；正式和两个 Demo 共用，不在检查器硬编码库名。
 vite.config.ts: Web 开发、生产构建、Vitest 与 PWA 清单；root、别名、环境文件和输出均以项目根定位，保留 SHA-256 缓存版本和 archive 测试排除。
 pdfjs-assets.ts: 开发和构建提供 PDF.js 同源 CMap、标准字体和图像解码资源。
 edgeone-middleware.ts: 根据公开构建资产生成腾讯云中间件，保留缺失资源/API 的 404/no-store，通过同步 next 控制响应仅为真实 assets/icons 的 GET/HEAD 设置长期缓存，其余公开请求再验证。

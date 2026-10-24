@@ -8,12 +8,10 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { brand } from '@/lib/brand'
 import { useDemoSession } from '@/lib/demo-session'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-import { ArchiveSideNav, ClinicalTopBar } from '@/components/app-shell'
-import { MainShell } from '@/components/system/surfaces'
+import { ProductLayout } from '@/components/product/product-layout'
 import { useAsyncResource } from '@/lib/async-resource'
 import { useOptionalAuth } from '@/lib/auth'
 import { copy, getCopy } from '@/lib/copy'
@@ -21,7 +19,6 @@ import { useLocale, type Locale } from '@/lib/locale'
 import { getOnlineRequiredMessage } from '@/lib/network-status'
 import { accentPresets } from '@/lib/accent'
 import { useTheme, type Theme } from '@/lib/theme'
-import { shellWideContentClass, sidebarOffsetClass, topBarOffsetClass } from '@/lib/theme/tokens'
 import { getUserProfile, ProfileSettingsError, saveUserProfile, deleteOwnAccount } from '@/lib/profile-settings'
 import { usePageExitGuard } from '@/lib/workspace/session'
 import { downloadAccountDataExport } from '@/lib/account-data-export'
@@ -50,7 +47,6 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
   const demo = useDemoSession()
   const { locale, setLocale } = useLocale()
   const { accent, setAccent, theme, setTheme } = useTheme()
-  const dark = theme === 'dark'
   const resource = useAsyncResource(() => demo ? demo.session.loadProfile() : getUserProfile(), [demo?.session, user?.id])
   const [displayName, setDisplayName] = useState('')
   const [savedName, setSavedName] = useState('')
@@ -158,18 +154,10 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
   }
 
   return (
-    <div className={dark ? 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]' : 'ff-light-record-bg min-h-screen text-[var(--ff-text-primary)]'}>
-      <ClinicalTopBar theme={theme} title={getCopy(copy.settings.title, locale)} withRail />
-      <ArchiveSideNav
-        dark={dark}
-        isSigningOut={isSigningOut}
-        onSignOut={onSignOut}
-        userIsAnonymous={userIsAnonymous}
-        userLabel={userLabel}
-      />
-      <MainShell className={`${topBarOffsetClass} ${sidebarOffsetClass} min-h-screen px-4 pb-8 md:px-6 md:pb-10`} theme={theme}>
-        <div className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}>
-          {demo ? <DemoModeBanner /> : null}
+    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.settings.title, locale)}>
+
+        <div className="product-page">
+
           <h1 className="font-[var(--ff-font-display)] text-3xl font-semibold tracking-tight">{getCopy(copy.settings.title, locale)}</h1>
 
           {loadFailed ? (
@@ -374,7 +362,7 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
             </div>
           </section>
         </div>
-      </MainShell>
-    </div>
+
+    </ProductLayout>
   )
 }

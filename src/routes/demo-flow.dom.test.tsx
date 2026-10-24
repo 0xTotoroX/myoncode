@@ -7,7 +7,7 @@
  */
 import '@testing-library/jest-dom/vitest'
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, cleanup, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { getSupabaseClient } from '@/lib/supabase'
@@ -65,9 +65,10 @@ describe('public demo isolation', () => {
     fireEvent.change(name, { target: { value: '本次演示名称' } })
     fireEvent.click(screen.getByTestId('settings-save-button'))
     await screen.findByText('设置已保存')
-    fireEvent.click(screen.getByRole('link', { name: '病历' }))
+    fireEvent.click(within(screen.getByRole('navigation', { name: '主要导航' })).getByRole('link', { name: '病历' }))
     await screen.findByRole('heading', { name: '我的病历' })
     await userEvent.click(screen.getByLabelText('账号菜单'))
+    expect(screen.getByRole('link', { name: '联系与反馈' })).toHaveAttribute('href', 'mailto:ghibli1024@gmail.com')
     fireEvent.click(screen.getByRole('link', { name: '设置与数据' }))
     await waitFor(() => expect((screen.getByTestId('settings-display-name-input') as HTMLInputElement).value).toBe('本次演示名称'))
     fireEvent.click(screen.getByRole('button', { name: '重置演示' }))
@@ -84,11 +85,11 @@ describe('public demo isolation', () => {
     fireEvent.click(screen.getByRole('button', { name: /开始结构化提取/ }))
     await screen.findByRole('button', { name: '确认并保存病历' })
     expect(screen.queryByRole('link', { name: /打开病历详情/ })).toBeNull()
-    fireEvent.click(screen.getByRole('link', { name: '病历' }))
+    fireEvent.click(within(screen.getByRole('navigation', { name: '主要导航' })).getByRole('link', { name: '病历' }))
     await screen.findByRole('heading', { name: '我的病历' })
     expect(screen.queryByText('示例患者丁')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '添加资料' }))
-    fireEvent.click(await screen.findByRole('link', { name: '继续未完成的整理' }))
+    fireEvent.click(await screen.findByRole('button', { name: '继续未完成的整理' }))
     // The same unsaved draft survives navigation; there is no second model call.
     fireEvent.click(await screen.findByRole('button', { name: '确认并保存病历' }))
     await screen.findByRole('heading', { name: '示例患者丁', level: 1 })
@@ -103,7 +104,7 @@ describe('public demo isolation', () => {
     await userEvent.click(screen.getByLabelText('账号菜单'))
     fireEvent.click(screen.getByRole('link', { name: '全部病历' }))
     await screen.findByRole('heading', { name: '我的病历' })
-    expect(screen.getAllByText('示例患者丁')).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: '示例患者丁' })).toHaveLength(1)
     expect(readPreference).not.toHaveBeenCalled()
     expect(writePreference).not.toHaveBeenCalled()
     expect(getSupabaseClient).not.toHaveBeenCalled()

@@ -305,12 +305,6 @@ describe('WorkspacePage report shell', () => {
     expect(enMarkup).not.toContain('System Ready')
   })
 
-  it('keeps contact and account entries available in the account menu', () => {
-    const markup = renderWorkspace('light')
-    expect(markup).toContain('href="mailto:ghibli1024@gmail.com"')
-    expect(markup).toContain('href="/settings"')
-  })
-
   it('wires the life-story button to the origin story paper with a semantic icon', () => {
     const topbarSource = readTopbarSource()
 

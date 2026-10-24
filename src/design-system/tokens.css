@@ -1,0 +1,129 @@
+/* [INPUT]: 已认可的配色/玻璃与柔白内容底面。[OUTPUT]: 分工明确的底面、语义变量与浅深主题。[POS]: 纯白兼容控件不随内容底面变化；可选色系在派生模块维护。
+ * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md */
+:root {
+  --bg: #f4f5f5;
+  --surface: #fff;
+  --surface-soft: #f6f7f7;
+  --surface-content: #fafbfa;
+  --surface-reading: #fafbfa;
+  --surface-input: #fafbfa;
+  --text: #292d2f;
+  --muted: #657078;
+  --border: #e1e5e6;
+  --accent: #3c6260;
+  --accent-hover: #2d4e4c;
+  --accent-soft: #eaf1ef;
+  --status-confirmed: #3c6260;
+  --status-confirmed-soft: #eaf1ef;
+  --sidebar: #f0f2ed;
+  --sage: #e7efea;
+  --sage-text: #354d46;
+  --sand: #f6eeea;
+  --amber: #89622c;
+  --amber-bg: #fbf2df;
+  --chart-grid: #d3dfda;
+  --chart-fill: #d4e7dc;
+  --shadow: 0 7px 25px #23352106;
+  --radius: 24px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+  --glass: #ffffff28;
+  --glass-heavy: #f9fbfcb8;
+  --rim: #ffffff82;
+  --glass-shadow: 0 4px 18px #192d3a07;
+  --card-shadow: 0 6px 20px #23384506;
+  --glass-edge: #ffffffb8;
+  --glass-face: linear-gradient(145deg,#ffffff65 0%,#ffffff0a 55%,#ffffff22 100%);
+  --lens-shadow: 0 1px 2px #172a3906,0 4px 12px #172a390b;
+  --font-reading: Songti SC, STSong, serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-reading: 18px;
+  --text-lg: 24px;
+  --text-title: 36px;
+  --leading-reading: 1.95;
+  --control-height: 44px;
+  --action-height: 48px;
+  --radius-field: 11px;
+  --radius-note: 12px;
+  --radius-card: 22px;
+  --radius-mobile-card: 24px;
+  --radius-dialog: 28px;
+  --radius-pill: 999px;
+  --duration-press: 150ms;
+  --duration-surface: 240ms;
+  --duration-select: 320ms;
+  --card-upload: linear-gradient(135deg,#ffffffed,#ffffffa6);
+  --card-upload-light: radial-gradient(ellipse at 18% 18%,#edf1f54d,transparent 57%);
+  --card-sage: radial-gradient(ellipse at 90% 90%,#d6e5ce 0,transparent 62%),linear-gradient(130deg,#eaf3ee,#edf0dff0);
+  --card-sage-light: linear-gradient(160deg,#ffffff65,transparent 60%);
+  --card-blue: radial-gradient(ellipse at 100% 100%,#dae7ee99,transparent 78%),linear-gradient(120deg,#fafcfdf0,#edf2f6);
+  --card-peach: radial-gradient(ellipse at 100% 100%,#f3d0c380,transparent 70%),linear-gradient(130deg,#fff6f2,#f9e9e3);
+  --card-sage-subtle: radial-gradient(ellipse at 100% 100%,#d7e6d4,transparent 70%),linear-gradient(135deg,#eef5f1,#edf0e7);
+  --card-lavender: linear-gradient(125deg,#f8f7fc,#eeebf5);
+  --card-peach-subtle: linear-gradient(125deg,#fff4ef,#f6e4dc);
+  --button-primary: linear-gradient(150deg,#3c545dcc,#32464fe0);
+  --button-primary-hover: linear-gradient(150deg,#4b636be0,#32464ff0);
+}
+
+:root[data-theme=dark] {
+  --bg: #17191c;
+  --surface: #25282c;
+  --surface-soft: #2a2d31;
+  --surface-content: #25282c;
+  --surface-reading: #25282c;
+  --surface-input: #2a2d31;
+  --text: #edf0f0;
+  --muted: #afb7bb;
+  --border: #ffffff18;
+  --accent: #a9cbc3;
+  --accent-hover: #c5ded8;
+  --accent-soft: #31413e;
+  --status-confirmed: #a9cbc3;
+  --status-confirmed-soft: #31413e;
+  --sidebar: #1d241f;
+  --sage: #2c3b36;
+  --sage-text: #c9ded6;
+  --sand: #3e3230;
+  --amber: #ebc68b;
+  --amber-bg: #403a2d;
+  --chart-grid: #4d5a54;
+  --chart-fill: #405b4c;
+  --shadow: none;
+  --glass: #282c3070;
+  --glass-heavy: #262a2ecf;
+  --rim: #dcebf51c;
+  --glass-shadow: 0 5px 20px #00000017;
+  --card-shadow: 0 6px 20px #00000014;
+  --glass-edge: #eff9ff36;
+  --glass-face: linear-gradient(145deg,#d5edff0d,#ffffff02 55%,#c9ddeb06);
+  --lens-shadow: 0 2px 8px #00000024;
+  --card-upload: linear-gradient(135deg,#2d3236e6,#252a2de6);
+  --card-upload-light: none;
+  --card-sage: radial-gradient(ellipse at 100% 100%,#46534355,transparent 70%),linear-gradient(135deg,#2b3b36,#353e32);
+  --card-sage-subtle: radial-gradient(ellipse at 100% 100%,#46534355,transparent 70%),linear-gradient(135deg,#2b3b36,#353e32);
+  --card-blue: linear-gradient(130deg,#293139,#303d47);
+  --card-peach: linear-gradient(130deg,#3c3231,#4b3732);
+  --card-peach-subtle: linear-gradient(130deg,#3c3231,#4b3732);
+  --card-lavender: linear-gradient(130deg,#30303b,#393444);
+  --button-primary: linear-gradient(150deg,#dce9efeb,#c3d6dfd4);
+  --button-primary-hover: linear-gradient(150deg,#e9f2f6f0,#d0e0e8e6);
+}
+
+/* 在光泽宿主解析局部 --light-x，避免根级变量提前固定高光位置。 */
+.glass-navigation,.mobile-nav,.segmented-control {
+  --glass-selection: radial-gradient(ellipse at var(--light-x,35%) -15%,#ffffffb8 0,transparent 58%), radial-gradient(ellipse at 85% 120%,#a3c7d340,transparent 56%), linear-gradient(120deg,#ffffff36,#ffffff08 45%,#ffffff4a);
+}
+[data-theme=dark] :is(.glass-navigation,.mobile-nav,.segmented-control) {
+  --glass-selection: radial-gradient(ellipse at var(--light-x,35%) -15%,#d7f4ff29,transparent 62%),radial-gradient(ellipse at 85% 120%,#a3c7d31a,transparent 56%),#ffffff06;
+}
