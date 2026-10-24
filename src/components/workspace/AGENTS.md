@@ -19,3 +19,5 @@ source-document.tsx: 图片/PDF 分页缩放与文字核对；按需加载 PDF.j
 intake.css · review.css: 上传、原文对照和分阶段核对的内容排列；小屏原文/字段切换保留挂载和未提交值，颜色与材质消费Pearl变量。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。
+
+llm-provider-settings-panel.dom.test.tsx：读取失败重试、保存失败保留输入、成功清空密钥、429/503分别反馈；仅合成服务。模型面板采用Pearl原生字段，未保存设置受退出护栏保护。

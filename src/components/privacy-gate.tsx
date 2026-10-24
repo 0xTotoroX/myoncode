@@ -4,7 +4,8 @@
  * [POS]: components 的全局隐私门控层，在用户本地确认前阻塞整个应用入口，保证窄视口可滚动确认，并为独立隐私页放行访问；源码入口不要求确认或登录。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button } from '@/components/ui/button'
+import { Button } from '@/design-system'
+import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
 import { type PropsWithChildren, useEffect, useState } from 'react'
 
 import { Link, useLocation } from 'react-router-dom'
@@ -27,112 +28,20 @@ function readPrivacyAccepted() {
   return window.localStorage.getItem(PRIVACY_ACCEPTED_STORAGE_KEY) === 'true'
 }
 
-function DarkPrivacyOverlay({ locale, onAccept, onStayBlocked }: { locale: 'zh' | 'en'; onAccept: () => void; onStayBlocked: () => void }) {
-  return (
-    <div className="fixed inset-0 z-[120] flex min-h-screen items-start justify-center overflow-y-auto bg-[var(--ff-text-ink)]/96 p-4 text-[var(--ff-text-primary)] backdrop-blur-sm md:items-center md:p-6">
-      <div className="w-full max-w-3xl border border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] p-8 md:p-12">
-        <div className="mb-4 inline-block border border-[var(--ff-border-default)] bg-[var(--ff-surface-accent)] px-3 py-1 font-[var(--ff-font-mono)] text-[11px] uppercase tracking-widest text-[var(--ff-accent-text)]">
-          {getCopy(copy.privacyGate.darkEyebrow, locale)}
-        </div>
-        <h2 className="font-[var(--ff-font-display)] text-[clamp(2rem,5vw,4rem)] font-black leading-[0.92] tracking-tighter">
-          {getCopy(copy.privacyGate.darkHeading, locale)}
-        </h2>
-        <p className="mt-6 max-w-2xl text-base leading-7 text-[var(--ff-text-secondary)] md:text-lg">
-          {PRIVACY_POLICY_SUMMARY}
-        </p>
-
-        <div className="mt-8 grid gap-px bg-[var(--ff-border-default)] md:grid-cols-3">
-          {PRIVACY_POLICY_ITEMS.map((item, index) => (
-            <div className="bg-[var(--ff-surface-base)] p-5" key={item.title}>
-              <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.3em] text-[var(--ff-accent-text)]">
-                0{index + 1}
-              </div>
-              <div className="mt-3 font-[var(--ff-font-display)] text-lg font-bold tracking-normal">{item.title}</div>
-              <p className="mt-2 text-sm leading-6 text-[var(--ff-text-secondary)]">{item.body}</p>
-            </div>
-          ))}
-        </div>
-
-        <SourceLicenseLink className="mt-4" locale={locale} />
-        <div className="mt-10 flex flex-col gap-4 border-t border-[var(--ff-border-default)] pt-6 md:flex-row">
-          <Button variant="default"
-            className="flex-1 bg-[var(--ff-accent-primary)] px-6 py-4 font-[var(--ff-font-display)] text-sm font-black uppercase tracking-[0.2em] text-[var(--ff-surface-base)] transition-colors hover:bg-[var(--ff-text-primary)] hover:text-[var(--ff-text-ink)]"
-            onClick={onAccept}
-            type="button"
-          >
-            {getCopy(copy.privacyGate.darkAccept, locale)}
-          </Button>
-          <Link
-            className="flex flex-1 items-center justify-center border border-[var(--ff-border-default)] px-6 py-4 font-[var(--ff-font-mono)] text-[11px] uppercase tracking-[0.25em] text-[var(--ff-text-secondary)] transition-colors hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)]"
-            to={PRIVACY_PAGE_HREF}
-          >
-            {getCopy(copy.privacyGate.fullPolicy, locale)}
-          </Link>
-          <Button variant="outline"
-            className="flex-1 border border-[var(--ff-border-default)] px-6 py-4 font-[var(--ff-font-mono)] text-[11px] uppercase tracking-[0.25em] text-[var(--ff-text-secondary)] transition-colors hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)]"
-            onClick={onStayBlocked}
-            type="button"
-          >
-            {getCopy(copy.privacyGate.darkDecline, locale)}
-          </Button>
-        </div>
+function PrivacyOverlay({ locale, onAccept, onStayBlocked, theme }: { locale: 'zh' | 'en'; onAccept: () => void; onStayBlocked: () => void; theme: 'dark' | 'light' }) {
+  return <ModalOverlay className="modal-overlay privacy-overlay" isOpen isKeyboardDismissDisabled>
+    <Modal className="modal privacy-dialog"><Dialog>
+      <Heading slot="title">{locale === 'zh' ? '隐私与资料处理' : 'Privacy & data'}</Heading>
+      <p>{PRIVACY_POLICY_SUMMARY}</p>
+      <div className="privacy-sections">{PRIVACY_POLICY_ITEMS.map(item => <section key={item.title}><h3>{item.title}</h3><p>{item.body}</p></section>)}</div>
+      <SourceLicenseLink locale={locale}/>
+      <div className="privacy-actions">
+        <Button tint="#6C9A80" onPress={onAccept}>{getCopy(theme === 'dark' ? copy.privacyGate.darkAccept : copy.privacyGate.lightAccept, locale)}</Button>
+        <Link className="button button-secondary" to={PRIVACY_PAGE_HREF}>{getCopy(copy.privacyGate.fullPolicy, locale)}</Link>
+        <Button kind="ghost" onPress={onStayBlocked}>{getCopy(theme === 'dark' ? copy.privacyGate.darkDecline : copy.privacyGate.lightDecline, locale)}</Button>
       </div>
-    </div>
-  )
-}
-
-function LightPrivacyOverlay({ locale, onAccept, onStayBlocked }: { locale: 'zh' | 'en'; onAccept: () => void; onStayBlocked: () => void }) {
-  return (
-    <div className="fixed inset-0 z-[120] flex min-h-screen items-start justify-center overflow-y-auto bg-[var(--ff-surface-soft)]/96 p-4 text-[var(--ff-text-primary)] backdrop-blur-sm md:items-center md:p-6">
-      <div className="ff-light-ink-shadow w-full max-w-3xl border-2 border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] p-8 md:p-12">
-        <div className="mb-5 font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.35em] text-[var(--ff-text-muted)]">
-          {getCopy(copy.privacyGate.lightEyebrow, locale)}
-        </div>
-        <h2 className="font-[var(--ff-font-display)] text-[clamp(2.25rem,5vw,4.5rem)] font-black leading-[0.92] tracking-tight">
-          {getCopy(copy.privacyGate.lightHeading, locale)}
-        </h2>
-        <p className="mt-6 text-base leading-7 text-[var(--ff-text-secondary)] md:text-lg">{PRIVACY_POLICY_SUMMARY}</p>
-
-        <div className="mt-8 space-y-4 border-y border-[var(--ff-border-default)] py-5">
-          {PRIVACY_POLICY_ITEMS.map((item) => (
-            <div className="flex items-start gap-3" key={item.title}>
-              <span className="mt-1 h-2 w-2 shrink-0 bg-[var(--ff-text-primary)]" />
-              <div>
-                <p className="font-[var(--ff-font-display)] text-[10px] font-bold uppercase tracking-normal text-[var(--ff-text-muted)]">
-                  {item.title}
-                </p>
-                <p className="mt-1 text-sm leading-6 text-[var(--ff-text-subtle)]">{item.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <SourceLicenseLink className="mt-4" locale={locale} />
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          <Button variant="outline"
-            className="border-2 border-[var(--ff-border-default)] bg-[var(--ff-text-primary)] px-6 py-4 font-[var(--ff-font-ui)] text-sm font-bold uppercase tracking-[0.2em] text-[var(--ff-surface-base)] transition-colors hover:bg-[var(--ff-surface-base)] hover:text-[var(--ff-text-primary)]"
-            onClick={onAccept}
-            type="button"
-          >
-            {getCopy(copy.privacyGate.lightAccept, locale)}
-          </Button>
-          <Link
-            className="flex items-center justify-center border-2 border-[var(--ff-border-default)] px-6 py-4 font-[var(--ff-font-ui)] text-sm font-bold uppercase tracking-[0.2em] text-[var(--ff-text-primary)] transition-colors hover:bg-[var(--ff-text-primary)] hover:text-[var(--ff-surface-base)]"
-            to={PRIVACY_PAGE_HREF}
-          >
-            {getCopy(copy.privacyGate.fullPolicy, locale)}
-          </Link>
-          <Button variant="outline"
-            className="border-2 border-[var(--ff-border-default)] px-6 py-4 font-[var(--ff-font-ui)] text-sm font-bold uppercase tracking-[0.2em] text-[var(--ff-text-primary)] transition-colors hover:bg-[var(--ff-text-primary)] hover:text-[var(--ff-surface-base)]"
-            onClick={onStayBlocked}
-            type="button"
-          >
-            {getCopy(copy.privacyGate.lightDecline, locale)}
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
+    </Dialog></Modal>
+  </ModalOverlay>
 }
 
 export function PrivacyGate({ children }: PropsWithChildren) {
@@ -171,11 +80,7 @@ export function PrivacyGate({ children }: PropsWithChildren) {
   return (
     <>
       {children}
-      {accepted || shouldBypassGate ? null : theme === 'dark' ? (
-        <DarkPrivacyOverlay locale={locale} onAccept={acceptPrivacy} onStayBlocked={stayBlocked} />
-      ) : (
-        <LightPrivacyOverlay locale={locale} onAccept={acceptPrivacy} onStayBlocked={stayBlocked} />
-      )}
+      {accepted || shouldBypassGate ? null : <PrivacyOverlay locale={locale} onAccept={acceptPrivacy} onStayBlocked={stayBlocked} theme={theme}/>}
     </>
   )
 }

@@ -11,5 +11,5 @@ export function UnicornMark({ size = 32 }: { size?: number }) {
 }
 export function ProductBrand({ compact = false, className = '', ...props }: ComponentProps<typeof Link> & { compact?: boolean }) {
   const { locale } = useLocale()
-  return <Link {...props} className={`product-brand${compact ? ' product-brand-compact' : ''} ${className}`} aria-label={locale === 'zh' ? '知见总览' : 'MyOncode overview'}><UnicornMark size={compact ? 24 : 32}/>{!compact && <span className="product-brand-name">{brand.name[locale]}</span>}</Link>
+  return <Link {...props} className={`product-brand${compact ? ' product-brand-compact' : ''} ${className}`} aria-label={props['aria-label'] ?? (locale === 'zh' ? '知见总览' : 'MyOncode overview')}><UnicornMark size={compact ? 24 : 32}/>{!compact && <span className="product-brand-name">{brand.name[locale]}</span>}</Link>
 }

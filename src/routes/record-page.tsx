@@ -493,7 +493,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
             onViewModeChange={setRecordViewMode}
             recordRef={recordRef}
             saveState={saveState}
-            sharePreviewNotice={demoRoute ? (locale === 'zh' ? 'Demo 只展示分享入口形态，不创建真实授权码，也不会写入 record_shares。' : 'Demo previews sharing only. It does not create authorization codes or write record_shares.') : undefined}
+            sharePreviewNotice={demoRoute ? (locale === 'zh' ? '演示仅预览分享，不生成可访问的链接。' : 'Demo previews sharing only and does not create accessible links.') : undefined}
             shareState={visibleShareState}
             theme={theme}
             viewMode={recordViewMode}

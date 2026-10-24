@@ -45,7 +45,7 @@ describe('ErrorBoundary', () => {
     )
 
     expect(screen.getByText('页面出现了一点问题')).toBeVisible()
-    expect(screen.getByText('页面异常')).toBeVisible()
+    expect(screen.getByRole('heading', { name: '页面出现了一点问题' })).toBeVisible()
 
     await userEvent.click(screen.getByRole('button', { name: '重新加载' }))
 

@@ -119,6 +119,16 @@ export async function loadDashboardData(): Promise<DashboardData> {
   }
 }
 
+/** Same saved usage fact as Dashboard, available without loading unrelated clinical sections. */
+export async function loadAiUsage30d(): Promise<number> {
+  ensureBrowserOnline()
+  if (!hasSupabaseEnv) throw new ProfileSettingsError('Missing Supabase environment variables.')
+  const supabase = getSupabaseClient()
+  const { data, error } = await supabase.auth.getUser()
+  if (error || !data.user) throw new ProfileSettingsError('Missing authenticated user for usage data.')
+  return countAiCalls30d(supabase)
+}
+
 // RPC 只返回每位患者最新就诊后的计划；逾期安排不被过滤。
 async function loadNextFollowUpVisit(supabase: ReturnType<typeof getSupabaseClient>): Promise<DashboardNextVisit | null> {
   const { data, error } = await supabase.rpc('dashboard_next_follow_up')

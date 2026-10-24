@@ -6,6 +6,7 @@
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { StrictMode } from 'react'
+import { ThemeProvider } from '@/lib/theme'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,12 +26,12 @@ import { ResetPasswordPage } from './reset-password-page'
 
 let nextCode = 0
 function pageTree(path: string) {
-  return <StrictMode><MemoryRouter initialEntries={[path]}><Routes>
+  return <StrictMode><ThemeProvider persist={false}><MemoryRouter initialEntries={[path]}><Routes>
     <Route path="/auth/callback" element={<AuthCallbackPage />} />
     <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
     <Route path="/home" element={<p>整理页面</p>} />
     <Route path="/login" element={<p>登录入口</p>} />
-  </Routes></MemoryRouter></StrictMode>
+  </Routes></MemoryRouter></ThemeProvider></StrictMode>
 }
 function mount(path: string) { return render(pageTree(path)) }
 const validUrl = () => `/auth/reset-password?code=test-${++nextCode}`

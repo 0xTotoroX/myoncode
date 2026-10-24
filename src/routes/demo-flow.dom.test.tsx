@@ -54,7 +54,7 @@ describe('public demo isolation', () => {
       expect(window.localStorage.getItem('firefly-locale')).toBe('en')
       expect(screen.queryByText('REAL_PRIVATE_SYMPTOM')).toBeNull()
       const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href]')]
-      expect(new Set(links.filter((link) => link.getAttribute('href')?.startsWith('/') && !link.getAttribute('href')?.startsWith('/demo')).map((link) => link.getAttribute('href')))).toEqual(new Set(['/source/index.html', '/login']))
+      expect(new Set(links.filter((link) => link.getAttribute('href')?.startsWith('/') && !link.getAttribute('href')?.startsWith('/demo')).map((link) => link.getAttribute('href')))).toEqual(new Set(['/source/index.html', '/login', ...(path === '/demo/settings' ? ['/privacy'] : [])]))
     },
   )
 

@@ -179,6 +179,7 @@ describe('SettingsPage', () => {
     deleteOwnAccount.mockResolvedValue(undefined)
     renderSettings()
 
+    await userEvent.click(screen.getByText('删除账户', { selector:'summary' }))
     const deleteButton = await screen.findByTestId('settings-delete-button')
 
     expect(deleteButton).toBeDisabled()

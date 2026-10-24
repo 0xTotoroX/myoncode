@@ -19,7 +19,7 @@ vi.mock('@/lib/supabase', () => ({
   }),
 }))
 
-import { loadDashboardData } from './dashboard-data'
+import { loadAiUsage30d, loadDashboardData } from './dashboard-data'
 
 type RouteResult = { count?: number | null; data?: unknown; error?: { code?: string; message: string } | null }
 
@@ -144,5 +144,22 @@ describe('loadDashboardData', () => {
     getUser.mockResolvedValue({ data: { user: null }, error: null })
 
     await expect(loadDashboardData()).rejects.toMatchObject({ name: 'ProfileSettingsError' })
+  })
+})
+
+
+describe('account model usage', () => {
+  it('reads only the saved usage count and does not turn a missing table into zero', async () => {
+    stub('usage_events:scan', { count: 7 })
+    expect(await loadAiUsage30d()).toBe(7)
+    expect(from).toHaveBeenCalledWith('usage_events')
+    stub('usage_events:scan', { error: { message:'usage unavailable' } })
+    await expect(loadAiUsage30d()).rejects.toThrow('usage unavailable')
+  })
+  it('rejects an absent authenticated user before reading usage', async () => {
+    getUser.mockResolvedValue({ data: { user:null }, error:null })
+    from.mockClear()
+    await expect(loadAiUsage30d()).rejects.toThrow('Missing authenticated user')
+    expect(from).not.toHaveBeenCalled()
   })
 })

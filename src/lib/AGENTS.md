@@ -72,3 +72,5 @@ product-queries.dom.test.tsx: 患者/账号迟到结果隔离，以及显式保�
 
 use-record-analysis.ts · use-record-analysis.dom.test.tsx：病历/随访共用的显式任务分析；同步请求锁、已保存病历变化及卸载后的迟到结果隔离，Demo固定结果零真实调用。分析本身不持久化。
 Demo内存编号生成会避开fixture及已有患者/治疗线/化验/症状/随访编号；新增和编辑不覆盖其他样例，reset仍按原合同恢复。
+
+dashboard-data.ts同时提供loadAiUsage30d：复用现有owner/RLS用量计数，先验证登录；统计失败不返回零，未修改服务端合同。

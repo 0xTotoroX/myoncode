@@ -1,0 +1,44 @@
+/* Account forms and public content use Pearl roles, with flat sections rather than nested panels. */
+.account-page { max-width:1020px; margin:auto; display:grid; gap:36px; }
+.account-section { display:grid; grid-template-columns:170px minmax(0,1fr); gap:32px; border-top:1px solid var(--border); padding-top:28px; min-width:0; scroll-margin-top:100px; }
+.account-section h2 { font-size:20px; font-weight:600; margin:0; }
+.account-section h3 { font-size:17px; font-weight:550; margin:0; }
+.account-section-body,.account-form { display:grid; gap:20px; min-width:0; }
+.account-field { display:grid; gap:9px; min-width:0; font-size:14px; }
+.account-field>label { color:var(--muted); }
+.account-field .pearl-native-input { width:100%; }
+.account-options,.account-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.account-options [aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
+.account-note { color:var(--muted); font-size:15px; line-height:1.8; margin:0; }
+.account-value { font-size:18px; overflow-wrap:anywhere; }
+.account-feedback { font-size:15px; line-height:1.7; margin:0; }
+.account-feedback[role=alert] { color:var(--danger); }
+.account-data-actions { display:grid; gap:28px; }
+.account-danger { border-top:1px solid var(--border); padding-top:24px; }
+.account-danger>summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--danger); }
+.account-danger .account-form { margin-top:14px; }
+.account-about-actions { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.account-usage { padding:22px 24px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+.account-usage strong { font-size:32px; font-weight:550; font-variant-numeric:tabular-nums; }
+.model-catalog { list-style:none; margin:0; padding:0; display:grid; gap:0; }
+.model-catalog li { display:flex; align-items:start; justify-content:space-between; gap:20px; padding:20px 0; border-bottom:1px solid var(--border); }
+.model-catalog li:first-child { padding-top:0; }
+.model-catalog li:last-child { border:0; padding-bottom:0; }
+.model-name { display:flex; gap:10px; flex-wrap:wrap; align-items:baseline; font-size:17px; font-weight:550; }
+.model-name span { color:var(--muted); font-size:14px; font-weight:400; }
+.model-modalities { color:var(--muted); white-space:nowrap; font-size:14px; }
+.provider-settings { display:grid; gap:20px; }
+.provider-toggle.button { justify-content:space-between; text-align:left; width:100%; }
+.provider-settings-body { display:grid; gap:20px; padding-top:16px; }
+.provider-settings-body[hidden] { display:none; }
+.provider-options { display:flex; flex-wrap:wrap; gap:12px; border:0; margin:0; padding:0; }
+.provider-options label { display:flex; align-items:center; gap:8px; min-height:44px; font-size:15px; }
+.provider-fields { display:grid; gap:18px; }
+.provider-fields label { display:grid; gap:8px; font-size:14px; color:var(--muted); }
+.provider-disclosure { font-size:14px; line-height:1.75; color:var(--muted); margin:0; }
+.account-amounts { display:flex; gap:10px; flex-wrap:wrap; }
+.account-amounts [aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
+@media(max-width:700px) { .account-page { gap:28px; } .account-section { grid-template-columns:1fr; gap:20px; padding-top:24px; } .model-catalog li { flex-wrap:wrap; gap:8px; } }
+.account-accent-swatch { width:22px; height:22px; border-radius:50%; }
+.account-custom-accent { display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; }
+.account-custom-accent input { width:44px; height:44px; border:0; background:transparent; cursor:pointer; }

@@ -14,3 +14,5 @@ auth-card.dom.test.tsx: components/login 的认证卡 DOM 测试，验证受控�
 法则: facade 对外稳定；展示与认证状态分离，AuthCard 只接收 route 提供的状态和动作。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。
+
+当前登录展示为PearlLoginView，login.css负责单表单/介绍的响应式排列；skins.ts已无消费者，F阶段归档退出。公共页使用ProductPublicLayout，认证动作仍由route负责。

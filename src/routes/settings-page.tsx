@@ -1,15 +1,17 @@
 /**
- * [INPUT]: 共享 UI 控件；依赖 react 的状态，依赖 react-router-dom 的 Link，依赖 @/components/app-shell 的 V3 壳层、@/components/system 的 surfaces，依赖 useOptionalAuth 的真实 session 与独立 Demo 会话、useLocale/useTheme 的本地偏好 setter、async-resource 的档案加载基元、profile-settings 的档案读写、copy 字典与 theme tokens。
+ * [INPUT]: 共享 UI 控件；依赖 react 的状态，依赖 react-router-dom 的 Link，依赖 Pearl ProductLayout、公共控件和公开初衷内容，依赖 useOptionalAuth 的真实 session 与独立 Demo 会话、useLocale/useTheme 的本地偏好 setter、async-resource 的档案加载基元、profile-settings 的档案读写、copy 字典与 theme tokens。
  * [OUTPUT]: 对外提供 SettingsPage 组件，对应 /settings。
  * [POS]: 账户设置；按账号加载，档案输入变化时条件同步表单，不通过 effect 复制状态。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { Button, NativeInput as Input, WorkspaceHeading } from '@/design-system'
+import { OriginStoryPaper } from '@/components/system/origin-story/origin-story-paper'
+import { SourceLicenseLink } from '@/components/system/source-license-link'
+import '@/components/product/account.css'
 import { brand } from '@/lib/brand'
 import { useDemoSession } from '@/lib/demo-session'
-import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 
 import { ProductLayout } from '@/components/product/product-layout'
 import { useAsyncResource } from '@/lib/async-resource'
@@ -23,16 +25,8 @@ import { getUserProfile, ProfileSettingsError, saveUserProfile, deleteOwnAccount
 import { usePageExitGuard } from '@/lib/workspace/session'
 import { downloadAccountDataExport } from '@/lib/account-data-export'
 
-const SETTINGS_OPTION_CLASS =
-  't-control-press min-h-[38px] rounded-[var(--ff-radius-md)] border px-4 text-sm font-semibold transition-colors aria-pressed:border-[var(--ff-accent-primary)] aria-pressed:text-[var(--ff-accent-text)]'
-
 function SettingsField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <div className="text-sm font-medium text-[var(--ff-text-muted)]">{label}</div>
-      <div className="mt-2">{children}</div>
-    </div>
-  )
+  return <div className="account-field"><div>{label}</div>{children}</div>
 }
 
 type SettingsPageProps = {
@@ -44,6 +38,10 @@ type SettingsPageProps = {
 
 export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLabel }: SettingsPageProps) {
   const user = useOptionalAuth()?.user
+  const [aboutOpen, setAboutOpen] = useState(false)
+  const aboutRef = useRef<HTMLButtonElement>(null)
+  const { hash } = useLocation()
+  useEffect(() => { if (hash === '#about') document.getElementById('about')?.scrollIntoView?.({ block: 'start' }) }, [hash])
   const demo = useDemoSession()
   const { locale, setLocale } = useLocale()
   const { accent, setAccent, theme, setTheme } = useTheme()
@@ -153,216 +151,71 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
     }
   }
 
-  return (
-    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.settings.title, locale)}>
-
-        <div className="product-page">
-
-          <h1 className="font-[var(--ff-font-display)] text-3xl font-semibold tracking-tight">{getCopy(copy.settings.title, locale)}</h1>
-
-          {loadFailed ? (
-            <p className="mt-4 rounded-[var(--ff-radius-md)] border px-4 py-3 text-sm text-[var(--ff-text-secondary)]" role="alert">
-              {getCopy(copy.settings.loadFailedFeedback, locale)}
-            </p>
-          ) : null}
-          {profileUnavailable ? (
-            <p className="mt-4 rounded-[var(--ff-radius-md)] border px-4 py-3 text-sm text-[var(--ff-text-secondary)]" role="status">
-              {getCopy(copy.settings.profileUnavailable, locale)}
-            </p>
-          ) : null}
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-[var(--ff-radius-lg)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-6">
-              <div className="text-sm font-medium text-[var(--ff-accent-text)]">
-                {getCopy(copy.settings.accountSection, locale)}
-              </div>
-              <dl className="mt-4 space-y-4">
-                <SettingsField label={getCopy(copy.settings.emailLabel, locale)}>
-                  <div className="text-sm font-semibold">{accountLabel}</div>
-                </SettingsField>
-              </dl>
-            </section>
-
-            <section className="rounded-[var(--ff-radius-lg)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-6">
-              <div className="text-sm font-medium text-[var(--ff-accent-text)]">
-                {getCopy(copy.settings.profileSection, locale)}
-              </div>
-              <form
-                className="mt-4 space-y-4"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  void handleSave()
-                }}
-              >
-                <SettingsField label={getCopy(copy.settings.displayNameLabel, locale)}>
-                  <Input
-                    className="w-full rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] px-3 py-2 text-sm font-semibold outline-none focus-visible:border-[var(--ff-accent-primary)]"
-                    data-testid="settings-display-name-input"
-                    id="settings-display-name"
-                    maxLength={60}
-                    onChange={(event) => setDisplayName(event.target.value)}
-                    placeholder={getCopy(copy.settings.displayNamePlaceholder, locale)}
-                    type="text"
-                    aria-label={getCopy(copy.settings.displayNameLabel, locale)} value={displayName}
-                  />
-                </SettingsField>
-                <SettingsField label={getCopy(copy.settings.localeLabel, locale)}>
-                  <div className="flex gap-2">
-                    <Button variant="ghost"
-                      aria-pressed={locale === 'zh'}
-                      className={SETTINGS_OPTION_CLASS}
-                      data-testid="settings-locale-zh"
-                      onClick={() => handleLocaleChange('zh')}
-                      type="button"
-                    >
-                      {getCopy(copy.localeToggle.zh, locale)}
-                    </Button>
-                    <Button variant="ghost"
-                      aria-pressed={locale === 'en'}
-                      className={SETTINGS_OPTION_CLASS}
-                      data-testid="settings-locale-en"
-                      onClick={() => handleLocaleChange('en')}
-                      type="button"
-                    >
-                      {getCopy(copy.localeToggle.en, locale)}
-                    </Button>
-                  </div>
-                </SettingsField>
-                <SettingsField label={getCopy(copy.settings.themeLabel, locale)}>
-                  <div className="flex gap-2">
-                    <Button variant="ghost"
-                      aria-pressed={theme === 'dark'}
-                      className={SETTINGS_OPTION_CLASS}
-                      data-testid="settings-theme-dark"
-                      onClick={() => handleThemeChange('dark')}
-                      type="button"
-                    >
-                      {getCopy(copy.themeToggle.dark, locale)}
-                    </Button>
-                    <Button variant="ghost"
-                      aria-pressed={theme === 'light'}
-                      className={SETTINGS_OPTION_CLASS}
-                      data-testid="settings-theme-light"
-                      onClick={() => handleThemeChange('light')}
-                      type="button"
-                    >
-                      {getCopy(copy.themeToggle.light, locale)}
-                    </Button>
-                  </div>
-                </SettingsField>
-                <SettingsField label={getCopy(copy.settings.accentLabel, locale)}>
-                  <div className="flex flex-wrap gap-3">
-                    {accentPresets.map((preset) => (
-                      <Button variant="ghost" size="content"
-                        aria-label={preset.label[locale]}
-                        aria-pressed={accent.toUpperCase() === preset.hex}
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--ff-accent-primary)]"
-                        data-testid={`settings-accent-${preset.id}`}
-                        key={preset.id}
-                        onClick={() => setAccent(preset.hex)}
-                        title={preset.label[locale]}
-                        type="button"
-                      >
-                        <span
-                          className={`block h-5 w-5 rounded-full ${accent.toUpperCase() === preset.hex ? 'ring-2 ring-[var(--ff-text-primary)] ring-offset-2 ring-offset-[var(--ff-surface-panel)]' : ''}`}
-                          style={{ background: preset.hex }}
-                        />
-                      </Button>
-                    ))}
-                  </div>
-                </SettingsField>
-
-                {saveError ? (
-                  <p className="text-sm text-[var(--ff-accent-text)]" role="alert">
-                    {saveError}
-                  </p>
-                ) : null}
-                {saved && !saveError ? (
-                  <p className="text-sm text-[var(--ff-accent-success)]" role="status">
-                    {getCopy(copy.settings.savedFeedback, locale)}
-                  </p>
-                ) : null}
-
-                <Button variant="default"
-                  className="t-control-press flex min-h-[46px] w-full items-center justify-center rounded-[14px] bg-[var(--ff-accent-primary)] px-5 text-base font-bold text-[var(--ff-accent-foreground)] transition-colors hover:bg-[var(--ff-accent-strong)] disabled:cursor-not-allowed disabled:opacity-60"
-                  data-testid="settings-save-button"
-                  disabled={saving || resource.isLoading}
-                  type="submit"
-                >
-                  {saving ? getCopy(copy.settings.savingButton, locale) : getCopy(copy.settings.saveButton, locale)}
-                </Button>
-              </form>
-            </section>
-          </div>
-
-          <section className="mt-6 rounded-[var(--ff-radius-lg)] bg-[var(--ff-surface-panel)] p-6">
-            <div className="text-sm font-medium text-[var(--ff-text-muted)]">
-              {getCopy(copy.settings.donateSection, locale)}
-            </div>
-            <p className="mt-3 text-sm leading-6 text-[var(--ff-text-secondary)]">{getCopy(copy.donate.description, locale)}</p>
-            {demo ? <p className="mt-4 text-sm">{locale === 'zh' ? '捐赠仅供预览，演示不发起付款。' : 'Donation preview only. Demo does not initiate payments.'}</p> : (
-            <Link
-              className="t-control-press mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--ff-accent-primary)] px-5 text-sm font-bold text-[var(--ff-accent-foreground)]"
-              to="/donate"
-            >
-              {getCopy(copy.settings.donateLink, locale)}
-            </Link>
-            )}
-          </section>
-
-          <section className="mt-6 rounded-[var(--ff-radius-lg)] bg-[var(--ff-surface-panel)] p-6">
-            <div className="text-sm font-medium text-[var(--ff-accent-text)]">
-              {getCopy(copy.settings.privacySection, locale)}
-            </div>
-            <div className="mt-4 grid gap-6 lg:grid-cols-2">
-              <div>
-                <p className="text-sm leading-6 text-[var(--ff-text-secondary)]">{getCopy(copy.settings.exportDescription, locale)}</p>
-                {exportError ? (
-                  <p className="mt-3 text-sm text-[var(--ff-accent-text)]" role="alert">
-                    {exportError}
-                  </p>
-                ) : null}
-                <Button variant="outline"
-                  className="t-control-press mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[14px] border border-[var(--ff-border-default)] px-5 text-sm font-bold text-[var(--ff-text-primary)] transition-colors hover:border-[var(--ff-accent-primary)] disabled:cursor-not-allowed disabled:opacity-60"
-                  data-testid="settings-export-button"
-                  disabled={exporting}
-                  onClick={() => void handleExport()}
-                  type="button"
-                >
-                  {exporting ? getCopy(copy.settings.exportingButton, locale) : getCopy(copy.settings.exportButton, locale)}
-                </Button>
-              </div>
-              <div>
-                <p className="text-sm leading-6 text-[var(--ff-text-secondary)]">{demo ? (locale === 'zh' ? '账户删除仅供预览，演示不能删除真实账户。' : 'Account deletion is unavailable in Demo.') : getCopy(copy.settings.deleteDescription, locale)}</p>
-                <Input
-                  aria-label={getCopy(copy.settings.deleteConfirmLabel, locale)}
-                  className="mt-3 w-full rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] px-3 py-2 text-sm font-semibold outline-none focus-visible:border-[var(--ff-accent-primary)]"
-                  data-testid="settings-delete-confirm-input"
-                  disabled={Boolean(demo)}
-                  onChange={(event) => setDeleteConfirmText(event.target.value)}
-                  placeholder={getCopy(copy.settings.deleteConfirmLabel, locale)}
-                  type="text"
-                  value={deleteConfirmText}
-                />
-                {deleteError ? (
-                  <p className="mt-3 text-sm text-[var(--ff-accent-text)]" role="alert">
-                    {deleteError}
-                  </p>
-                ) : null}
-                <Button variant="default"
-                  className="t-control-press mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[14px] border border-[var(--ff-accent-primary)] px-5 text-sm font-bold text-[var(--ff-accent-text)] transition-colors hover:bg-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-foreground)] disabled:cursor-not-allowed disabled:opacity-60"
-                  data-testid="settings-delete-button"
-                  disabled={Boolean(demo) || deleting || deleteConfirmText !== getCopy(copy.settings.deleteConfirmWord, locale)}
-                  onClick={() => void handleDeleteAccount()}
-                  type="button"
-                >
-                  {deleting ? getCopy(copy.settings.deletingButton, locale) : getCopy(copy.settings.deleteButton, locale)}
-                </Button>
-              </div>
-            </div>
-          </section>
+  const zh = locale === 'zh'
+  return <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.settings.title, locale)}>
+    <div className="product-page account-page">
+      <WorkspaceHeading title={getCopy(copy.settings.title, locale)}/>
+      {loadFailed && <p className="account-feedback" role="alert">{getCopy(copy.settings.loadFailedFeedback, locale)}</p>}
+      {profileUnavailable && <p className="account-note" role="status">{getCopy(copy.settings.profileUnavailable, locale)}</p>}
+      <section className="account-section">
+        <h2>{getCopy(copy.settings.accountSection, locale)}</h2>
+        <div className="account-section-body">
+          <p className="account-value">{accountLabel}</p>
+          <form className="account-form" onSubmit={event => { event.preventDefault(); void handleSave() }}>
+            <label className="account-field" htmlFor="settings-display-name">{getCopy(copy.settings.displayNameLabel, locale)}
+              <Input data-testid="settings-display-name-input" id="settings-display-name" maxLength={60} onChange={event => { setDisplayName(event.target.value); setSaved(false) }} placeholder={getCopy(copy.settings.displayNamePlaceholder, locale)} value={displayName}/>
+            </label>
+            {saveError && <p className="account-feedback" role="alert">{saveError}</p>}
+            {saved && !saveError && <p className="account-feedback" role="status">{getCopy(copy.settings.savedFeedback, locale)}</p>}
+            <div className="account-actions"><Button tint="#6C9A80" data-testid="settings-save-button" isDisabled={saving || resource.isLoading} type="submit">{getCopy(saving ? copy.settings.savingButton : copy.settings.saveButton, locale)}</Button></div>
+          </form>
         </div>
-
-    </ProductLayout>
-  )
+      </section>
+      <section className="account-section">
+        <h2>{zh ? '外观与语言' : 'Appearance & language'}</h2>
+        <div className="account-section-body">
+          <SettingsField label={getCopy(copy.settings.localeLabel, locale)}><div className="account-options">
+            {(['zh','en'] as const).map(value => <Button key={value} aria-pressed={locale === value} data-testid={`settings-locale-${value}`} onPress={() => handleLocaleChange(value)}>{getCopy(copy.localeToggle[value], locale)}</Button>)}
+          </div></SettingsField>
+          <SettingsField label={getCopy(copy.settings.themeLabel, locale)}><div className="account-options">
+            {(['light','dark'] as const).map(value => <Button key={value} aria-pressed={theme === value} data-testid={`settings-theme-${value}`} onPress={() => handleThemeChange(value)}>{getCopy(copy.themeToggle[value], locale)}</Button>)}
+          </div></SettingsField>
+          <SettingsField label={getCopy(copy.settings.accentLabel, locale)}><div className="account-options">
+            <Button onPress={() => setAccent('#3C6260')} aria-pressed={accent.toUpperCase() === '#3C6260'}>{zh ? '默认' : 'Default'}</Button>
+            {accentPresets.map(preset => <Button kind="ghost" className="pearl-icon-button" key={preset.id} aria-label={preset.label[locale]} aria-pressed={accent.toUpperCase() === preset.hex} data-testid={`settings-accent-${preset.id}`} onPress={() => setAccent(preset.hex)}><span className="account-accent-swatch" style={{ background: preset.hex }}/></Button>)}
+            <label className="account-custom-accent">{zh ? '自定义' : 'Custom'}<input aria-label={zh ? '自定义强调色' : 'Custom accent color'} type="color" value={accent} onChange={event => setAccent(event.target.value)}/></label>
+          </div></SettingsField>
+        </div>
+      </section>
+      <section className="account-section">
+        <h2>{getCopy(copy.settings.privacySection, locale)}</h2>
+        <div className="account-data-actions">
+          <div className="account-form">
+            <p className="account-note">{getCopy(copy.settings.exportDescription, locale)}</p>
+            {exportError && <p className="account-feedback" role="alert">{exportError}</p>}
+            <div className="account-actions"><Button data-testid="settings-export-button" isDisabled={exporting} onPress={() => void handleExport()}>{getCopy(exporting ? copy.settings.exportingButton : copy.settings.exportButton, locale)}</Button><Link className="button button-ghost" to="/privacy">{zh ? '隐私条款' : 'Privacy'}</Link></div>
+          </div>
+          <details className="account-danger"><summary>{getCopy(copy.settings.deleteButton, locale)}</summary><div className="account-form">
+            <p className="account-note">{demo ? (zh ? '演示不能删除真实账户。' : 'Account deletion is unavailable in Demo.') : getCopy(copy.settings.deleteDescription, locale)}</p>
+            <label className="account-field">{getCopy(copy.settings.deleteConfirmLabel, locale)}<Input data-testid="settings-delete-confirm-input" disabled={Boolean(demo)} onChange={event => setDeleteConfirmText(event.target.value)} value={deleteConfirmText}/></label>
+            {deleteError && <p className="account-feedback" role="alert">{deleteError}</p>}
+            <div className="account-actions"><Button kind="danger" data-testid="settings-delete-button" isDisabled={Boolean(demo) || deleting || deleteConfirmText !== getCopy(copy.settings.deleteConfirmWord, locale)} onPress={() => void handleDeleteAccount()}>{getCopy(deleting ? copy.settings.deletingButton : copy.settings.deleteButton, locale)}</Button></div>
+          </div></details>
+        </div>
+      </section>
+      <section className="account-section" id="about">
+        <h2>{zh ? '关于知见' : 'About MyOncode'}</h2>
+        <div className="account-section-body">
+          <p className="account-note">{getCopy(copy.donate.description, locale)}</p>
+          <div className="account-about-actions">
+            <Button ref={aboutRef} onPress={() => setAboutOpen(true)}>{zh ? '创作初衷' : 'Why we built this'}</Button>
+            {!demo && <Link className="button button-secondary" to="/donate">{getCopy(copy.settings.donateLink, locale)}</Link>}
+            <SourceLicenseLink locale={locale}/><a href="mailto:ghibli1024@gmail.com">{zh ? '联系与反馈' : 'Contact'}</a>
+          </div>
+          {demo && <p className="account-note">{zh ? '演示不发起捐赠付款。' : 'Demo does not initiate payments.'}</p>}
+        </div>
+      </section>
+    </div>
+    <OriginStoryPaper anchorRef={aboutRef} open={aboutOpen} onClose={() => setAboutOpen(false)} theme={theme}/>
+  </ProductLayout>
 }

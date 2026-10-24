@@ -5,6 +5,8 @@
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { Navigate, useLocation } from 'react-router-dom'
+import { PublicProductLayout } from '@/components/product/public-layout'
+import { Card } from '@/design-system'
 
 import { useAsyncResource } from '@/lib/async-resource'
 import { copy, getCopy } from '@/lib/copy'
@@ -17,15 +19,7 @@ import { LoginPage } from './login-page'
 function AuthCallbackStatus() {
   const { locale } = useLocale()
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--ff-surface-base)] px-6 text-[var(--ff-text-primary)]">
-      <div className="border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] px-8 py-6 text-center">
-        <div className="mt-3 font-[var(--ff-font-display)] text-2xl font-black tracking-tight">
-          {getCopy(copy.authFeedback.callbackRestoring, locale)}
-        </div>
-      </div>
-    </div>
-  )
+  return <PublicProductLayout><Card tone="reading" className="pearl-public-form"><p role="status">{getCopy(copy.authFeedback.callbackRestoring, locale)}</p></Card></PublicProductLayout>
 }
 
 export function AuthCallbackPage() {

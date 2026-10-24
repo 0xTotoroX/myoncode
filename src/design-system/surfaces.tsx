@@ -45,3 +45,15 @@ export function Dialog({ title, trigger, children, className = '', closeLabel = 
     </>}</AriaDialog></Modal>
   </ModalOverlay></DialogTrigger>
 }
+
+export function ModalDialog({ title, children, isOpen, onOpenChange, className = '', closeLabel = `关闭${title}`, isDismissable = true }: {
+  title: string; children: ReactNode; isOpen: boolean; onOpenChange: (open: boolean) => void
+  className?: string; closeLabel?: string; isDismissable?: boolean
+}) {
+  return <ModalOverlay className="modal-overlay" isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={isDismissable}>
+    <Modal className={`modal ${className}`}><AriaDialog>
+      <div className="modal-head"><Heading slot="title">{title}</Heading><Button kind="ghost" aria-label={closeLabel} onPress={() => onOpenChange(false)}><X size={20}/></Button></div>
+      {children}
+    </AriaDialog></Modal>
+  </ModalOverlay>
+}

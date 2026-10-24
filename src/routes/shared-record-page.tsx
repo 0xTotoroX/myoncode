@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 react/useRef、react-router-dom 的 useParams、RecordDossier 只读展示、record-sharing 的授权码加载器、async-resource 的共享加载基元、locale/theme 与 system surface。
+ * [INPUT]: 依赖 react/useRef、react-router-dom 的 useParams、RecordDossier 只读展示、record-sharing 的授权码加载器、async-resource 的共享加载基元、locale 与 Pearl 公开布局。
  * [OUTPUT]: 对外提供 SharedRecordPage 组件，对应 /share/:code，渲染单份 PatientRecord 只读分享与过期/撤销/不可用反馈。
  * [POS]: routes 的公开只读分享页，只消费授权码换回的单份记录，不挂载编辑、保存、导出或 AI 分析动作。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
@@ -7,15 +7,13 @@
 import { useRef } from 'react'
 import { useParams } from 'react-router-dom'
 
-import { ClinicalTopBar } from '@/components/app-shell'
+import { PublicProductLayout } from '@/components/product/public-layout'
+import { Card } from '@/design-system'
 import { RecordDossier } from '@/components/record/record-dossier'
-import { MainShell } from '@/components/system/surfaces'
 import { useAsyncResource } from '@/lib/async-resource'
 import { useLocale } from '@/lib/locale'
 import { getOnlineRequiredMessage, isOnlineRequiredError } from '@/lib/network-status'
 import { loadSharedPatientRecordByCode, type SharedRecordStatus } from '@/lib/records/record-sharing'
-import { useTheme } from '@/lib/theme'
-import { shellWideContentClass, topBarOffsetClass } from '@/lib/theme/tokens'
 
 function getStatusCopy(locale: 'zh' | 'en', status: SharedRecordStatus | null, error: string | null) {
   if (error) {
@@ -69,32 +67,26 @@ function SharedRecordMessage({
   const message = isLoading ? loading : getStatusCopy(locale, status, error)
 
   return (
-    <section className="rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-8">
-      <div className="font-[var(--ff-font-mono)] text-xs uppercase tracking-[0.3em] text-[var(--ff-text-muted)]">SHARE_ACCESS</div>
-      <h1 className="mt-3 text-4xl font-black tracking-normal">{title}</h1>
-      <p className="mt-5 text-base font-semibold leading-7 text-[var(--ff-text-secondary)]" role={isLoading ? 'status' : 'alert'}>
+    <Card tone="reading" className="pearl-public-reading">
+      <h1>{title}</h1>
+      <p className="account-note" role={isLoading ? 'status' : 'alert'}>
         {message}
       </p>
-    </section>
+    </Card>
   )
 }
 
 export function SharedRecordPage() {
   const { code = '' } = useParams()
   const { locale } = useLocale()
-  const { theme } = useTheme()
   const recordRef = useRef<HTMLDivElement>(null)
   const resource = useAsyncResource(() => loadSharedPatientRecordByCode(code), [code])
 
-  const dark = theme === 'dark'
   const visibleRecord = resource.data?.record ?? null
   const visibleStatus: SharedRecordStatus | null = resource.error ? 'unavailable' : resource.data?.status ?? null
 
   return (
-    <div className={dark ? 'min-h-screen bg-[var(--ff-surface-base)] text-[var(--ff-text-primary)]' : 'ff-light-record-bg min-h-screen text-[var(--ff-text-primary)]'}>
-      <ClinicalTopBar theme={theme} title={locale === 'zh' ? '只读分享' : 'Read-only Share'} />
-      <MainShell className={`${topBarOffsetClass} min-h-screen px-4 pb-4 md:px-6 md:pb-6`} theme={theme}>
-        <div className={`${shellWideContentClass} t-route-reveal mt-5 md:mt-6`}>
+    <PublicProductLayout>
           {visibleRecord ? (
             <RecordDossier
               clinicalAnalysisState={{ error: null, isLoading: false, result: null }}
@@ -119,8 +111,6 @@ export function SharedRecordPage() {
               status={visibleStatus}
             />
           )}
-        </div>
-      </MainShell>
-    </div>
+    </PublicProductLayout>
   )
 }

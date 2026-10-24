@@ -4,7 +4,7 @@
  * [POS]: components 的全局渲染崩溃护栏，捕获子树渲染错误并给出可恢复降级 UI；禁止消费 Theme/Locale 上下文，保证崩溃发生在 Provider 层时护栏自身仍可渲染。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button } from '@/components/ui/button'
+import { Button, Card } from '@/design-system'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 import { copy, getCopy } from '@/lib/copy'
@@ -49,21 +49,16 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     const isDevelopment = import.meta.env.DEV
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--ff-surface-base)] px-6 text-[var(--ff-text-primary)]">
-        <div className="w-full max-w-md border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] px-8 py-8 text-center">
-          <div className="font-[var(--ff-font-mono)] text-[10px] uppercase tracking-[0.4em] text-[var(--ff-accent-text)]">
-            {getCopy(copy.errorBoundary.status, locale)}
-          </div>
-          <div className="mt-3 font-[var(--ff-font-display)] text-2xl font-black tracking-tight">
-            {getCopy(copy.errorBoundary.title, locale)}
-          </div>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--ff-text-muted)]">
+      <div className="pearl-crash-screen">
+        <Card tone="reading" className="pearl-public-form">
+          <h1>{getCopy(copy.errorBoundary.title, locale)}</h1>
+          <p className="account-note">
             {getCopy(copy.errorBoundary.description, locale)}
           </p>
-          <Button variant="outline"
+          <Button
             type="button"
             onClick={this.handleReload}
-            className="mt-6 inline-flex h-9 items-center justify-center rounded-lg border border-[var(--ff-border-default)] bg-[var(--ff-surface-subtle)] px-4 text-sm font-medium text-[var(--ff-text-primary)] outline-none transition-colors hover:border-[var(--ff-accent-primary)] focus-visible:ring-2 focus-visible:ring-[var(--ff-accent-primary)]"
+            className="mt-6"
           >
             {getCopy(copy.errorBoundary.action, locale)}
           </Button>
@@ -72,7 +67,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               {getCopy(copy.errorBoundary.detail, locale)}: {error.message}
             </pre>
           ) : null}
-        </div>
+        </Card>
       </div>
     )
   }

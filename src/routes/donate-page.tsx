@@ -4,8 +4,8 @@
  * [POS]: routes 的一次性捐赠页。功能全免费，这里只发起 Stripe payment checkout；未配置密钥时展示说明而不假装可支付。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Button, NativeInput as Input, WorkspaceHeading, Card } from '@/design-system'
+import '@/components/product/account.css'
 import { useState } from 'react'
 
 import { ProductLayout } from '@/components/product/product-layout'
@@ -79,60 +79,17 @@ export function DonatePage({ isSigningOut, onSignOut, userIsAnonymous, userLabel
     }
   }
 
-  return (
-    <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.donate.title, locale)}>
-
-        <div className="product-page">
-          <div className="text-sm font-medium text-[var(--ff-text-muted)]">{getCopy(copy.donate.eyebrow, locale)}</div>
-          <h1 className="mt-1 font-[var(--ff-font-display)] text-3xl font-semibold tracking-tight">{getCopy(copy.donate.title, locale)}</h1>
-          <p className="mt-4 text-sm leading-6 text-[var(--ff-text-secondary)]">{getCopy(copy.donate.description, locale)}</p>
-
-          <section className="mt-6 rounded-[var(--ff-radius-lg)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-panel)] p-6">
-            <div className="text-sm font-medium text-[var(--ff-text-muted)]">{getCopy(copy.donate.amountLabel, locale)}</div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {PRESET_AMOUNTS.map((value) => (
-                <Button variant="outline"
-                  aria-pressed={!custom && amount === value}
-                  className="t-control-press min-h-[38px] rounded-[var(--ff-radius-md)] border px-4 text-sm font-semibold aria-pressed:border-[var(--ff-accent-primary)] aria-pressed:text-[var(--ff-accent-text)]"
-                  key={value}
-                  onClick={() => {
-                    setAmount(value)
-                    setCustom('')
-                  }}
-                  type="button"
-                >
-                  ${value}
-                </Button>
-              ))}
-            </div>
-            <label className="mt-4 block text-sm font-semibold text-[var(--ff-text-secondary)]">
-              {getCopy(copy.donate.customLabel, locale)}
-              <Input
-                className="mt-2 w-full rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-base)] px-3 py-2 text-sm font-semibold outline-none focus-visible:border-[var(--ff-accent-primary)]"
-                inputMode="decimal"
-                onChange={(event) => setCustom(event.target.value)}
-                placeholder={getCopy(copy.donate.customPlaceholder, locale)}
-                type="number"
-                value={custom}
-              />
-            </label>
-            {error ? (
-              <p className="mt-4 text-sm text-[var(--ff-accent-text)]" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <Button variant="default"
-              className="t-control-press mt-5 inline-flex min-h-[46px] items-center justify-center rounded-[14px] bg-[var(--ff-accent-primary)] px-6 text-base font-bold text-[var(--ff-accent-foreground)] disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={submitting}
-              onClick={() => void handleDonate()}
-              type="button"
-            >
-              {submitting ? getCopy(copy.donate.submitting, locale) : getCopy(copy.donate.action, locale)}
-            </Button>
-            <p className="mt-4 text-xs leading-5 text-[var(--ff-text-muted)]">{getCopy(copy.donate.note, locale)}</p>
-          </section>
-        </div>
-
-    </ProductLayout>
-  )
+  return <ProductLayout isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.donate.title, locale)}>
+    <div className="product-page account-page">
+      <WorkspaceHeading title={getCopy(copy.donate.title, locale)}/>
+      <p className="account-note">{getCopy(copy.donate.description, locale)}</p>
+      <section className="account-section"><h2>{getCopy(copy.donate.amountLabel, locale)}</h2><div className="account-form">
+        <div className="account-amounts">{PRESET_AMOUNTS.map(value => <Button key={value} aria-pressed={!custom && amount === value} onPress={() => { setAmount(value); setCustom('') }}>${value}</Button>)}</div>
+        <label className="account-field">{getCopy(copy.donate.customLabel, locale)}<Input inputMode="decimal" onChange={event => setCustom(event.target.value)} placeholder={getCopy(copy.donate.customPlaceholder, locale)} type="number" min="1" max="1000" value={custom}/></label>
+        {error && <p className="account-feedback" role="alert">{error}</p>}
+        <div className="account-actions"><Button tint="#6C9A80" isDisabled={submitting} onPress={() => void handleDonate()}>{getCopy(submitting ? copy.donate.submitting : copy.donate.action, locale)}</Button></div>
+        <Card tone="blue" className="p-5"><p className="account-note">{getCopy(copy.donate.note, locale)}</p></Card>
+      </div></section>
+    </div>
+  </ProductLayout>
 }

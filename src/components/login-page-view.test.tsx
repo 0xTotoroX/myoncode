@@ -49,7 +49,7 @@ function renderLogin(theme: LoginPageViewProps['theme'], overrides: Partial<Logi
 }
 
 describe('public login content', () => {
-  it.each(['dark', 'light'] as const)('renders one usable form in %s without a Demo CTA', (theme) => {
+  it.each(['dark', 'light'] as const)('renders one usable form in %s with a separate fictional Demo entry', (theme) => {
     const markup = renderLogin(theme, { email: 'synthetic@example.com' })
     expect(markup.match(/<form /g)).toHaveLength(1)
     expect(markup).toContain('data-testid="login-submit-button"')
@@ -57,7 +57,7 @@ describe('public login content', () => {
     expect(markup).toContain('知见')
     expect(markup).toContain('href="/privacy"')
     expect(markup).toContain('href="/source/index.html"')
-    expect(markup).not.toContain('href="/demo')
+    expect(markup).toContain('href="/demo/home"')
   })
   it('uses signup and reset modes without creating duplicate credential fields', () => {
     const signup = renderLogin('light', { mode: 'sign-up' })

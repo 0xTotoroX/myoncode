@@ -109,3 +109,15 @@ export function DashboardLayout({ primary, activity, next, summary }: {
     {summary}
   </Stack>
 }
+
+/** Public pages share the same material and typography without patient navigation. */
+export function PublicLayout({ brand, actions, footer, children, className = '' }: {
+  brand: ReactNode; actions?: ReactNode; footer?: ReactNode; children: ReactNode; className?: string
+}) {
+  return <div className={`pearl-public ${className}`}>
+    <a className="pearl-skip" href="#public-content">跳到主要内容</a>
+    <header className="pearl-public-header">{brand}<div className="pearl-public-actions">{actions}</div></header>
+    <main id="public-content" className="pearl-public-main">{children}</main>
+    {footer && <footer className="pearl-public-footer">{footer}</footer>}
+  </div>
+}

@@ -208,3 +208,7 @@ React Aria 的受控选择接口与状态约定参考[官方 ToggleButtonGroup �
 `NativeInput`、`NativeTextarea`、`NativeSelect` 保留原生属性、事件和ref；已有受控表单不为换外观重写保存逻辑。标签通过label关联，输入16px；`pearl-field-grid`、`pearl-field-wide`、`pearl-actions`负责排列，窄屏单列。组合Field继续由React Aria提供验证和可访问能力。
 
 临床趋势图保留现有SVG、参考范围、读数表、定位与SVG下载；少量读数适应容器，长历史局部滚动。不是第二套控件主题，颜色/底面/操作均由Pearl提供。
+
+### 公开与账户流程
+
+PublicLayout提供品牌/操作/页脚插槽，不读取业务会话；公开读取、认证恢复与隐私页均消费它。ModalDialog承接受控阅读弹层；账户页面用平铺分区和已有Pearl控件，不复制另一套按钮或表面。

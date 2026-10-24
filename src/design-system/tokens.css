@@ -14,6 +14,7 @@
   --accent-on-fill: #ffffff;
   --accent-hover: #2d4e4c;
   --accent-soft: #eaf1ef;
+  --danger: #b42318;
   --status-confirmed: #3c6260;
   --status-confirmed-soft: #eaf1ef;
   --sidebar: #f0f2ed;
@@ -91,6 +92,7 @@
   --accent-on-fill: #17191c;
   --accent-hover: #c5ded8;
   --accent-soft: #31413e;
+  --danger: #ff8a80;
   --status-confirmed: #a9cbc3;
   --status-confirmed-soft: #31413e;
   --sidebar: #1d241f;

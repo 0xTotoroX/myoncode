@@ -1,18 +1,17 @@
 /**
- * [INPUT]: 共享 UI 控件、Lucide SVG；依赖 react 的本地表单状态、@/lib/locale 的语言状态、@/lib/llm/provider-settings 的设置 API 与 DeepSeek 连通性测试、system ActionSurface 与 motion.css 的 accordion/control/tab 动效合同。
+ * [INPUT]: 共享 UI 控件、Lucide SVG；依赖 react 的本地表单状态、@/lib/locale 的语言状态、@/lib/llm/provider-settings 的设置 API 与 DeepSeek 连通性测试、Pearl 控件及退出护栏。
  * [OUTPUT]: 对外提供 LlmProviderSettingsPanel 组件与字段显隐纯函数，渲染整块可点击收起的系统内置 deepseek-v4-flash、API 自提供、自定义设置与 DeepSeek 服务测试入口。
- * [POS]: components/workspace 的 provider 设置区块，被 ExtractionComposer 嵌入，负责紧凑头部展开、按模式展开字段、测试系统模型连通性与保存动作但不参与正式 chat 请求。
+ * [POS]: components/workspace 的 provider 设置区块，由模型页承载，负责紧凑头部展开、按模式展开字段、测试系统模型连通性与保存动作但不参与正式 chat 请求。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Input } from '@/components/ui/input'
-import { NativeSelect } from '@/components/ui/native-select'
-import { Button } from '@/components/ui/button'
-import { Radio } from '@/components/ui/choice-input'
-import { BrainCircuit as BrainCircuitIcon, ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from 'lucide-react'
+import { NativeInput as Input, NativeSelect, Button } from '@/design-system'
+import { ChatError } from '@/lib/llm/types'
+import { usePageExitGuard } from '@/lib/workspace/session'
+import '@/components/product/account.css'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useDemoSession } from '@/lib/demo-session'
 import { useEffect, useState } from 'react'
 
-import { ActionSurface } from '@/components/system/surfaces'
 import { useLocale } from '@/lib/locale'
 import {
   getLlmProviderSetting,
@@ -45,11 +44,20 @@ const presetProviders: Array<{ label: string; value: Exclude<LlmProviderId, 'cus
   { label: 'Kimi', value: 'kimi' },
 ]
 
+function providerError(error: unknown, locale: 'zh' | 'en') {
+  if (!(error instanceof ChatError)) return null
+  if (error.status === 429 || error.name === 'LLMRateLimitError') return locale === 'zh' ? '请求频率或额度已达上限，请稍后重试。' : 'Usage or rate limit reached. Retry later.'
+  if (error.status === 503) return locale === 'zh' ? '模型服务暂不可用，请稍后重试。' : 'The model service is temporarily unavailable.'
+  if (error.name === 'LLMNetworkUnavailableError') return locale === 'zh' ? '请联网后重试。' : 'Reconnect and retry.'
+  if (error.name === 'ConfigurationError') return locale === 'zh' ? '模型服务尚未配置。' : 'The model service is not configured.'
+  return null
+}
+
 export function getLlmProviderVisibleFields(mode: LlmProviderMode) {
   return [...visibleFieldsByMode[mode]]
 }
 
-export function LlmProviderSettingsPanel({ disabled = false, theme }: LlmProviderSettingsPanelProps) {
+export function LlmProviderSettingsPanel({ disabled = false }: LlmProviderSettingsPanelProps) {
   const { locale } = useLocale()
   const demoSession = useDemoSession()?.session
   const [expanded, setExpanded] = useState(false)
@@ -61,6 +69,14 @@ export function LlmProviderSettingsPanel({ disabled = false, theme }: LlmProvide
   const [message, setMessage] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
+  const [loading, setLoading] = useState(!demoSession)
+  const [loadError, setLoadError] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const [dirty, setDirty] = useState(false)
+  const [messageIsError, setMessageIsError] = useState(false)
+  usePageExitGuard(!demoSession && dirty, saving || testing)
+  const formDisabled = disabled || saving || testing || loading
+  const changed = () => { setDirty(true); setMessage(null) }
 
   useEffect(() => {
     if (demoSession) return
@@ -81,12 +97,13 @@ export function LlmProviderSettingsPanel({ disabled = false, theme }: LlmProvide
         setProvider(setting.provider)
         setModel(setting.model ?? '')
       })
-      .catch(() => undefined)
+      .catch(() => { if (active) setLoadError(true) })
+      .finally(() => { if (active) setLoading(false) })
 
     return () => {
       active = false
     }
-  }, [demoSession])
+  }, [demoSession, retry])
 
   useEffect(() => {
     demoSession?.setModelPreview({ mode, provider, baseUrl, model })
@@ -116,9 +133,12 @@ export function LlmProviderSettingsPanel({ disabled = false, theme }: LlmProvide
       }
 
       setApiKey('')
+      setDirty(false)
+      setMessageIsError(false)
       setMessage(locale === 'zh' ? '模型设置已保存' : 'Provider settings saved')
-    } catch {
-      setMessage(locale === 'zh' ? '模型设置保存失败，请检查 API key 或自定义地址' : 'Could not save provider settings')
+    } catch (error) {
+      setMessageIsError(true)
+      setMessage(providerError(error, locale) ?? (locale === 'zh' ? '模型设置保存失败，请检查 API key 或自定义地址' : 'Could not save provider settings'))
     } finally {
       setSaving(false)
     }
@@ -131,9 +151,11 @@ export function LlmProviderSettingsPanel({ disabled = false, theme }: LlmProvide
 
     try {
       const result = await testLlmProviderConnection()
+      setMessageIsError(false)
       setMessage(locale === 'zh' ? `DeepSeek 服务已接通：${result.model}` : `DeepSeek service connected: ${result.model}`)
-    } catch {
-      setMessage(locale === 'zh' ? 'DeepSeek 服务未接通，请稍后重试或切换 API 自提供。' : 'DeepSeek service is not reachable. Retry later or bring your own API.')
+    } catch (error) {
+      setMessageIsError(true)
+      setMessage(providerError(error, locale) ?? (locale === 'zh' ? 'DeepSeek 服务未接通，请稍后重试或切换 API 自提供。' : 'DeepSeek service is not reachable. Retry later or bring your own API.'))
     } finally {
       setTesting(false)
     }
@@ -176,27 +198,27 @@ export function LlmProviderSettingsPanel({ disabled = false, theme }: LlmProvide
   const visibleFields = getLlmProviderVisibleFields(mode).filter((field) => !demoSession || field !== 'apiKey')
   const fieldControls: Record<LlmProviderField, JSX.Element> = {
     apiKey: (
-      <label className="grid gap-1 text-xs font-semibold text-[var(--ff-text-muted)]">
+      <label >
         {copy.apiKey}
         <Input
           autoComplete="off"
-          className="h-11 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] px-3 text-sm text-[var(--ff-text-primary)]"
-          disabled={disabled || saving}
+
+          disabled={formDisabled}
           name="llm-provider-api-key"
-          onChange={(event) => setApiKey(event.target.value)}
+          onChange={event => { changed(); setApiKey(event.target.value) } }
           type="password"
           value={apiKey}
         />
       </label>
     ),
     baseUrl: (
-      <label className="grid gap-1 text-xs font-semibold text-[var(--ff-text-muted)]">
+      <label >
         {copy.baseUrl}
         <Input
-          className="h-11 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] px-3 text-sm text-[var(--ff-text-primary)]"
-          disabled={disabled || saving}
+
+          disabled={formDisabled}
           name="llm-provider-base-url"
-          onChange={(event) => setBaseUrl(event.target.value)}
+          onChange={event => { changed(); setBaseUrl(event.target.value) } }
           placeholder="https://api.example.com/v1"
           type="url"
           value={baseUrl}
@@ -204,26 +226,26 @@ export function LlmProviderSettingsPanel({ disabled = false, theme }: LlmProvide
       </label>
     ),
     model: (
-      <label className="grid gap-1 text-xs font-semibold text-[var(--ff-text-muted)]">
+      <label >
         {copy.model}
         <Input
-          className="h-11 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] px-3 text-sm text-[var(--ff-text-primary)]"
-          disabled={disabled || saving}
+
+          disabled={formDisabled}
           name="llm-provider-model"
-          onChange={(event) => setModel(event.target.value)}
+          onChange={event => { changed(); setModel(event.target.value) } }
           placeholder="model-name"
           value={model}
         />
       </label>
     ),
     provider: (
-      <label className="grid gap-1 text-xs font-semibold text-[var(--ff-text-muted)]">
+      <label >
         {copy.provider}
         <NativeSelect
-          className="h-11 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] bg-[var(--ff-surface-inset)] px-3 text-sm text-[var(--ff-text-primary)]"
-          disabled={disabled || saving}
+
+          disabled={formDisabled}
           name="llm-provider-provider"
-          onChange={(event) => setProvider(event.target.value as Exclude<LlmProviderId, 'custom_openai'>)}
+          onChange={event => { changed(); setProvider(event.target.value as Exclude<LlmProviderId, 'custom_openai'>) }}
           value={provider}
         >
           {presetProviders.map((option) => (
@@ -234,82 +256,24 @@ export function LlmProviderSettingsPanel({ disabled = false, theme }: LlmProvide
     ),
   }
 
-  return (
-    <div data-llm-provider-settings="true">
-      <ActionSurface className="mt-4 overflow-hidden p-0" theme={theme} tone="panel">
-        <div className="flex flex-col">
-          <Button variant="ghost"
-            aria-controls="llm-provider-settings-body"
-            aria-expanded={expanded}
-            aria-label={toggleLabel}
-            className="t-control-press flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-[var(--ff-surface-soft)] focus-visible:bg-[var(--ff-surface-soft)] focus-visible:outline-none sm:px-4"
-            data-llm-provider-settings-toggle="true"
-            onClick={() => setExpanded((value) => !value)}
-            title={toggleLabel}
-            type="button"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <BrainCircuitIcon className="size-5 text-[var(--ff-text-primary)]" aria-hidden="true" />
-              <div className="min-w-0">
-                <div className="flex items-center gap-1">
-                  <h3 className="font-[var(--ff-font-display)] text-base font-bold tracking-normal text-[var(--ff-text-primary)] sm:text-lg">{copy.title}</h3>
-                  {expanded ? <ChevronUpIcon aria-hidden="true" className="shrink-0 size-5 text-[var(--ff-text-secondary)]" /> : <ChevronDownIcon aria-hidden="true" className="shrink-0 size-5 text-[var(--ff-text-secondary)]" />}
-                </div>
-                <p className="truncate text-xs font-semibold text-[var(--ff-text-secondary)] sm:text-sm">{selectedModeLabel}</p>
-              </div>
-            </div>
-          </Button>
-
-          <div aria-hidden={!expanded} className="t-accordion grid gap-4 px-3 pb-3 sm:px-4" hidden={!expanded} id="llm-provider-settings-body">
-            {demoSession ? <p className="text-sm text-[var(--ff-text-secondary)]">{locale === 'zh' ? '仅供预览：不读取真实配置，不提供密钥输入，也不连接模型服务。' : 'Preview only: no account configuration, key entry, or model connections.'}</p> : null}
-            <div className="t-tab-switch grid gap-2 text-sm text-[var(--ff-text-secondary)] md:grid-cols-3">
-              <label className="flex min-h-11 items-center gap-2 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-3">
-                <Radio checked={mode === 'system'} disabled={disabled || saving} name="llm-provider-mode" onChange={() => setMode('system')}  />
-                {copy.system}
-              </label>
-              <label className="flex min-h-11 items-center gap-2 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-3">
-                <Radio checked={mode === 'preset'} disabled={disabled || saving} name="llm-provider-mode" onChange={() => setMode('preset')}  />
-                {copy.preset}
-              </label>
-              <label className="flex min-h-11 items-center gap-2 rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-3">
-                <Radio checked={mode === 'custom'} disabled={disabled || saving} name="llm-provider-mode" onChange={() => setMode('custom')}  />
-                {copy.custom}
-              </label>
-            </div>
-
-            {visibleFields.length > 0 ? (
-              <div className="grid gap-3 md:grid-cols-3">
-                {visibleFields.map((field) => <div key={field}>{fieldControls[field]}</div>)}
-              </div>
-            ) : null}
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs font-semibold leading-5 text-[var(--ff-accent-warning)]">{copy.disclosure}</p>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Button variant="outline"
-                  className="t-control-press inline-flex h-10 items-center justify-center rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-4 text-sm font-semibold text-[var(--ff-text-secondary)] transition-colors hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)] disabled:cursor-not-allowed disabled:opacity-60"
-                  data-llm-provider-test="true"
-                  disabled={Boolean(demoSession) || disabled || saving || testing}
-                  onClick={() => void testProviderConnection()}
-                  type="button"
-                >
-                  {copy.test}
-                </Button>
-                <Button variant="outline"
-                  className="t-control-press inline-flex h-10 items-center justify-center rounded-[var(--ff-radius-md)] border border-[var(--ff-border-default)] px-4 text-sm font-semibold text-[var(--ff-text-secondary)] transition-colors hover:border-[var(--ff-accent-primary)] hover:text-[var(--ff-accent-text)] disabled:cursor-not-allowed disabled:opacity-60"
-                  disabled={Boolean(demoSession) || disabled || saving || testing}
-                  onClick={() => void saveSetting()}
-                  type="button"
-                >
-                  {copy.save}
-                </Button>
-              </div>
-            </div>
-
-            {message ? <div className="text-sm font-semibold text-[var(--ff-text-secondary)]" role="status">{message}</div> : null}
-          </div>
-        </div>
-      </ActionSurface>
+  return <div className="provider-settings" data-llm-provider-settings="true">
+    <Button kind="ghost" className="provider-toggle" aria-controls="llm-provider-settings-body" aria-expanded={expanded} aria-label={toggleLabel} data-llm-provider-settings-toggle="true" onPress={() => setExpanded(value => !value)}>
+      <span>{selectedModeLabel}</span>{expanded ? <ChevronUp size={20}/> : <ChevronDown size={20}/>}
+    </Button>
+    {loadError && <div className="account-actions" role="alert"><p>{locale === 'zh' ? '读取模型设置失败，当前选择尚未确认。' : 'Could not load saved model settings.'}</p><Button onPress={() => { setLoading(true); setLoadError(false); setRetry(value => value + 1) }}>{locale === 'zh' ? '重试' : 'Retry'}</Button></div>}
+    {loading && <p role="status">{locale === 'zh' ? '正在读取模型设置…' : 'Loading model settings…'}</p>}
+    <div className="provider-settings-body" hidden={!expanded} id="llm-provider-settings-body">
+      {demoSession && <p className="account-note">{locale === 'zh' ? '仅供预览：不读取真实配置，不提供密钥输入，也不连接模型服务。' : 'Preview only: no account configuration, key entry, or model connections.'}</p>}
+      <fieldset className="provider-options"><legend className="sr-only">{copy.title}</legend>
+        {(['system','preset','custom'] as const).map(value => <label key={value}><input type="radio" checked={mode === value} disabled={formDisabled} name="llm-provider-mode" onChange={() => { changed(); setMode(value) }}/>{copy[value]}</label>)}
+      </fieldset>
+      {visibleFields.length > 0 && <div className="provider-fields">{visibleFields.map(field => <div key={field}>{fieldControls[field]}</div>)}</div>}
+      <p className="provider-disclosure">{copy.disclosure}</p>
+      <div className="account-actions">
+        <Button data-llm-provider-test="true" isDisabled={Boolean(demoSession) || formDisabled} onPress={() => void testProviderConnection()}>{copy.test}</Button>
+        <Button tint="#6C9A80" isDisabled={Boolean(demoSession) || formDisabled} onPress={() => void saveSetting()}>{copy.save}</Button>
+      </div>
+      {message && <p className="account-feedback" role={messageIsError ? 'alert' : 'status'}>{message}</p>}
     </div>
-  )
+  </div>
 }
