@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 node:fs 的源码合同检查，依赖 react-dom/server 的静态渲染，依赖 react-router-dom 的 MemoryRouter，依赖 vitest 的模块 mock，依赖 BackgroundAudioProvider、./record-page、./record-page.view 与 ./record-page.logic。
- * [OUTPUT]: 对外提供病例详情页平面阅读层、响应式版心、公开 Demo 完整产品预览、Demo 模式提醒、dossier/表格/Gantt 文字页签切换、当前病历编辑工具条、字段级保存状态、日期范围 patch、默认病例逐线档案、页头去重、癌种概要、人口学/体格指标/多段检查证据概要、BL/L 标记、时间线 rail 逐线时间段/每线 PFS、编号/标题/补充资料去重、全站动效与导出职责回归测试。
- * [POS]: routes 的病例详情测试文件，验证 /record/:id 与 /demo/record 的内容和行为，不冻结旧版心与导航形状，承接背景音 topbar、Demo banner、TimelineTable/Gantt 备用视图、Demo AI/分享/指标预览、默认病例档案内容、字段级 Supabase 保存边界、页头/时间线不重复摘要、年龄/性别/身高/体重/BMI/基因与免疫组化证据、档案/表格/Gantt 动效、BL/L1/L2 标记与 PDF/PNG 导出入口。
+ * [OUTPUT]: 对外提供病例详情页平面阅读层、响应式版心、公开 Demo 完整产品预览、dossier/表格/Gantt 文字页签切换、当前病历编辑工具条、字段级保存状态、日期范围 patch、默认病例逐线档案、页头去重、癌种概要、人口学/体格指标/多段检查证据概要、BL/L 标记、时间线 rail 逐线时间段/每线 PFS、编号/标题/补充资料去重、全站动效与导出职责回归测试。
+ * [POS]: routes 的病例详情测试文件，验证 /record/:id 与 /demo/record 的内容和行为，不冻结旧版心与导航形状，承接背景音 topbar、TimelineTable/Gantt 备用视图、Demo AI/分享/指标预览、默认病例档案内容、字段级 Supabase 保存边界、页头/时间线不重复摘要、年龄/性别/身高/体重/BMI/基因与免疫组化证据、档案/表格/Gantt 动效、BL/L1/L2 标记与 PDF/PNG 导出入口。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { readFileSync } from 'node:fs'
@@ -155,13 +155,13 @@ describe('RecordPage responsive dossier shell', () => {
 
     expect(markup).toContain('href="/demo/record/demo-relapsed"')
     expect(markup).toContain('href="/demo/analytics/demo-relapsed"')
-    expect(markup).toContain('data-testid="demo-mode-banner"')
-    expect(markup).toContain('演示模式')
+    expect(markup).not.toContain('data-testid="demo-mode-banner"')
+    expect(markup).not.toContain('演示模式')
     expect(markup).toContain('AI 辅助分析')
-    expect(markup).toContain('固定 AI 示例，未调用模型，也未分析当前病历')
+    expect(markup).toContain('仅供资料整理，不能替代医生的诊断与治疗建议。')
     expect(markup).toContain('指标趋势摘要')
     expect(markup).toContain('授权码分享')
-    expect(markup).toContain('演示仅预览分享，不生成可访问的链接。')
+    expect(markup).toContain('分享服务暂未连接。')
     expect(markup).toContain('实验室趋势')
     expect(markup).toContain('糖类抗原153（CA15-3）')
     expect(markup).toContain('导出预览')

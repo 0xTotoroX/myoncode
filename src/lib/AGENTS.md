@@ -31,7 +31,7 @@ export-record.ts: 等待克隆外部样式与字体后隔离浅色正文，按�
 model-catalog.ts: 声明式模型目录与文字/图像默认模型。
 
 共享状态与浏览器能力
-demo-breast-cancer.json: “向晴（虚构）”乳腺癌的唯一合成数据源；公开 Demo 与隔离预览共用，扩展临床背景不等于已实现字段。
+demo-breast-cancer.json: “佚名”乳腺癌的唯一合成数据源；公开 Demo 与隔离预览共用，扩展临床背景不等于已实现字段。
 demo-fixtures.ts: 单乳腺癌病例的浏览器内存适配，含化验、症状、随访、病例基准日期和同患者固定提取。
 demo-session.tsx: Demo 跨页内存 CRUD、派生统计与重置，不访问真实服务或本机持久化。
 demo-routes.ts: Demo 与账户模式分类，兼容旧 Demo 路径；Provider 与退出护栏共用。

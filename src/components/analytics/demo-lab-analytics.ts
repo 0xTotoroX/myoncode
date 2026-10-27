@@ -8,9 +8,9 @@ import { demoPatientRecord } from '@/components/record/demo-record'
 import type { ClinicalAnalysisResult } from '@/lib/clinical-analysis'
 export const demoLabAnalyticsRecord = demoPatientRecord
 export const demoClinicalAnalysisResult: ClinicalAnalysisResult = {
-  attentionPoints: ['固定演示：核对每次治疗的日期与资料来源。'],
-  disclaimer: '固定 AI 示例，未调用模型，也未分析当前病历。所有资料完全虚构，不构成诊断或治疗建议。',
-  followUpQuestions: ['固定演示：下次复诊需要补充哪些资料？'],
-  labTrendSummary: ['固定演示：指标趋势请结合原始报告核对；此处不作疾病判断。'],
-  treatmentSummary: ['固定演示：按日期整理初始治疗与后续治疗记录。'],
+  attentionPoints: ['核对每次治疗的日期与资料来源。'],
+  disclaimer: '仅供资料整理，不能替代医生的诊断与治疗建议。',
+  followUpQuestions: ['下次复诊需要补充哪些资料？'],
+  labTrendSummary: ['指标趋势请结合原始报告核对。'],
+  treatmentSummary: ['按日期整理初始治疗与后续治疗记录。'],
 }

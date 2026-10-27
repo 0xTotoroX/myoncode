@@ -11,7 +11,6 @@ import { PrivacyGate } from '@/components/privacy-gate'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { NetworkStatusBanner } from '@/components/system/network-status-banner'
 import { AuthProvider, useAuth } from '@/lib/auth'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { DemoSessionProvider, useDemoSession } from '@/lib/demo-session'
 import { DEMO_DEFAULT_PATIENT_ID } from '@/lib/demo-fixtures'
 import { isDemoPath } from '@/lib/demo-routes'
@@ -94,7 +93,7 @@ function DemoRoutes() {
   if (pathname !== location.pathname || retiredPatient) {
     return <Navigate replace to={{ pathname, search: search.toString(), hash: location.hash }} />
   }
-  const identity = { userLabel: '演示账号', userIsAnonymous: true }
+  const identity = { userLabel: demo.state.profile.displayName ?? undefined, userIsAnonymous: true }
   return <ProductSession key={demo.state.resetVersion}><Suspense fallback={<AppBootScreen />}><Routes>
     <Route path="/record/demo" element={<Navigate replace to={`/demo/record/${DEMO_DEFAULT_PATIENT_ID}`} />} />
     <Route path="/analytics/demo" element={<Navigate replace to={`/demo/analytics/${DEMO_DEFAULT_PATIENT_ID}`} />} />
@@ -122,7 +121,7 @@ function DemoPatientBoundary({ children }: { children: ReactNode }) {
   const { id } = useParams()
   const demo = useDemoSession()!
   if (demo.state.records.some((record) => record.id === id)) return children
-  return <main className="mx-auto max-w-3xl px-5 py-10 text-[var(--text)]"><DemoModeBanner /><h1 className="text-2xl font-bold">没有找到这份演示病历</h1><Link className="mt-6 inline-flex min-h-[44px] items-center font-semibold text-[var(--accent)]" to="/demo/dashboard">返回总览选择病历</Link></main>
+  return <main className="mx-auto max-w-3xl px-5 py-10 text-[var(--text)]"><h1 className="text-2xl font-bold">没有找到这份病历</h1><Link className="mt-6 inline-flex min-h-[44px] items-center font-semibold text-[var(--accent)]" to="/demo/dashboard">返回总览选择病历</Link></main>
 }
 
 function RouteErrorBoundary({ children }: { children: ReactNode }) {

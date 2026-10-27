@@ -57,7 +57,7 @@
   ],
   "productRecord": {
     "basicInfo": {
-      "name": "向晴（虚构）",
+      "name": "佚名",
       "gender": "女",
       "age": 61,
       "height": 160,
@@ -105,7 +105,7 @@
         "regimen": "卡培他滨单药"
       }
     ],
-    "clinicalNotes": "完全虚构的乳腺癌参考病例，资料截至2026-10-27。治疗顺序仅展示条件匹配的个体路径，不是处方。\n\n向晴，1965-04-18生，退休图书管理员；2015年自然绝经。丈夫陪诊，女儿协助整理资料。ECOG 1（2026-10-22），希望维持散步和家庭生活。身高160 cm，体重58 kg。\n\n2024-03复发，肝与T8/左髂骨转移；无器官衰竭、病理骨折或脊髓压迫。脑MRI未做，无症状不等于已排除脑转移。高血压控制稳定，无糖尿病/间质性肺病/心衰病史；青霉素曾致皮疹。\n\n一线：肝靶病灶总径52→32 mm，PR；2025-05增至51 mm，影像PD后换线。二线：53→36 mm，PR；2026-01增至64 mm，PD。三线：66→44 mm，PR；2026-07增至88 mm并出现新肝S2病灶，PD。四线：2026-10总径88→79 mm，无新增病灶，SD，当前继续门诊评估。\n\n二线开始前空腹血糖5.3 mmol/L、HbA1c 5.6%；治疗期最高空腹血糖6.8 mmol/L，随访监测。三线前LVEF 63%，2026-06为61%；期间未出现合成病例中所记录的ILD。初始瑞波西利前QTcF 414 ms。\n\n骨改良治疗、牙科评估及营养支持与全身治疗并行；不另算一线。剂量、周期及减量未纳入此参考病例，不可据此生成用药计划。\n\n当前轻度手足皮肤不适，未影响日常活动；2026-10-22复诊已记录，2026-11-03是未来复诊计划。CA15-3仍升高，仅供趋势观察，疗效以影像及临床评估为准。"
+    "clinicalNotes": "资料截至2026-10-27。\n\n佚名，1965-04-18生，退休图书管理员；2015年自然绝经。丈夫陪诊，女儿协助整理资料。ECOG 1（2026-10-22），希望维持散步和家庭生活。身高160 cm，体重58 kg。\n\n2024-03复发，肝与T8/左髂骨转移；无器官衰竭、病理骨折或脊髓压迫。脑MRI未做，无症状不等于已排除脑转移。高血压控制稳定，无糖尿病/间质性肺病/心衰病史；青霉素曾致皮疹。\n\n一线：肝靶病灶总径52→32 mm，PR；2025-05增至51 mm，影像PD后换线。二线：53→36 mm，PR；2026-01增至64 mm，PD。三线：66→44 mm，PR；2026-07增至88 mm并出现新肝S2病灶，PD。四线：2026-10总径88→79 mm，无新增病灶，SD，当前继续门诊评估。\n\n二线开始前空腹血糖5.3 mmol/L、HbA1c 5.6%；治疗期最高空腹血糖6.8 mmol/L，随访监测。三线前LVEF 63%，2026-06为61%；期间未记录ILD。初始瑞波西利前QTcF 414 ms。\n\n骨改良治疗、牙科评估及营养支持与全身治疗并行；不另算一线。剂量、周期及减量信息待核对，不可据此生成用药计划。\n\n当前轻度手足皮肤不适，未影响日常活动；2026-10-22复诊已记录，2026-11-03是未来复诊计划。CA15-3仍升高，仅供趋势观察，疗效以影像及临床评估为准。"
   },
   "clinicalContext": {
     "dateOfBirth": "1965-04-18",
@@ -118,7 +118,7 @@
       "occupation": "退休图书管理员",
       "cohabitant": "丈夫",
       "supporter": "女儿协助整理资料",
-      "sharingConsent": "仅为需求示例，未创建分享；实际分享仍需授权",
+      "sharingConsent": "尚未创建分享；分享需经授权",
       "goal": "维持散步和家庭生活，减少无必要就诊往返"
     },
     "stagingHistory": [
@@ -250,7 +250,7 @@
         "sampledOn": "2025-05-20",
         "reportedOn": "2025-05-29",
         "sample": "肝S6组织",
-        "method": "NGS肿瘤靶向面板（虚构）",
+        "method": "NGS肿瘤靶向面板",
         "origin": "somatic",
         "tumorFractionPercent": 45,
         "variants": [
@@ -272,7 +272,7 @@
         "sampledOn": "2025-05-22",
         "reportedOn": "2025-05-29",
         "sample": "血浆ctDNA",
-        "method": "NGS（虚构）",
+        "method": "NGS",
         "origin": "somatic",
         "estimatedTumorFractionPercent": 3.2,
         "limitOfDetectionVafPercent": 0.5,
@@ -287,9 +287,9 @@
         "sampledOn": "2025-05-22",
         "reportedOn": "2025-05-30",
         "sample": "外周血白细胞DNA",
-        "method": "测序及大片段缺失/重复分析（虚构）",
+        "method": "测序及大片段缺失/重复分析",
         "origin": "germline",
-        "counselling": "已进行虚构遗传咨询",
+        "counselling": "已进行遗传咨询",
         "genes": [
           "BRCA1",
           "BRCA2",
@@ -439,7 +439,7 @@
         "date": "2024-03-08",
         "lineNumber": 1,
         "role": "baseline",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -457,14 +457,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "基线",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-1-pr",
         "date": "2024-06-18",
         "lineNumber": 1,
         "role": "response",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -482,14 +482,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "PR",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-1-pd",
         "date": "2025-05-15",
         "lineNumber": 1,
         "role": "progression",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -507,14 +507,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "PD",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-2-base",
         "date": "2025-05-28",
         "lineNumber": 2,
         "role": "baseline",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -532,14 +532,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "基线",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-2-pr",
         "date": "2025-09-08",
         "lineNumber": 2,
         "role": "response",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -557,14 +557,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "PR",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-2-pd",
         "date": "2026-01-15",
         "lineNumber": 2,
         "role": "progression",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -582,14 +582,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "PD",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-3-base",
         "date": "2026-01-26",
         "lineNumber": 3,
         "role": "baseline",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -607,14 +607,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "基线",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-3-pr",
         "date": "2026-04-15",
         "lineNumber": 3,
         "role": "response",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -632,14 +632,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "PR",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-3-pd",
         "date": "2026-07-15",
         "lineNumber": 3,
         "role": "progression",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -657,14 +657,14 @@
         "newLesionDescription": "新出现肝S2病灶17 mm",
         "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
         "response": "PD",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-4-base",
         "date": "2026-07-28",
         "lineNumber": 4,
         "role": "baseline",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -682,14 +682,14 @@
         "newLesionDescription": null,
         "nonTargetLesions": "既知肝S2病灶及T8/左髂骨病灶，无明确进展",
         "response": "基线",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       },
       {
         "id": "img-4-sd",
         "date": "2026-10-20",
         "lineNumber": 4,
         "role": "response",
-        "modality": "增强CT，合成影像报告，无真实影像",
+        "modality": "增强CT，原始影像未上传",
         "targetLesions": [
           {
             "id": "liver-s6",
@@ -707,7 +707,7 @@
         "newLesionDescription": null,
         "nonTargetLesions": "既知肝S2病灶及T8/左髂骨病灶，无明确进展",
         "response": "SD",
-        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+        "assessment": "临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
       }
     ],
     "performanceStatus": [
@@ -788,7 +788,7 @@
       "dpdAssessment": {
         "date": "2026-07-30",
         "status": "synthetic-pre-treatment-reviewed",
-        "description": "虚构用药前评估记录未发现所测DPYD常见风险变异；不能排除全部DPD缺陷或替代监测"
+        "description": "用药前评估记录未发现所测DPYD常见风险变异；不能排除全部DPD缺陷或替代监测"
       },
       "visceralCrisis": {
         "assessedOn": "2026-10-22",
@@ -804,7 +804,7 @@
       {
         "date": "2024-03-20",
         "type": "dental-assessment",
-        "description": "骨改良治疗前完成虚构牙科评估"
+        "description": "骨改良治疗前完成牙科评估"
       },
       {
         "date": "2024-04-01",
@@ -826,7 +826,7 @@
       {
         "item": "罕见靶点扩展检测",
         "status": "not-performed",
-        "reason": "未为演示而虚构全靶点阳性；后续根据临床问题选择"
+        "reason": "尚未检测，后续根据临床问题选择"
       }
     ]
   },
@@ -835,7 +835,7 @@
       "id": "lab-2024-03-08-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2024-03-08",
-      "sourceFileName": "虚构-向晴-2024-03-08-CA15-3.pdf",
+      "sourceFileName": "佚名-2024-03-08-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -853,7 +853,7 @@
       "id": "lab-2025-05-28-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2025-05-28",
-      "sourceFileName": "虚构-向晴-2025-05-28-CA15-3.pdf",
+      "sourceFileName": "佚名-2025-05-28-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -871,7 +871,7 @@
       "id": "lab-2026-01-26-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-01-26",
-      "sourceFileName": "虚构-向晴-2026-01-26-CA15-3.pdf",
+      "sourceFileName": "佚名-2026-01-26-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -889,7 +889,7 @@
       "id": "lab-2026-04-15-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-04-15",
-      "sourceFileName": "虚构-向晴-2026-04-15-CA15-3.pdf",
+      "sourceFileName": "佚名-2026-04-15-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -907,7 +907,7 @@
       "id": "lab-2026-07-15-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-07-15",
-      "sourceFileName": "虚构-向晴-2026-07-15-CA15-3.pdf",
+      "sourceFileName": "佚名-2026-07-15-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -925,7 +925,7 @@
       "id": "lab-2026-08-03-blood-biochemistry",
       "category": "blood-biochemistry",
       "testDate": "2026-08-03",
-      "sourceFileName": "虚构-向晴-2026-08-03-生化.pdf",
+      "sourceFileName": "佚名-2026-08-03-生化.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -988,7 +988,7 @@
       "id": "lab-2026-08-03-blood-routine",
       "category": "blood-routine",
       "testDate": "2026-08-03",
-      "sourceFileName": "虚构-向晴-2026-08-03-血常规.pdf",
+      "sourceFileName": "佚名-2026-08-03-血常规.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1042,7 +1042,7 @@
       "id": "lab-2026-08-03-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-08-03",
-      "sourceFileName": "虚构-向晴-2026-08-03-CA15-3.pdf",
+      "sourceFileName": "佚名-2026-08-03-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1060,7 +1060,7 @@
       "id": "lab-2026-09-14-blood-biochemistry",
       "category": "blood-biochemistry",
       "testDate": "2026-09-14",
-      "sourceFileName": "虚构-向晴-2026-09-14-生化.pdf",
+      "sourceFileName": "佚名-2026-09-14-生化.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1123,7 +1123,7 @@
       "id": "lab-2026-09-14-blood-routine",
       "category": "blood-routine",
       "testDate": "2026-09-14",
-      "sourceFileName": "虚构-向晴-2026-09-14-血常规.pdf",
+      "sourceFileName": "佚名-2026-09-14-血常规.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1177,7 +1177,7 @@
       "id": "lab-2026-09-14-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-09-14",
-      "sourceFileName": "虚构-向晴-2026-09-14-CA15-3.pdf",
+      "sourceFileName": "佚名-2026-09-14-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1195,7 +1195,7 @@
       "id": "lab-2026-10-22-blood-biochemistry",
       "category": "blood-biochemistry",
       "testDate": "2026-10-22",
-      "sourceFileName": "虚构-向晴-2026-10-22-生化.pdf",
+      "sourceFileName": "佚名-2026-10-22-生化.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1258,7 +1258,7 @@
       "id": "lab-2026-10-22-blood-routine",
       "category": "blood-routine",
       "testDate": "2026-10-22",
-      "sourceFileName": "虚构-向晴-2026-10-22-血常规.pdf",
+      "sourceFileName": "佚名-2026-10-22-血常规.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1312,7 +1312,7 @@
       "id": "lab-2026-10-22-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-10-22",
-      "sourceFileName": "虚构-向晴-2026-10-22-CA15-3.pdf",
+      "sourceFileName": "佚名-2026-10-22-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1335,7 +1335,7 @@
       "resolvedOn": "2025-06-18",
       "symptom": "腹泻",
       "severity": "moderate",
-      "notes": "虚构患者自述比平时每日增加约3次，影响外出；联系门诊处理后缓解。这里的moderate为产品自评分，不是CTCAE分级。",
+      "notes": "患者自述比平时每日增加约3次，影响外出；联系门诊处理后缓解。严重度为患者自评，不是CTCAE分级。",
       "medication": "按门诊医嘱处理；不生成自行用药建议"
     },
     {
@@ -1363,21 +1363,21 @@
     {
       "visitedOn": "2026-07-22",
       "nextVisitOn": "2026-08-03",
-      "location": "虚构乳腺肿瘤门诊",
+      "location": "乳腺肿瘤门诊",
       "conclusion": "三线影像PD；肝出现新病灶，既有病灶增大。",
       "nextPlan": "完成下一方案前安全评估，讨论口服化疗等选择。"
     },
     {
       "visitedOn": "2026-09-16",
       "nextVisitOn": "2026-10-22",
-      "location": "虚构乳腺肿瘤门诊",
+      "location": "乳腺肿瘤门诊",
       "conclusion": "四线治疗中，轻微手足皮肤不适，无日常功能受限。",
       "nextPlan": "记录症状变化；下次复诊结合影像、化验和耐受性评估。"
     },
     {
       "visitedOn": "2026-10-22",
       "nextVisitOn": "2026-11-03",
-      "location": "虚构乳腺肿瘤门诊",
+      "location": "乳腺肿瘤门诊",
       "conclusion": "2026-10-20影像SD；ECOG 1；血红蛋白轻度偏低，肝肾功能可继续由门诊评估。",
       "nextPlan": "2026-11-03复诊；按医嘱复查血常规和生化，复核手足症状及服药记录。未来安排尚未发生。"
     }

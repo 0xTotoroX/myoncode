@@ -12,7 +12,6 @@ import type { LabReportBatch, LabResultCategory, PatientRecord } from '@/types/p
 // 保留已有复发病例深链接的身份；该 ID 不编码当前患者姓名或病种。
 export const DEMO_DEFAULT_PATIENT_ID = 'demo-relapsed'
 export const DEMO_AS_OF = referenceCase.asOf
-export const DEMO_DISCLOSURE = '虚构资料 · 修改只在本次演示中保留，不写入真实账户；刷新或重置后恢复。AI 与识别均为固定示例。'
 const lineId = (lineNumber: number) => `${DEMO_DEFAULT_PATIENT_ID}-line-${lineNumber}`
 const batchId = (id: string) => `${DEMO_DEFAULT_PATIENT_ID}-${id}`
 

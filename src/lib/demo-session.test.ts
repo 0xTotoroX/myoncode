@@ -30,7 +30,7 @@ describe('fictional demo session', () => {
   it('starts with one breast cancer patient and isolates edits from other records', async () => {
     const session = createDemoSession()
     expect(session.getState().records.map(getPatientArchetype)).toEqual(['relapsed-advanced'])
-    expect(session.getState().records[0].basicInfo).toMatchObject({ name: '向晴（虚构）', tumorType: '左乳浸润性癌（HR阳性/HER2低表达）' })
+    expect(session.getState().records[0].basicInfo).toMatchObject({ name: '佚名', tumorType: '左乳浸润性癌（HR阳性/HER2低表达）' })
     await session.saveRecord({ id: 'test-other', basicInfo: { name: '隔离测试患者' }, treatmentLines: [] })
     const record = await session.loadRecord(DEMO_DEFAULT_PATIENT_ID)
     record.basicInfo!.name = '演示改名'
@@ -66,7 +66,7 @@ describe('fictional demo session', () => {
     await session.saveProfile({ displayName: '本次演示' })
     session.reset()
     expect(session.getState().resetVersion).toBe(1)
-    expect(session.getState().profile.displayName).toBe('演示账号')
+    expect(session.getState().profile.displayName).toBe('佚名')
     expect(session.getState().customSymptoms).toEqual([])
     expect((await session.loadRecord(DEMO_DEFAULT_PATIENT_ID)).followUpStatus).toBe('treating')
   })

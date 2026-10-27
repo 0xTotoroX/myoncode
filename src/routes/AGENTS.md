@@ -15,7 +15,7 @@ auth-callback-page.logic.ts: PKCE code 与邮件 token hash 兑换去重、类�
 auth-callback-page.logic.test.ts: 回调错误优先、跨浏览器邮件确认/恢复、重放去重、类型拒绝及旧会话不能掩盖验证失败的回归。
 privacy-page.tsx: 独立隐私条款页，对应 /privacy，消费 Pearl PublicLayout、阅读底面与减少动态支持，复用共享隐私真相源并提供可访问政策说明
 lab-analytics-page.tsx: 真实病历或 Demo 内存会话的患者指标编排，复用 LabAnalyticsDashboard，区分加载/失败/真实空态并携带 patient 与 task=labs 进入 /add 上传；不读取公开分享码。
-lab-analytics-page.test.tsx: 指标页 Demo route 回归测试，约束 /demo/analytics 显示 Demo 模式提醒、模式内导航与完整血常规/血生化/肿瘤标志物数据
+lab-analytics-page.test.tsx: 指标页 Demo route 回归测试，约束 /demo/analytics 使用正常产品呈现、模式内导航与完整血常规/血生化/肿瘤标志物数据
 workspace-page.tsx: /add（兼容 /app）页面组合，连接 lib/workspace 控制器与任务选择、输入、折叠追问、草稿核对和显式保存；模型/OCR/保存状态和账号隔离放在控制器，不承载正式导出。
 workspace-page.test.tsx: 工作台输入/预览、真实缺失提示、公共壳层与中英文导航回归。
 workspace-page-metrics.test.tsx: 病历字段、治疗经过和检查证据展示，追问/OCR 失败保持原记录的回归。

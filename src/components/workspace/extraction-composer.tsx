@@ -73,7 +73,7 @@ export function ExtractionComposer({
         value={extractionInput}
       />
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-5">
-        {demo ? <Button isDisabled={disabled || awaitingSave} onPress={() => onImportFile?.(new File([''], '虚构病历示例.txt', { type: 'text/plain' }))} type="button">{locale === 'zh' ? '体验固定识别示例' : 'Preview fixed OCR example'}</Button> :
+        {demo ? <Button isDisabled={disabled || awaitingSave} onPress={() => onImportFile?.(new File([''], '病例资料.txt', { type: 'text/plain' }))} type="button">{locale === 'zh' ? '载入病历资料' : 'Load record information'}</Button> :
           <FileTrigger acceptedFileTypes={['image/jpeg','image/png','image/gif','image/webp','application/pdf']} onSelect={files => { const file = files?.[0]; if (file) onImportFile?.(file) }}>
             <Button isDisabled={disabled || awaitingSave} data-input-tool="import-record-file"><FileUpIcon size={18} aria-hidden="true"/>{getCopy(copy.workspace.composer.importRecordFile, locale)}</Button>
           </FileTrigger>}

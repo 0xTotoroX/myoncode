@@ -110,7 +110,7 @@ export function LlmProviderSettingsPanel({ disabled = false }: LlmProviderSettin
   }, [demoSession, mode, provider, baseUrl, model])
 
   async function saveSetting() {
-    if (demoSession) { setMessage(locale === 'zh' ? '仅演示预览，未保存密钥或服务配置。' : 'Preview only. No keys or service configuration were saved.'); return }
+    if (demoSession) { setMessage(locale === 'zh' ? '模型服务未连接，配置尚未保存。' : 'The model service is not connected. Configuration was not saved.'); return }
     setSaving(true)
     setMessage(null)
 
@@ -145,7 +145,7 @@ export function LlmProviderSettingsPanel({ disabled = false }: LlmProviderSettin
   }
 
   async function testProviderConnection() {
-    if (demoSession) { setMessage(locale === 'zh' ? '演示不连接模型服务。' : 'Demo does not connect to model services.'); return }
+    if (demoSession) { setMessage(locale === 'zh' ? '模型服务尚未连接。' : 'The model service is not connected.'); return }
     setTesting(true)
     setMessage(null)
 
@@ -263,7 +263,7 @@ export function LlmProviderSettingsPanel({ disabled = false }: LlmProviderSettin
     {loadError && <div className="account-actions" role="alert"><p>{locale === 'zh' ? '读取模型设置失败，当前选择尚未确认。' : 'Could not load saved model settings.'}</p><Button onPress={() => { setLoading(true); setLoadError(false); setRetry(value => value + 1) }}>{locale === 'zh' ? '重试' : 'Retry'}</Button></div>}
     {loading && <p role="status">{locale === 'zh' ? '正在读取模型设置…' : 'Loading model settings…'}</p>}
     <div className="provider-settings-body" hidden={!expanded} id="llm-provider-settings-body">
-      {demoSession && <p className="account-note">{locale === 'zh' ? '仅供预览：不读取真实配置，不提供密钥输入，也不连接模型服务。' : 'Preview only: no account configuration, key entry, or model connections.'}</p>}
+      {demoSession && <p className="account-note">{locale === 'zh' ? '模型服务尚未连接。' : 'The model service is not connected.'}</p>}
       <fieldset className="provider-options"><legend className="sr-only">{copy.title}</legend>
         {(['system','preset','custom'] as const).map(value => <label key={value}><input type="radio" checked={mode === value} disabled={formDisabled} name="llm-provider-mode" onChange={() => { changed(); setMode(value) }}/>{copy[value]}</label>)}
       </fieldset>

@@ -55,7 +55,7 @@ export async function runInitialExtraction(context: WorkspaceActionContext, inpu
   }))
 
   try {
-    const extracted = demoSession ? sourceTarget ? mergePatientRecord(sourceTarget, { clinicalNotes: '固定补充示例：已加入新报告文字，待人工核对。' }) : createDemoExtraction() : await (sourceTarget ? extractPatientRecord(extractionText, sourceTarget) : extractPatientRecord(extractionText))
+    const extracted = demoSession ? sourceTarget ? mergePatientRecord(sourceTarget, { clinicalNotes: '补充资料待人工核对。' }) : createDemoExtraction() : await (sourceTarget ? extractPatientRecord(extractionText, sourceTarget) : extractPatientRecord(extractionText))
     const record = sourceTarget ? { ...extracted, id: sourceTarget.id } : extracted
     if (operationRef.current !== operation) return
     const missingFields = getMissingCriticalFields(record)

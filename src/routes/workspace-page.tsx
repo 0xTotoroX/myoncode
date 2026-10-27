@@ -70,7 +70,7 @@ function WorkspaceView({ controller, ...identity }: Props & { controller: Contro
           <ComposerContainer className="mb-6">
             {pendingReview ? <summary className="mb-5 cursor-pointer py-2 text-[var(--muted)]">{zh ? '补充或更正资料' : 'Add or correct information'}</summary> : null}
             <ExtractionComposer composerMode={getWorkspaceComposerMode(record)} error={pendingReview ? null : error} feedback={editFeedback} extractionInput={extractionInput} isExtracting={isExtracting} isSaving={isSaving} isLocked={locked} ocrState={ocr} sourceDocument={sourceDocument} onConfirmOcrText={() => void confirmOcrText()} onDiscardOcrText={discardOcrText} onExtract={() => void submitComposerInput()} onImportFile={(file) => void importMedicalDocument(file)} onInputChange={setExtractionInput} onRetry={() => void (retryMode === 'save' && !pendingEdits ? saveAndRead() : retryLastAction())} remainingMissingCount={remainingMissing.length} retryMode={pendingReview && !pendingEdits && retryMode === 'save' ? null : retryMode} theme={theme} />
-            {demo ? <Button kind="ghost" className="mt-3" isDisabled={locked} onPress={() => setExtractionInput(DEMO_INTAKE_TEXT)}>{zh ? '填入虚构示例' : 'Use fictional example'}</Button> : null}
+            {demo ? <Button kind="ghost" className="mt-3" isDisabled={locked} onPress={() => setExtractionInput(DEMO_INTAKE_TEXT)}>{zh ? '填入病历资料' : 'Fill record information'}</Button> : null}
           </ComposerContainer>
           {pendingReview && error ? <p role="alert" className="mb-5 text-[var(--danger)]">{error}</p> : null}
           {pendingEdits && record ? <EditReview record={record} edits={pendingEdits} busy={busy} onConfirm={() => void confirmEdits()} onDiscard={discardEdits} /> : null}

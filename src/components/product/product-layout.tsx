@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Pearl 公共壳、路由、患者/草稿上下文与账户动作。
- * [OUTPUT]: ProductLayout；五个主目的地、添加、账户菜单与按任务 AI。
+ * [OUTPUT]: ProductLayout；五个主目的地、添加、账户菜单（含本机会话恢复/退出）与按任务 AI。
  * [POS]: 正式和 /demo 共用的产品适配层；不持有患者写入状态，不重新实现玻璃布局。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md。
  */
@@ -10,13 +10,13 @@ import { Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Fil
 import { Dialog as AriaDialog, DialogTrigger, Popover, Modal, ModalOverlay, Heading } from 'react-aria-components'
 import { AppShell, Button, Dialog, useAssistantPanel } from '@/design-system'
 import { BackgroundMusicToggle } from '@/components/background-music-toggle'
-import { DemoModeBanner } from '@/components/system/demo-mode-banner'
 import { SourceLicenseLink } from '@/components/system/source-license-link'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { usePatientContext } from '@/lib/patient-context'
 import { useWorkspaceSession } from '@/lib/workspace/session'
 import { useLocale } from '@/lib/locale'
 import { useTheme } from '@/lib/theme'
+import { defaultAccentHex } from '@/lib/accent'
 import { ProductBrand } from './brand'
 import './product.css'
 
@@ -26,8 +26,8 @@ export type ProductLayoutProps = ProductIdentity & {
 }
 
 export function ProductLayout({ children, title, patientName, assistant, overview = false, isSigningOut, onSignOut, userLabel }: ProductLayoutProps) {
-  const { locale } = useLocale()
-  const { theme, toggleTheme } = useTheme()
+  const { locale, setLocale } = useLocale()
+  const { theme, toggleTheme, setTheme, setAccent } = useTheme()
   const demo = useDemoSession()
   const productPath = useProductPath()
   const patientId = usePatientContext()
@@ -87,13 +87,17 @@ export function ProductLayout({ children, title, patientName, assistant, overvie
           <div className="product-menu-music"><span>{zh ? '背景音乐' : 'Music'}</span><BackgroundMusicToggle layout="compact"/></div>
           <a href="mailto:ghibli1024@gmail.com">{zh ? '联系与反馈' : 'Contact'}</a>
           {menuLink('/settings#about', zh ? '关于知见' : 'About MyOncode')}
-          {!demo && <Link to="/demo/home" onClick={() => setMenuOpen(false)}>{zh ? '体验演示' : 'Try demo'}</Link>}
+          {!demo && <Link to="/demo/home" onClick={() => setMenuOpen(false)}>{zh ? '访客体验' : 'Guest access'}</Link>}
           {!demo && menuLink('/donate', zh ? '支持项目' : 'Support this project')}
+          {demo && <>
+            <Button kind="ghost" onPress={() => { setMenuOpen(false); demo.session.reset(); setLocale('zh'); setTheme('dark'); setAccent(defaultAccentHex) }}>{zh ? '恢复初始资料' : 'Restore initial data'}</Button>
+            <a href="/login">{zh ? '退出' : 'Exit'}</a>
+          </>}
           {onSignOut && <Button kind="ghost" isDisabled={isSigningOut} onPress={() => { setMenuOpen(false); if (task?.hasUnsaved) setConfirmExit(true); else onSignOut() }}>{isSigningOut ? (zh ? '正在退出…' : 'Signing out…') : (zh ? '退出登录' : 'Sign out')}</Button>}
         </AriaDialog></Popover>
       </DialogTrigger>
     </>,
-    children: <>{demo && <DemoModeBanner/>}{children}</>,
+    children,
   }
   return <>
     {overview ? <AppShell {...common} mode="overview"/> : <AppShell {...common} assistant={assistant ? { content: assistant, state: panel } : undefined}/>}

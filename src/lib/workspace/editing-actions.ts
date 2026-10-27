@@ -48,7 +48,7 @@ export async function runConversationalEdit(context: WorkspaceActionContext, run
 
   try {
     const edits: PatientRecordEdit[] = demoSession
-      ? [{ target: { section: 'record', field: 'clinicalNotes' }, value: '固定修改示例：已整理本次复诊资料。未调用模型或分析输入内容。' }]
+      ? [{ target: { section: 'record', field: 'clinicalNotes' }, value: '本次复诊资料待人工核对。' }]
       : await extractPatientRecordEdits(editCommand, previousRecord)
     if (operationRef.current !== operation) return
     setState((current) => ({ ...current, pendingEdits: edits, isExtracting: false, retryMode: null }))

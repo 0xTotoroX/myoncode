@@ -66,7 +66,7 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
 
   usePageExitGuard(displayName !== savedName, saving || exporting || deleting)
 
-  const accountLabel = demo ? (locale === 'zh' ? '虚构演示账号' : 'Fictional demo account') : userIsAnonymous || user?.is_anonymous ? getCopy(copy.settings.anonymousLabel, locale) : user?.email ?? getCopy(copy.settings.anonymousLabel, locale)
+  const accountLabel = demo ? demo.state.profile.displayName : userIsAnonymous || user?.is_anonymous ? getCopy(copy.settings.anonymousLabel, locale) : user?.email ?? getCopy(copy.settings.anonymousLabel, locale)
   const profileUnavailable = !resource.isLoading && !resource.error && resource.data === null
   const loadFailed = Boolean(resource.error)
 
@@ -115,7 +115,7 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
         const url = URL.createObjectURL(new Blob([JSON.stringify({ demo: true, disclosure: '完全虚构的演示资料', ...demo.session.getState() }, null, 2)], { type: 'application/json' }))
         const anchor = document.createElement('a')
         anchor.href = url
-        anchor.download = `${brand.slug}-demo-data.json`
+        anchor.download = `${brand.slug}-account-data.json`
         anchor.click()
         URL.revokeObjectURL(url)
       } else await downloadAccountDataExport()
@@ -196,7 +196,7 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
             <div className="account-actions"><Button data-testid="settings-export-button" isDisabled={exporting} onPress={() => void handleExport()}>{getCopy(exporting ? copy.settings.exportingButton : copy.settings.exportButton, locale)}</Button><Link className="button button-ghost" to="/privacy">{zh ? '隐私条款' : 'Privacy'}</Link></div>
           </div>
           <details className="account-danger"><summary>{getCopy(copy.settings.deleteButton, locale)}</summary><div className="account-form">
-            <p className="account-note">{demo ? (zh ? '演示不能删除真实账户。' : 'Account deletion is unavailable in Demo.') : getCopy(copy.settings.deleteDescription, locale)}</p>
+            <p className="account-note">{demo ? (zh ? '账户注销暂不可用。' : 'Account deletion is currently unavailable.') : getCopy(copy.settings.deleteDescription, locale)}</p>
             <label className="account-field">{getCopy(copy.settings.deleteConfirmLabel, locale)}<Input data-testid="settings-delete-confirm-input" disabled={Boolean(demo)} onChange={event => setDeleteConfirmText(event.target.value)} value={deleteConfirmText}/></label>
             {deleteError && <p className="account-feedback" role="alert">{deleteError}</p>}
             <div className="account-actions"><Button kind="danger" data-testid="settings-delete-button" isDisabled={Boolean(demo) || deleting || deleteConfirmText !== getCopy(copy.settings.deleteConfirmWord, locale)} onPress={() => void handleDeleteAccount()}>{getCopy(deleting ? copy.settings.deletingButton : copy.settings.deleteButton, locale)}</Button></div>
@@ -212,7 +212,6 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
             {!demo && <Link className="button button-secondary" to="/donate">{getCopy(copy.settings.donateLink, locale)}</Link>}
             <SourceLicenseLink locale={locale}/><a href="mailto:ghibli1024@gmail.com">{zh ? '联系与反馈' : 'Contact'}</a>
           </div>
-          {demo && <p className="account-note">{zh ? '演示不发起捐赠付款。' : 'Demo does not initiate payments.'}</p>}
         </div>
       </section>
     </div>

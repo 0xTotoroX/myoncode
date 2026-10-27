@@ -163,8 +163,8 @@ export const copy = {
     status: text('页面异常', 'Unexpected Error'),
     title: text('页面出现了一点问题', 'Something went wrong'),
     description: text(
-      '页面暂时无法显示。重新加载可能丢失尚未保存的内容；演示资料会恢复初始状态。',
-      'This page could not be displayed. Reloading may discard unsaved changes and resets demo data.',
+      '页面暂时无法显示。重新加载可能丢失尚未保存的内容。',
+      'This page could not be displayed. Reloading may discard unsaved changes.',
     ),
     action: text('重新加载', 'Reload'),
     detail: text('错误详情', 'Error details'),

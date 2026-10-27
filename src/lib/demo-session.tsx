@@ -19,7 +19,7 @@ type DemoModelPreview = { mode: 'system' | 'preset' | 'custom'; provider: Exclud
 
 function initialState() {
   const records = createDemoRecords()
-  return { records, batches: createDemoBatches(records), symptoms: createDemoSymptoms(), visits: createDemoVisits(), customSymptoms: [] as string[], modelPreview: { mode: 'system', provider: 'openai', model: '', baseUrl: '' } as DemoModelPreview, profile: { displayName: '演示账号', locale: 'zh', theme: 'dark' } as UserProfileView, revision: 0, resetVersion: 0 }
+  return { records, batches: createDemoBatches(records), symptoms: createDemoSymptoms(), visits: createDemoVisits(), customSymptoms: [] as string[], modelPreview: { mode: 'system', provider: 'openai', model: '', baseUrl: '' } as DemoModelPreview, profile: { displayName: '佚名', locale: 'zh', theme: 'dark' } as UserProfileView, revision: 0, resetVersion: 0 }
 }
 export type DemoState = ReturnType<typeof initialState>
 const clone = <T,>(value: T): T => structuredClone(value)
@@ -40,7 +40,7 @@ export function createDemoSession(onChange: (state: DemoState) => void = () => {
   }
   const requireRecord = (patientId: string) => {
     const record = state.records.find((item) => item.id === patientId)
-    if (!record) throw new Error('演示病历不存在，请从总览选择病历。')
+    if (!record) throw new Error('病历不存在，请从总览选择病历。')
     return record
   }
   return {

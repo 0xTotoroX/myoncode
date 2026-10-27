@@ -11,7 +11,7 @@ login-page-view.tsx: 登录页稳定 facade，继续导出 LoginPageView 与 Aut
 login-page-view.test.tsx: 单一表单、认证模式、可用渠道和公共隐私/许可内容；具体认证由 DOM 与路由行为测试覆盖
 privacy-gate.tsx: 正式功能隐私门控与 localStorage 确认状态；公开登录、认证回调和隐私页放行，窄屏门控可滚动，源码许可始终可访问。
 record/: 病例详情展示层内部模块，收敛 dossier 展示、文案、demo 数据、真实病历派生数据与展示类型
-system/: 演示提醒、网络状态、公开源码许可链接和创作初衷；公共壳和基础控件在 design-system，品牌与账户入口在 product
+system/: 网络状态、公开源码许可链接和创作初衷；公共壳和基础控件在 design-system，品牌与账户入口在 product
 timeline/: 时间线表格与甘特图组件目录，收敛 TimelineTable、基本信息区块、初发区块、治疗线区块渲染与 treatmentLines 甘特投影
 workspace/: 临床工作区 feature 组件目录，统一输入区、追问补充区与报告预览骨架
 
