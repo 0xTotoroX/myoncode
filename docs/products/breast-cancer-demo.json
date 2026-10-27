@@ -1,0 +1,1392 @@
+{
+  "schemaVersion": 1,
+  "caseId": "breast-hr-positive-her2-low-20261027",
+  "synthetic": true,
+  "asOf": "2026-10-27",
+  "purpose": "MyOncode产品信息需求与本机隔离演示",
+  "restrictions": [
+    "非真实患者",
+    "非处方",
+    "不调用生产接口",
+    "不是通用治疗顺序",
+    "检验参考范围仅用于本合成报告",
+    "缺少的处方剂量不能自动推断"
+  ],
+  "sources": [
+    {
+      "id": "guideline-2026",
+      "title": "中国抗癌协会乳腺癌诊治指南与规范（2026年版）",
+      "url": "https://www.china-oncology.com/zh/article/doi/10.19401/j.cnki.1007-3639.2025.12.009/",
+      "section": "10.3.1；印刷页1197-1199；PDF第41-43页",
+      "checkedOn": "2026-10-27"
+    },
+    {
+      "id": "nci-pdq",
+      "title": "NCI Breast Cancer Treatment PDQ",
+      "url": "https://www.cancer.gov/types/breast/hp/breast-treatment-pdq",
+      "checkedOn": "2026-10-27"
+    },
+    {
+      "id": "nmpa-capivasertib",
+      "title": "国家药监局批准卡匹色替片上市",
+      "url": "https://www.nmpa.gov.cn/directory/web/nmpa/zhuanti/zt2023/ypgzhlfzh/shypqxgg/ggjzcx/20250418171224122.html",
+      "publishedOn": "2025-04-18",
+      "checkedOn": "2026-10-27"
+    },
+    {
+      "id": "fda-capivasertib",
+      "title": "FDA capivasertib with fulvestrant",
+      "url": "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-approves-capivasertib-fulvestrant-breast-cancer",
+      "publishedOn": "2023-11-16",
+      "checkedOn": "2026-10-27"
+    },
+    {
+      "id": "tdxd-china-2025",
+      "title": "第一三共公告：T-DXd国内内分泌经治新适应证",
+      "url": "https://www.daiichisankyo.com/files/news/pressrelease/pdf/202512/20251225_E.pdf",
+      "publishedOn": "2025-12-25",
+      "checkedOn": "2026-10-27"
+    },
+    {
+      "id": "fda-tdxd-2025",
+      "title": "FDA T-DXd HR-positive HER2-low/ultralow approval",
+      "url": "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-approves-fam-trastuzumab-deruxtecan-nxki-unresectable-or-metastatic-hr-positive-her2-low-or-her2",
+      "publishedOn": "2025-01-27",
+      "checkedOn": "2026-10-27"
+    }
+  ],
+  "productRecord": {
+    "basicInfo": {
+      "name": "顾清和（虚构）",
+      "gender": "女",
+      "age": 61,
+      "height": 160,
+      "weight": 58,
+      "tumorType": "左乳浸润性癌（HR阳性/HER2低表达）",
+      "diagnosisDate": "2016-04-12",
+      "stage": "IV期（2024年肝、骨转移）"
+    },
+    "followUpStatus": "treating",
+    "initialOnset": {
+      "triggerDate": "2016-04-12",
+      "treatment": "2016-04-26保乳手术及腋窝手术；肿瘤3.1 cm，淋巴结1/12阳性，切缘阴性。pT2 pN1a cM0，解剖IIB期。2016-05～11 AC→T辅助化疗；2016-12～2017-01放疗；2017-02～2022-02辅助来曲唑。以上为早期治疗，不计入转移后一至四线。",
+      "immunohistochemistry": "2016-04左乳标本：浸润性癌非特殊型，2级；ER 95%、PR 70%、HER2 IHC 1+、Ki-67 20%。",
+      "geneticTest": "早期阶段未做分子检测。2025年检测结果归入相应复发治疗阶段。"
+    },
+    "treatmentLines": [
+      {
+        "lineNumber": 1,
+        "startDate": "2024-03-25",
+        "endDate": "2025-05-20",
+        "regimen": "瑞波西利＋来曲唑",
+        "biopsy": "肝S6穿刺标本；报告日期2024-03-18",
+        "immunohistochemistry": "2024-03肝活检：ER 90%、PR 20%、HER2 IHC 1+、Ki-67 30%。"
+      },
+      {
+        "lineNumber": 2,
+        "startDate": "2025-06-02",
+        "endDate": "2026-01-20",
+        "regimen": "卡匹色替＋氟维司群",
+        "biopsy": "肝S6再穿刺标本；报告日期2025-05-26",
+        "immunohistochemistry": "肝标本：ER 80%、PR 10%、HER2 IHC 2+、ISH无扩增（比值1.25，平均拷贝数2.5）、Ki-67 35%。报告2025-05-26。",
+        "geneticTest": "2025-05-29肝组织NGS：PIK3CA p.H1047R，VAF 24%。同月血浆ESR1热点未检出（检出限0.5%）；胚系BRCA1/2、PALB2未检出致病/可能致病变异。阴性只对应当时标本及检测范围。"
+      },
+      {
+        "lineNumber": 3,
+        "startDate": "2026-02-02",
+        "endDate": "2026-07-20",
+        "regimen": "德曲妥珠单抗（T-DXd）",
+        "biopsy": "2025年肝S6标本病理复核，未新穿刺；报告日期2026-01-21",
+        "immunohistochemistry": "肝标本：ER 80%、PR 10%、HER2 IHC 2+、ISH无扩增（比值1.25，平均拷贝数2.5）、Ki-67 35%。2026-01-21复核2025-05标本，未新穿刺。"
+      },
+      {
+        "lineNumber": 4,
+        "startDate": "2026-08-03",
+        "regimen": "卡培他滨单药"
+      }
+    ],
+    "clinicalNotes": "完全虚构的乳腺癌参考病例，资料截至2026-10-27。治疗顺序仅展示条件匹配的个体路径，不是处方。\n\n顾清和，1965-04-18生，退休图书管理员；2015年自然绝经。丈夫陪诊，女儿协助整理资料。ECOG 1（2026-10-22），希望维持散步和家庭生活。身高160 cm，体重58 kg。\n\n2024-03复发，肝与T8/左髂骨转移；无器官衰竭、病理骨折或脊髓压迫。脑MRI未做，无症状不等于已排除脑转移。高血压控制稳定，无糖尿病/间质性肺病/心衰病史；青霉素曾致皮疹。\n\n一线：肝靶病灶总径52→32 mm，PR；2025-05增至51 mm，影像PD后换线。二线：53→36 mm，PR；2026-01增至64 mm，PD。三线：66→44 mm，PR；2026-07增至88 mm并出现新肝S2病灶，PD。四线：2026-10总径88→79 mm，无新增病灶，SD，当前继续门诊评估。\n\n二线开始前空腹血糖5.3 mmol/L、HbA1c 5.6%；治疗期最高空腹血糖6.8 mmol/L，随访监测。三线前LVEF 63%，2026-06为61%；期间未出现合成病例中所记录的ILD。初始瑞波西利前QTcF 414 ms。\n\n骨改良治疗、牙科评估及营养支持与全身治疗并行；不另算一线。剂量、周期及减量未纳入此参考病例，不可据此生成用药计划。\n\n当前轻度手足皮肤不适，未影响日常活动；2026-10-22复诊已记录，2026-11-03是未来复诊计划。CA15-3仍升高，仅供趋势观察，疗效以影像及临床评估为准。"
+  },
+  "clinicalContext": {
+    "dateOfBirth": "1965-04-18",
+    "menopause": {
+      "status": "postmenopausal",
+      "since": "2015",
+      "type": "natural"
+    },
+    "household": {
+      "occupation": "退休图书管理员",
+      "cohabitant": "丈夫",
+      "supporter": "女儿协助整理资料",
+      "sharingConsent": "仅为需求示例，未创建分享；实际分享仍需授权",
+      "goal": "维持散步和家庭生活，减少无必要就诊往返"
+    },
+    "stagingHistory": [
+      {
+        "date": "2016-04-29",
+        "stage": "IIB",
+        "tnm": "pT2 pN1a cM0",
+        "system": "AJCC第7版解剖分期",
+        "evidence": "path-primary"
+      },
+      {
+        "date": "2024-03-18",
+        "stage": "IV",
+        "tnm": "cM1",
+        "metastaticSites": [
+          "肝",
+          "T8",
+          "左髂骨"
+        ],
+        "evidence": "path-relapse"
+      }
+    ],
+    "earlyTreatment": [
+      {
+        "startDate": "2016-04-26",
+        "endDate": "2016-04-26",
+        "type": "surgery",
+        "description": "左乳保乳手术及腋窝手术"
+      },
+      {
+        "startDate": "2016-05-16",
+        "endDate": "2016-11-07",
+        "type": "adjuvant-chemotherapy",
+        "description": "AC→T；未提供可执行剂量"
+      },
+      {
+        "startDate": "2016-12-01",
+        "endDate": "2017-01-12",
+        "type": "radiotherapy",
+        "description": "术后乳腺及相应区域照射；不提供可执行处方"
+      },
+      {
+        "startDate": "2017-02-01",
+        "endDate": "2022-02-28",
+        "type": "adjuvant-endocrine",
+        "description": "来曲唑辅助治疗，完成五年"
+      }
+    ],
+    "pathology": [
+      {
+        "id": "path-primary",
+        "collectedOn": "2016-04-26",
+        "reportedOn": "2016-04-29",
+        "site": "左乳手术标本",
+        "histology": "浸润性癌非特殊型",
+        "grade": 2,
+        "tumorSizeMm": 31,
+        "nodesPositive": 1,
+        "nodesExamined": 12,
+        "margins": "阴性",
+        "erPercent": 95,
+        "prPercent": 70,
+        "her2Ihc": "1+",
+        "ish": {
+          "status": "not-performed",
+          "reason": "IHC 1+，本标本未另做ISH"
+        },
+        "ki67Percent": 20,
+        "synthetic": true,
+        "reviewStatus": "reviewed-for-demo"
+      },
+      {
+        "id": "path-relapse",
+        "collectedOn": "2024-03-12",
+        "reportedOn": "2024-03-18",
+        "site": "肝S6穿刺标本",
+        "histology": "腺癌，结合病史及GATA3阳性支持乳腺来源",
+        "erPercent": 90,
+        "prPercent": 20,
+        "her2Ihc": "1+",
+        "ish": {
+          "status": "not-performed",
+          "reason": "IHC 1+，本标本未另做ISH"
+        },
+        "ki67Percent": 30,
+        "synthetic": true,
+        "reviewStatus": "reviewed-for-demo"
+      },
+      {
+        "id": "path-line2",
+        "collectedOn": "2025-05-20",
+        "reportedOn": "2025-05-26",
+        "site": "肝S6再穿刺标本",
+        "histology": "转移性乳腺癌",
+        "erPercent": 80,
+        "prPercent": 10,
+        "her2Ihc": "2+",
+        "ish": {
+          "status": "not-amplified",
+          "her2Cep17Ratio": 1.25,
+          "averageHer2Copies": 2.5
+        },
+        "ki67Percent": 35,
+        "synthetic": true,
+        "reviewStatus": "reviewed-for-demo"
+      },
+      {
+        "id": "path-review",
+        "collectedOn": "2025-05-20",
+        "reportedOn": "2026-01-21",
+        "site": "2025年肝S6标本病理复核，未新穿刺",
+        "reviewOf": "path-line2",
+        "erPercent": 80,
+        "prPercent": 10,
+        "her2Ihc": "2+",
+        "ish": {
+          "status": "not-amplified",
+          "her2Cep17Ratio": 1.25,
+          "averageHer2Copies": 2.5
+        },
+        "ki67Percent": 35,
+        "synthetic": true,
+        "reviewStatus": "reviewed-for-demo"
+      }
+    ],
+    "geneticTests": [
+      {
+        "id": "ngs-tissue",
+        "sampledOn": "2025-05-20",
+        "reportedOn": "2025-05-29",
+        "sample": "肝S6组织",
+        "method": "NGS肿瘤靶向面板（虚构）",
+        "origin": "somatic",
+        "tumorFractionPercent": 45,
+        "variants": [
+          {
+            "gene": "PIK3CA",
+            "protein": "p.H1047R",
+            "classification": "致病",
+            "vafPercent": 24
+          }
+        ],
+        "notDetected": [
+          "AKT1热点变异",
+          "PTEN面板覆盖范围内的致病变异"
+        ],
+        "limitations": "未检出仅指本次样本和所测范围；不能等同于完全排除所有机制。"
+      },
+      {
+        "id": "ngs-plasma",
+        "sampledOn": "2025-05-22",
+        "reportedOn": "2025-05-29",
+        "sample": "血浆ctDNA",
+        "method": "NGS（虚构）",
+        "origin": "somatic",
+        "estimatedTumorFractionPercent": 3.2,
+        "limitOfDetectionVafPercent": 0.5,
+        "variants": [],
+        "notDetected": [
+          "ESR1面板覆盖热点"
+        ],
+        "limitations": "仅反映2025-05样本；后续进展需按临床问题评估是否重复检测。"
+      },
+      {
+        "id": "germline",
+        "sampledOn": "2025-05-22",
+        "reportedOn": "2025-05-30",
+        "sample": "外周血白细胞DNA",
+        "method": "测序及大片段缺失/重复分析（虚构）",
+        "origin": "germline",
+        "counselling": "已进行虚构遗传咨询",
+        "genes": [
+          "BRCA1",
+          "BRCA2",
+          "PALB2"
+        ],
+        "result": "未检出致病/可能致病变异",
+        "limitations": "不能据此排除全部遗传风险。"
+      }
+    ],
+    "systemicCourses": [
+      {
+        "lineNumber": 1,
+        "startDate": "2024-03-25",
+        "endDate": "2025-05-20",
+        "regimen": "瑞波西利＋来曲唑",
+        "class": "CDK4/6抑制剂＋内分泌",
+        "basis": "自然绝经；辅助AI结束超过24个月；HR阳性/HER2低表达；无内脏危象",
+        "bestResponse": "PR",
+        "bestResponseDate": "2024-06-18",
+        "endReason": "影像进展",
+        "endEvidence": "img-1-pd",
+        "status": "completed",
+        "sourceIds": [
+          "guideline-2026",
+          "nci-pdq"
+        ],
+        "pathologyId": "path-relapse",
+        "geneticIds": [],
+        "monitoring": [
+          "血常规",
+          "肝功能",
+          "ECG/QTcF",
+          "电解质",
+          "合并用药相互作用"
+        ],
+        "intent": "控制疾病并兼顾生活质量",
+        "doseInformation": {
+          "status": "not-included",
+          "reason": "此参考病例不含可执行处方；剂量、周期日历及调整需由临床团队核定"
+        },
+        "isUniversalSequence": false
+      },
+      {
+        "lineNumber": 2,
+        "startDate": "2025-06-02",
+        "endDate": "2026-01-20",
+        "regimen": "卡匹色替＋氟维司群",
+        "class": "AKT抑制剂＋内分泌",
+        "basis": "一线内分泌联合治疗后进展；组织PIK3CA p.H1047R；基线血糖可评估",
+        "bestResponse": "PR",
+        "bestResponseDate": "2025-09-08",
+        "endReason": "影像进展",
+        "endEvidence": "img-2-pd",
+        "status": "completed",
+        "sourceIds": [
+          "guideline-2026",
+          "nmpa-capivasertib",
+          "fda-capivasertib"
+        ],
+        "pathologyId": "path-line2",
+        "geneticIds": [
+          "ngs-tissue",
+          "ngs-plasma",
+          "germline"
+        ],
+        "monitoring": [
+          "空腹血糖与HbA1c",
+          "腹泻",
+          "皮疹",
+          "肝肾功能"
+        ],
+        "intent": "控制疾病并兼顾生活质量",
+        "doseInformation": {
+          "status": "not-included",
+          "reason": "此参考病例不含可执行处方；剂量、周期日历及调整需由临床团队核定"
+        },
+        "isUniversalSequence": false
+      },
+      {
+        "lineNumber": 3,
+        "startDate": "2026-02-02",
+        "endDate": "2026-07-20",
+        "regimen": "德曲妥珠单抗（T-DXd）",
+        "class": "HER2靶向ADC",
+        "basis": "两线内分泌相关治疗后进展；复核HER2 IHC 2+/ISH无扩增；2025-12国内新适应证之后开始",
+        "bestResponse": "PR",
+        "bestResponseDate": "2026-04-15",
+        "endReason": "影像进展",
+        "endEvidence": "img-3-pd",
+        "status": "completed",
+        "sourceIds": [
+          "guideline-2026",
+          "tdxd-china-2025",
+          "fda-tdxd-2025"
+        ],
+        "pathologyId": "path-review",
+        "geneticIds": [],
+        "monitoring": [
+          "肺部症状及胸部影像/ILD风险",
+          "LVEF",
+          "血常规",
+          "恶心与营养"
+        ],
+        "intent": "控制疾病并兼顾生活质量",
+        "doseInformation": {
+          "status": "not-included",
+          "reason": "此参考病例不含可执行处方；剂量、周期日历及调整需由临床团队核定"
+        },
+        "isUniversalSequence": false
+      },
+      {
+        "lineNumber": 4,
+        "startDate": "2026-08-03",
+        "endDate": null,
+        "regimen": "卡培他滨单药",
+        "class": "口服化疗",
+        "basis": "ADC后进展；既往未用卡培他滨；肝肾功能尚可；共同决策后偏好口服治疗",
+        "bestResponse": "SD",
+        "bestResponseDate": "2026-10-20",
+        "endReason": null,
+        "endEvidence": null,
+        "status": "ongoing",
+        "sourceIds": [
+          "guideline-2026",
+          "nci-pdq"
+        ],
+        "pathologyId": null,
+        "geneticIds": [],
+        "monitoring": [
+          "手足皮肤反应",
+          "腹泻与口腔黏膜",
+          "血常规",
+          "肝肾功能",
+          "服药依从性"
+        ],
+        "intent": "控制疾病并兼顾生活质量",
+        "doseInformation": {
+          "status": "not-included",
+          "reason": "此参考病例不含可执行处方；剂量、周期日历及调整需由临床团队核定"
+        },
+        "isUniversalSequence": false
+      }
+    ],
+    "imaging": [
+      {
+        "id": "img-1-base",
+        "date": "2024-03-08",
+        "lineNumber": 1,
+        "role": "baseline",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 32
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 20
+          }
+        ],
+        "sumMm": 52,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "基线",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-1-pr",
+        "date": "2024-06-18",
+        "lineNumber": 1,
+        "role": "response",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 20
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 12
+          }
+        ],
+        "sumMm": 32,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "PR",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-1-pd",
+        "date": "2025-05-15",
+        "lineNumber": 1,
+        "role": "progression",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 32
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 19
+          }
+        ],
+        "sumMm": 51,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "PD",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-2-base",
+        "date": "2025-05-28",
+        "lineNumber": 2,
+        "role": "baseline",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 33
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 20
+          }
+        ],
+        "sumMm": 53,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "基线",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-2-pr",
+        "date": "2025-09-08",
+        "lineNumber": 2,
+        "role": "response",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 23
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 13
+          }
+        ],
+        "sumMm": 36,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "PR",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-2-pd",
+        "date": "2026-01-15",
+        "lineNumber": 2,
+        "role": "progression",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 41
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 23
+          }
+        ],
+        "sumMm": 64,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "PD",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-3-base",
+        "date": "2026-01-26",
+        "lineNumber": 3,
+        "role": "baseline",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 42
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 24
+          }
+        ],
+        "sumMm": 66,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "基线",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-3-pr",
+        "date": "2026-04-15",
+        "lineNumber": 3,
+        "role": "response",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 28
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 16
+          }
+        ],
+        "sumMm": 44,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "PR",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-3-pd",
+        "date": "2026-07-15",
+        "lineNumber": 3,
+        "role": "progression",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 58
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 30
+          }
+        ],
+        "sumMm": 88,
+        "newLesions": true,
+        "newLesionDescription": "新出现肝S2病灶17 mm",
+        "nonTargetLesions": "T8和左髂骨病灶，无明确进展",
+        "response": "PD",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-4-base",
+        "date": "2026-07-28",
+        "lineNumber": 4,
+        "role": "baseline",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 58
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 30
+          }
+        ],
+        "sumMm": 88,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "既知肝S2病灶及T8/左髂骨病灶，无明确进展",
+        "response": "基线",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      },
+      {
+        "id": "img-4-sd",
+        "date": "2026-10-20",
+        "lineNumber": 4,
+        "role": "response",
+        "modality": "增强CT，合成影像报告，无真实影像",
+        "targetLesions": [
+          {
+            "id": "liver-s6",
+            "site": "肝S6",
+            "longAxisMm": 52
+          },
+          {
+            "id": "liver-s4",
+            "site": "肝S4",
+            "longAxisMm": 27
+          }
+        ],
+        "sumMm": 79,
+        "newLesions": false,
+        "newLesionDescription": null,
+        "nonTargetLesions": "既知肝S2病灶及T8/左髂骨病灶，无明确进展",
+        "response": "SD",
+        "assessment": "虚构临床综合评估；RECIST 1.1仅作记录，非软件自动诊断"
+      }
+    ],
+    "performanceStatus": [
+      {
+        "date": "2024-03-22",
+        "scale": "ECOG",
+        "score": 1
+      },
+      {
+        "date": "2026-10-22",
+        "scale": "ECOG",
+        "score": 1
+      }
+    ],
+    "safety": {
+      "comorbidities": [
+        {
+          "condition": "高血压",
+          "status": "控制稳定"
+        }
+      ],
+      "allergies": [
+        {
+          "drug": "青霉素",
+          "reaction": "皮疹",
+          "anaphylaxis": "未报告"
+        }
+      ],
+      "concomitantMedication": [
+        "氨氯地平（既往长期用药；剂量需核对）"
+      ],
+      "negativeHistory": [
+        "糖尿病",
+        "间质性肺病",
+        "心力衰竭"
+      ],
+      "baselineQtcF": {
+        "date": "2024-03-22",
+        "ms": 414
+      },
+      "glucoseMonitoring": [
+        {
+          "date": "2025-05-30",
+          "fastingMmolL": 5.3,
+          "hba1cPercent": 5.6
+        },
+        {
+          "date": "2025-07-04",
+          "fastingMmolL": 6.8,
+          "hba1cPercent": 6
+        },
+        {
+          "date": "2026-10-22",
+          "fastingMmolL": 5.4,
+          "hba1cPercent": 5.7
+        }
+      ],
+      "lvef": [
+        {
+          "date": "2026-01-27",
+          "percent": 63
+        },
+        {
+          "date": "2026-06-23",
+          "percent": 61
+        }
+      ],
+      "lungMonitoring": [
+        {
+          "date": "2026-01-26",
+          "result": "基线胸部CT未见间质性肺病"
+        },
+        {
+          "date": "2026-06-23",
+          "result": "无新发咳嗽或呼吸困难；胸部CT未见新发间质性改变"
+        }
+      ],
+      "dpdAssessment": {
+        "date": "2026-07-30",
+        "status": "synthetic-pre-treatment-reviewed",
+        "description": "虚构用药前评估记录未发现所测DPYD常见风险变异；不能排除全部DPD缺陷或替代监测"
+      },
+      "visceralCrisis": {
+        "assessedOn": "2026-10-22",
+        "present": false
+      },
+      "brainAssessment": {
+        "imagingStatus": "not-performed",
+        "symptoms": "2026-10-22未报告神经系统症状",
+        "interpretation": "不能据此声称已排除脑转移"
+      }
+    },
+    "supportiveEvents": [
+      {
+        "date": "2024-03-20",
+        "type": "dental-assessment",
+        "description": "骨改良治疗前完成虚构牙科评估"
+      },
+      {
+        "date": "2024-04-01",
+        "type": "bone-modifying-treatment",
+        "description": "地舒单抗及钙/维生素D按临床医嘱；具体给药不在本例处方范围；跨线并行"
+      },
+      {
+        "date": "2026-10-22",
+        "type": "nutrition-and-rehabilitation",
+        "description": "复核饮食、体重、散步能力和疼痛影响"
+      }
+    ],
+    "notAssessed": [
+      {
+        "item": "PD-L1",
+        "status": "not-performed",
+        "reason": "当前HR阳性病例路径没有选用免疫治疗分支"
+      },
+      {
+        "item": "罕见靶点扩展检测",
+        "status": "not-performed",
+        "reason": "未为演示而虚构全靶点阳性；后续根据临床问题选择"
+      }
+    ]
+  },
+  "labBatches": [
+    {
+      "id": "lab-2024-03-08-tumor-marker",
+      "category": "tumor-marker",
+      "testDate": "2024-03-08",
+      "sourceFileName": "虚构-顾清和-2024-03-08-CA15-3.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "ca15_3",
+          "itemName": "糖类抗原153（CA15-3）",
+          "unit": "U/mL",
+          "referenceLow": 0,
+          "referenceHigh": 25,
+          "value": 78,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2025-05-28-tumor-marker",
+      "category": "tumor-marker",
+      "testDate": "2025-05-28",
+      "sourceFileName": "虚构-顾清和-2025-05-28-CA15-3.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "ca15_3",
+          "itemName": "糖类抗原153（CA15-3）",
+          "unit": "U/mL",
+          "referenceLow": 0,
+          "referenceHigh": 25,
+          "value": 82,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-01-26-tumor-marker",
+      "category": "tumor-marker",
+      "testDate": "2026-01-26",
+      "sourceFileName": "虚构-顾清和-2026-01-26-CA15-3.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "ca15_3",
+          "itemName": "糖类抗原153（CA15-3）",
+          "unit": "U/mL",
+          "referenceLow": 0,
+          "referenceHigh": 25,
+          "value": 104,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-04-15-tumor-marker",
+      "category": "tumor-marker",
+      "testDate": "2026-04-15",
+      "sourceFileName": "虚构-顾清和-2026-04-15-CA15-3.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "ca15_3",
+          "itemName": "糖类抗原153（CA15-3）",
+          "unit": "U/mL",
+          "referenceLow": 0,
+          "referenceHigh": 25,
+          "value": 46,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-07-15-tumor-marker",
+      "category": "tumor-marker",
+      "testDate": "2026-07-15",
+      "sourceFileName": "虚构-顾清和-2026-07-15-CA15-3.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "ca15_3",
+          "itemName": "糖类抗原153（CA15-3）",
+          "unit": "U/mL",
+          "referenceLow": 0,
+          "referenceHigh": 25,
+          "value": 96,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-08-03-blood-biochemistry",
+      "category": "blood-biochemistry",
+      "testDate": "2026-08-03",
+      "sourceFileName": "虚构-顾清和-2026-08-03-生化.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "alt",
+          "itemName": "丙氨酸氨基转移酶",
+          "unit": "U/L",
+          "referenceLow": 0,
+          "referenceHigh": 40,
+          "value": 42,
+          "source": "test"
+        },
+        {
+          "itemCode": "ast",
+          "itemName": "天门冬氨酸氨基转移酶",
+          "unit": "U/L",
+          "referenceLow": 0,
+          "referenceHigh": 40,
+          "value": 39,
+          "source": "test"
+        },
+        {
+          "itemCode": "albumin",
+          "itemName": "白蛋白",
+          "unit": "g/L",
+          "referenceLow": 40,
+          "referenceHigh": 55,
+          "value": 39,
+          "source": "test"
+        },
+        {
+          "itemCode": "total_bilirubin",
+          "itemName": "总胆红素",
+          "unit": "μmol/L",
+          "referenceLow": 3.4,
+          "referenceHigh": 20.5,
+          "value": 13,
+          "source": "test"
+        },
+        {
+          "itemCode": "creatinine",
+          "itemName": "肌酐",
+          "unit": "μmol/L",
+          "referenceLow": 41,
+          "referenceHigh": 73,
+          "value": 64,
+          "source": "test"
+        },
+        {
+          "itemCode": "calcium",
+          "itemName": "钙",
+          "unit": "mmol/L",
+          "referenceLow": 2.11,
+          "referenceHigh": 2.52,
+          "value": 2.23,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-08-03-blood-routine",
+      "category": "blood-routine",
+      "testDate": "2026-08-03",
+      "sourceFileName": "虚构-顾清和-2026-08-03-血常规.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "wbc",
+          "itemName": "白细胞",
+          "unit": "10^9/L",
+          "referenceLow": 3.5,
+          "referenceHigh": 9.5,
+          "value": 3.8,
+          "source": "test"
+        },
+        {
+          "itemCode": "neutrophil_abs",
+          "itemName": "中性粒细胞绝对值",
+          "unit": "10^9/L",
+          "referenceLow": 1.8,
+          "referenceHigh": 6.3,
+          "value": 2,
+          "source": "test"
+        },
+        {
+          "itemCode": "lymphocyte_abs",
+          "itemName": "淋巴细胞绝对值",
+          "unit": "10^9/L",
+          "referenceLow": 1.1,
+          "referenceHigh": 3.2,
+          "value": 1.3,
+          "source": "test"
+        },
+        {
+          "itemCode": "hemoglobin",
+          "itemName": "血红蛋白",
+          "unit": "g/L",
+          "referenceLow": 115,
+          "referenceHigh": 150,
+          "value": 108,
+          "source": "test"
+        },
+        {
+          "itemCode": "platelet",
+          "itemName": "血小板",
+          "unit": "10^9/L",
+          "referenceLow": 125,
+          "referenceHigh": 350,
+          "value": 171,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-08-03-tumor-marker",
+      "category": "tumor-marker",
+      "testDate": "2026-08-03",
+      "sourceFileName": "虚构-顾清和-2026-08-03-CA15-3.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "ca15_3",
+          "itemName": "糖类抗原153（CA15-3）",
+          "unit": "U/mL",
+          "referenceLow": 0,
+          "referenceHigh": 25,
+          "value": 98,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-09-14-blood-biochemistry",
+      "category": "blood-biochemistry",
+      "testDate": "2026-09-14",
+      "sourceFileName": "虚构-顾清和-2026-09-14-生化.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "alt",
+          "itemName": "丙氨酸氨基转移酶",
+          "unit": "U/L",
+          "referenceLow": 0,
+          "referenceHigh": 40,
+          "value": 35,
+          "source": "test"
+        },
+        {
+          "itemCode": "ast",
+          "itemName": "天门冬氨酸氨基转移酶",
+          "unit": "U/L",
+          "referenceLow": 0,
+          "referenceHigh": 40,
+          "value": 32,
+          "source": "test"
+        },
+        {
+          "itemCode": "albumin",
+          "itemName": "白蛋白",
+          "unit": "g/L",
+          "referenceLow": 40,
+          "referenceHigh": 55,
+          "value": 40,
+          "source": "test"
+        },
+        {
+          "itemCode": "total_bilirubin",
+          "itemName": "总胆红素",
+          "unit": "μmol/L",
+          "referenceLow": 3.4,
+          "referenceHigh": 20.5,
+          "value": 12,
+          "source": "test"
+        },
+        {
+          "itemCode": "creatinine",
+          "itemName": "肌酐",
+          "unit": "μmol/L",
+          "referenceLow": 41,
+          "referenceHigh": 73,
+          "value": 65,
+          "source": "test"
+        },
+        {
+          "itemCode": "calcium",
+          "itemName": "钙",
+          "unit": "mmol/L",
+          "referenceLow": 2.11,
+          "referenceHigh": 2.52,
+          "value": 2.26,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-09-14-blood-routine",
+      "category": "blood-routine",
+      "testDate": "2026-09-14",
+      "sourceFileName": "虚构-顾清和-2026-09-14-血常规.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "wbc",
+          "itemName": "白细胞",
+          "unit": "10^9/L",
+          "referenceLow": 3.5,
+          "referenceHigh": 9.5,
+          "value": 4.3,
+          "source": "test"
+        },
+        {
+          "itemCode": "neutrophil_abs",
+          "itemName": "中性粒细胞绝对值",
+          "unit": "10^9/L",
+          "referenceLow": 1.8,
+          "referenceHigh": 6.3,
+          "value": 2.4,
+          "source": "test"
+        },
+        {
+          "itemCode": "lymphocyte_abs",
+          "itemName": "淋巴细胞绝对值",
+          "unit": "10^9/L",
+          "referenceLow": 1.1,
+          "referenceHigh": 3.2,
+          "value": 1.4,
+          "source": "test"
+        },
+        {
+          "itemCode": "hemoglobin",
+          "itemName": "血红蛋白",
+          "unit": "g/L",
+          "referenceLow": 115,
+          "referenceHigh": 150,
+          "value": 110,
+          "source": "test"
+        },
+        {
+          "itemCode": "platelet",
+          "itemName": "血小板",
+          "unit": "10^9/L",
+          "referenceLow": 125,
+          "referenceHigh": 350,
+          "value": 195,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-09-14-tumor-marker",
+      "category": "tumor-marker",
+      "testDate": "2026-09-14",
+      "sourceFileName": "虚构-顾清和-2026-09-14-CA15-3.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "ca15_3",
+          "itemName": "糖类抗原153（CA15-3）",
+          "unit": "U/mL",
+          "referenceLow": 0,
+          "referenceHigh": 25,
+          "value": 80,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-10-22-blood-biochemistry",
+      "category": "blood-biochemistry",
+      "testDate": "2026-10-22",
+      "sourceFileName": "虚构-顾清和-2026-10-22-生化.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "alt",
+          "itemName": "丙氨酸氨基转移酶",
+          "unit": "U/L",
+          "referenceLow": 0,
+          "referenceHigh": 40,
+          "value": 31,
+          "source": "test"
+        },
+        {
+          "itemCode": "ast",
+          "itemName": "天门冬氨酸氨基转移酶",
+          "unit": "U/L",
+          "referenceLow": 0,
+          "referenceHigh": 40,
+          "value": 29,
+          "source": "test"
+        },
+        {
+          "itemCode": "albumin",
+          "itemName": "白蛋白",
+          "unit": "g/L",
+          "referenceLow": 40,
+          "referenceHigh": 55,
+          "value": 41,
+          "source": "test"
+        },
+        {
+          "itemCode": "total_bilirubin",
+          "itemName": "总胆红素",
+          "unit": "μmol/L",
+          "referenceLow": 3.4,
+          "referenceHigh": 20.5,
+          "value": 11,
+          "source": "test"
+        },
+        {
+          "itemCode": "creatinine",
+          "itemName": "肌酐",
+          "unit": "μmol/L",
+          "referenceLow": 41,
+          "referenceHigh": 73,
+          "value": 66,
+          "source": "test"
+        },
+        {
+          "itemCode": "calcium",
+          "itemName": "钙",
+          "unit": "mmol/L",
+          "referenceLow": 2.11,
+          "referenceHigh": 2.52,
+          "value": 2.28,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-10-22-blood-routine",
+      "category": "blood-routine",
+      "testDate": "2026-10-22",
+      "sourceFileName": "虚构-顾清和-2026-10-22-血常规.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "wbc",
+          "itemName": "白细胞",
+          "unit": "10^9/L",
+          "referenceLow": 3.5,
+          "referenceHigh": 9.5,
+          "value": 4,
+          "source": "test"
+        },
+        {
+          "itemCode": "neutrophil_abs",
+          "itemName": "中性粒细胞绝对值",
+          "unit": "10^9/L",
+          "referenceLow": 1.8,
+          "referenceHigh": 6.3,
+          "value": 2.1,
+          "source": "test"
+        },
+        {
+          "itemCode": "lymphocyte_abs",
+          "itemName": "淋巴细胞绝对值",
+          "unit": "10^9/L",
+          "referenceLow": 1.1,
+          "referenceHigh": 3.2,
+          "value": 1.4,
+          "source": "test"
+        },
+        {
+          "itemCode": "hemoglobin",
+          "itemName": "血红蛋白",
+          "unit": "g/L",
+          "referenceLow": 115,
+          "referenceHigh": 150,
+          "value": 112,
+          "source": "test"
+        },
+        {
+          "itemCode": "platelet",
+          "itemName": "血小板",
+          "unit": "10^9/L",
+          "referenceLow": 125,
+          "referenceHigh": 350,
+          "value": 186,
+          "source": "test"
+        }
+      ]
+    },
+    {
+      "id": "lab-2026-10-22-tumor-marker",
+      "category": "tumor-marker",
+      "testDate": "2026-10-22",
+      "sourceFileName": "虚构-顾清和-2026-10-22-CA15-3.pdf",
+      "reviewStatus": "confirmed",
+      "readings": [
+        {
+          "itemCode": "ca15_3",
+          "itemName": "糖类抗原153（CA15-3）",
+          "unit": "U/mL",
+          "referenceLow": 0,
+          "referenceHigh": 25,
+          "value": 71,
+          "source": "test"
+        }
+      ]
+    }
+  ],
+  "symptoms": [
+    {
+      "id": "symptom-line2-diarrhea",
+      "lineNumber": 2,
+      "occurredOn": "2025-06-10",
+      "resolvedOn": "2025-06-18",
+      "symptom": "腹泻",
+      "severity": "moderate",
+      "notes": "虚构患者自述比平时每日增加约3次，影响外出；联系门诊处理后缓解。这里的moderate为产品自评分，不是CTCAE分级。",
+      "medication": "按门诊医嘱处理；不生成自行用药建议"
+    },
+    {
+      "id": "symptom-line3-nausea",
+      "lineNumber": 3,
+      "occurredOn": "2026-02-04",
+      "resolvedOn": "2026-02-07",
+      "symptom": "恶心",
+      "severity": "mild",
+      "notes": "进食略减少，无呕吐；随后缓解。产品严重度，不是CTCAE分级。",
+      "medication": "门诊已记录止吐支持"
+    },
+    {
+      "id": "symptom-line4-hfs",
+      "lineNumber": 4,
+      "occurredOn": "2026-09-12",
+      "resolvedOn": null,
+      "symptom": "手足皮肤不适",
+      "severity": "mild",
+      "notes": "手掌轻微发红和干燥，无疼痛、破溃或日常活动受限；2026-10-22复诊时仍有轻微不适。",
+      "medication": "保湿护理；治疗调整由门诊决定"
+    }
+  ],
+  "followUpVisits": [
+    {
+      "visitedOn": "2026-07-22",
+      "nextVisitOn": "2026-08-03",
+      "location": "虚构乳腺肿瘤门诊",
+      "conclusion": "三线影像PD；肝出现新病灶，既有病灶增大。",
+      "nextPlan": "完成下一方案前安全评估，讨论口服化疗等选择。"
+    },
+    {
+      "visitedOn": "2026-09-16",
+      "nextVisitOn": "2026-10-22",
+      "location": "虚构乳腺肿瘤门诊",
+      "conclusion": "四线治疗中，轻微手足皮肤不适，无日常功能受限。",
+      "nextPlan": "记录症状变化；下次复诊结合影像、化验和耐受性评估。"
+    },
+    {
+      "visitedOn": "2026-10-22",
+      "nextVisitOn": "2026-11-03",
+      "location": "虚构乳腺肿瘤门诊",
+      "conclusion": "2026-10-20影像SD；ECOG 1；血红蛋白轻度偏低，肝肾功能可继续由门诊评估。",
+      "nextPlan": "2026-11-03复诊；按医嘱复查血常规和生化，复核手足症状及服药记录。未来安排尚未发生。"
+    }
+  ],
+  "provenance": {
+    "allEventsSynthetic": true,
+    "clinicalReviewer": "未由真实临床医师审签",
+    "recordReviewMeaning": "仅确认本演示数据之间一致，不等于真实诊疗结论",
+    "sourceFileNameMeaning": "化验批次文件名为合成报告标识，没有伪造上传成功或存储对象；汇总PDF另行生成。",
+    "referenceRanges": "虚构实验室示例值；真实产品沿用原报告范围和单位。"
+  }
+}
