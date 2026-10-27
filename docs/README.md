@@ -8,7 +8,7 @@
 | --- | --- |
 | 项目结构与前后端位置 | [项目说明](../README.md#项目结构) · [模块地图](../AGENTS.md) |
 | 本轮范围与验收缺口 | [核心范围](products/core-scope.md) · [17 项功能验收](products/saas-acceptance.md) |
-| 乳腺癌多线病例与信息需求 | [虚构参考病例](products/breast-cancer-demo.md) · [结构化合成数据](products/breast-cancer-demo.json) |
+| 乳腺癌多线病例与信息需求 | [虚构参考病例](products/breast-cancer-demo.md) · [结构化合成数据](../src/lib/demo-breast-cancer.json) |
 | 当前设计与连续实施 | [设计入口](../DESIGN.md) → [完整结构、六阶段与统一验收](design/INTEGRATION.md)；已整体授权本地改造，不推送、不发布；[此前阶段原文](design/archive/2026-10-24-pearl-product-migration/README.md) |
 | 品牌和名称 | [命名与定位](products/product-naming.md) |
 | 腾讯云迁移与国内上线准备 | [第一阶段盘点](products/tencent-cloud-phase-one.md) · [发布与回退操作单](operations/tencent-cloud-cutover.md) |

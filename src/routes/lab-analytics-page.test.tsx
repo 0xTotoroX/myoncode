@@ -75,6 +75,6 @@ describe('LabAnalyticsPage Demo route', () => {
     expect(markup).toContain('血常规')
     expect(markup).toContain('血生化')
     expect(markup).toContain('肿瘤标志物')
-    expect(markup).toContain('癌胚抗原')
+    expect(markup).toContain('糖类抗原153（CA15-3）')
   })
 })

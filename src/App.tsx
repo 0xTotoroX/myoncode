@@ -86,6 +86,14 @@ function AppContent() {
 
 function DemoRoutes() {
   const demo = useDemoSession()!
+  const location = useLocation()
+  const pathname = location.pathname.replace(/(\/(?:record|analytics)\/)(demo-early|demo-initial)(?=\/|$)/, `$1${DEMO_DEFAULT_PATIENT_ID}`)
+  const search = new URLSearchParams(location.search)
+  const retiredPatient = ['demo-early', 'demo-initial'].includes(search.get('patient') ?? '')
+  if (retiredPatient) search.set('patient', DEMO_DEFAULT_PATIENT_ID)
+  if (pathname !== location.pathname || retiredPatient) {
+    return <Navigate replace to={{ pathname, search: search.toString(), hash: location.hash }} />
+  }
   const identity = { userLabel: '演示账号', userIsAnonymous: true }
   return <ProductSession key={demo.state.resetVersion}><Suspense fallback={<AppBootScreen />}><Routes>
     <Route path="/record/demo" element={<Navigate replace to={`/demo/record/${DEMO_DEFAULT_PATIENT_ID}`} />} />

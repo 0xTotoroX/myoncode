@@ -13,7 +13,7 @@ describe('public demo source', () => {
     first.record.basicInfo!.name = 'Edited'
     const next = await loadDemoPatientRecord()
     expect(next.source).toBe('fixture')
-    expect(next.record.basicInfo?.name).toBe('示例患者丙')
+    expect(next.record.basicInfo?.name).toBe('向晴（虚构）')
     expect(next.record.id).toBe('demo-relapsed')
   })
 })

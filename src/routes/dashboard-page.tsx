@@ -13,6 +13,7 @@ import { ProductLayout } from '@/components/product/product-layout'
 import { PatientRecordList } from '@/components/record/patient-record-list'
 import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
 import { getDemoDashboard, useDemoSession, useProductPath } from '@/lib/demo-session'
+import { DEMO_AS_OF } from '@/lib/demo-fixtures'
 import { useOptionalAuth } from '@/lib/auth'
 import { loadPatientRecordSummaries, type PatientRecordCursor, type PatientRecordSummary } from '@/lib/records/patient-record-storage'
 import { useAsyncResource } from '@/lib/async-resource'
@@ -259,7 +260,7 @@ export function DemoDashboardContent() {
   const [params] = useSearchParams()
   const selectionHref = (id: string) => selectedPatientHref(id, params.get('select'))
   return <div className="mt-6 space-y-4">
-    <PatientRecordList locale={locale} isLoading={false} hasError={false} hasMore={false} onRetry={() => {}} onLoadMore={() => {}} emptyActionHref={productPath('/app')} records={demo.state.records.map((record) => ({ id: record.id!, name: record.basicInfo?.name ?? null, tumorType: record.basicInfo?.tumorType ?? null, updatedAt: '2026-10-01T08:00:00Z', recordHref: productPath(`/record/${record.id}`), analyticsHref: productPath(`/analytics/${record.id}`), intakeHref: productPath(`/add?patient=${record.id}`), overviewHref: productPath(selectionHref(record.id!)) }))} />
+    <PatientRecordList locale={locale} isLoading={false} hasError={false} hasMore={false} onRetry={() => {}} onLoadMore={() => {}} emptyActionHref={productPath('/app')} records={demo.state.records.map((record) => ({ id: record.id!, name: record.basicInfo?.name ?? null, tumorType: record.basicInfo?.tumorType ?? null, updatedAt: DEMO_AS_OF, recordHref: productPath(`/record/${record.id}`), analyticsHref: productPath(`/analytics/${record.id}`), intakeHref: productPath(`/add?patient=${record.id}`), overviewHref: productPath(selectionHref(record.id!)) }))} />
     <details className="py-5"><summary className="cursor-pointer text-[var(--muted)]">{locale === 'zh' ? '账号统计' : 'Account overview'}</summary><div className="mt-5 space-y-5"><DashboardSummary data={data} onRetry={() => {}} /><DashboardClinicalSections data={data} onRetry={() => {}} /></div></details>
   </div>
 }

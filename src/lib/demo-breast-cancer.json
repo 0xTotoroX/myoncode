@@ -57,7 +57,7 @@
   ],
   "productRecord": {
     "basicInfo": {
-      "name": "顾清和（虚构）",
+      "name": "向晴（虚构）",
       "gender": "女",
       "age": 61,
       "height": 160,
@@ -71,7 +71,7 @@
       "triggerDate": "2016-04-12",
       "treatment": "2016-04-26保乳手术及腋窝手术；肿瘤3.1 cm，淋巴结1/12阳性，切缘阴性。pT2 pN1a cM0，解剖IIB期。2016-05～11 AC→T辅助化疗；2016-12～2017-01放疗；2017-02～2022-02辅助来曲唑。以上为早期治疗，不计入转移后一至四线。",
       "immunohistochemistry": "2016-04左乳标本：浸润性癌非特殊型，2级；ER 95%、PR 70%、HER2 IHC 1+、Ki-67 20%。",
-      "geneticTest": "早期阶段未做分子检测。2025年检测结果归入相应复发治疗阶段。"
+      "geneticTest": "早期阶段未做分子检测。复发后的检测结果归入相应治疗阶段。"
     },
     "treatmentLines": [
       {
@@ -105,7 +105,7 @@
         "regimen": "卡培他滨单药"
       }
     ],
-    "clinicalNotes": "完全虚构的乳腺癌参考病例，资料截至2026-10-27。治疗顺序仅展示条件匹配的个体路径，不是处方。\n\n顾清和，1965-04-18生，退休图书管理员；2015年自然绝经。丈夫陪诊，女儿协助整理资料。ECOG 1（2026-10-22），希望维持散步和家庭生活。身高160 cm，体重58 kg。\n\n2024-03复发，肝与T8/左髂骨转移；无器官衰竭、病理骨折或脊髓压迫。脑MRI未做，无症状不等于已排除脑转移。高血压控制稳定，无糖尿病/间质性肺病/心衰病史；青霉素曾致皮疹。\n\n一线：肝靶病灶总径52→32 mm，PR；2025-05增至51 mm，影像PD后换线。二线：53→36 mm，PR；2026-01增至64 mm，PD。三线：66→44 mm，PR；2026-07增至88 mm并出现新肝S2病灶，PD。四线：2026-10总径88→79 mm，无新增病灶，SD，当前继续门诊评估。\n\n二线开始前空腹血糖5.3 mmol/L、HbA1c 5.6%；治疗期最高空腹血糖6.8 mmol/L，随访监测。三线前LVEF 63%，2026-06为61%；期间未出现合成病例中所记录的ILD。初始瑞波西利前QTcF 414 ms。\n\n骨改良治疗、牙科评估及营养支持与全身治疗并行；不另算一线。剂量、周期及减量未纳入此参考病例，不可据此生成用药计划。\n\n当前轻度手足皮肤不适，未影响日常活动；2026-10-22复诊已记录，2026-11-03是未来复诊计划。CA15-3仍升高，仅供趋势观察，疗效以影像及临床评估为准。"
+    "clinicalNotes": "完全虚构的乳腺癌参考病例，资料截至2026-10-27。治疗顺序仅展示条件匹配的个体路径，不是处方。\n\n向晴，1965-04-18生，退休图书管理员；2015年自然绝经。丈夫陪诊，女儿协助整理资料。ECOG 1（2026-10-22），希望维持散步和家庭生活。身高160 cm，体重58 kg。\n\n2024-03复发，肝与T8/左髂骨转移；无器官衰竭、病理骨折或脊髓压迫。脑MRI未做，无症状不等于已排除脑转移。高血压控制稳定，无糖尿病/间质性肺病/心衰病史；青霉素曾致皮疹。\n\n一线：肝靶病灶总径52→32 mm，PR；2025-05增至51 mm，影像PD后换线。二线：53→36 mm，PR；2026-01增至64 mm，PD。三线：66→44 mm，PR；2026-07增至88 mm并出现新肝S2病灶，PD。四线：2026-10总径88→79 mm，无新增病灶，SD，当前继续门诊评估。\n\n二线开始前空腹血糖5.3 mmol/L、HbA1c 5.6%；治疗期最高空腹血糖6.8 mmol/L，随访监测。三线前LVEF 63%，2026-06为61%；期间未出现合成病例中所记录的ILD。初始瑞波西利前QTcF 414 ms。\n\n骨改良治疗、牙科评估及营养支持与全身治疗并行；不另算一线。剂量、周期及减量未纳入此参考病例，不可据此生成用药计划。\n\n当前轻度手足皮肤不适，未影响日常活动；2026-10-22复诊已记录，2026-11-03是未来复诊计划。CA15-3仍升高，仅供趋势观察，疗效以影像及临床评估为准。"
   },
   "clinicalContext": {
     "dateOfBirth": "1965-04-18",
@@ -835,7 +835,7 @@
       "id": "lab-2024-03-08-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2024-03-08",
-      "sourceFileName": "虚构-顾清和-2024-03-08-CA15-3.pdf",
+      "sourceFileName": "虚构-向晴-2024-03-08-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -853,7 +853,7 @@
       "id": "lab-2025-05-28-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2025-05-28",
-      "sourceFileName": "虚构-顾清和-2025-05-28-CA15-3.pdf",
+      "sourceFileName": "虚构-向晴-2025-05-28-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -871,7 +871,7 @@
       "id": "lab-2026-01-26-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-01-26",
-      "sourceFileName": "虚构-顾清和-2026-01-26-CA15-3.pdf",
+      "sourceFileName": "虚构-向晴-2026-01-26-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -889,7 +889,7 @@
       "id": "lab-2026-04-15-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-04-15",
-      "sourceFileName": "虚构-顾清和-2026-04-15-CA15-3.pdf",
+      "sourceFileName": "虚构-向晴-2026-04-15-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -907,7 +907,7 @@
       "id": "lab-2026-07-15-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-07-15",
-      "sourceFileName": "虚构-顾清和-2026-07-15-CA15-3.pdf",
+      "sourceFileName": "虚构-向晴-2026-07-15-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -925,7 +925,7 @@
       "id": "lab-2026-08-03-blood-biochemistry",
       "category": "blood-biochemistry",
       "testDate": "2026-08-03",
-      "sourceFileName": "虚构-顾清和-2026-08-03-生化.pdf",
+      "sourceFileName": "虚构-向晴-2026-08-03-生化.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -988,7 +988,7 @@
       "id": "lab-2026-08-03-blood-routine",
       "category": "blood-routine",
       "testDate": "2026-08-03",
-      "sourceFileName": "虚构-顾清和-2026-08-03-血常规.pdf",
+      "sourceFileName": "虚构-向晴-2026-08-03-血常规.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1042,7 +1042,7 @@
       "id": "lab-2026-08-03-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-08-03",
-      "sourceFileName": "虚构-顾清和-2026-08-03-CA15-3.pdf",
+      "sourceFileName": "虚构-向晴-2026-08-03-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1060,7 +1060,7 @@
       "id": "lab-2026-09-14-blood-biochemistry",
       "category": "blood-biochemistry",
       "testDate": "2026-09-14",
-      "sourceFileName": "虚构-顾清和-2026-09-14-生化.pdf",
+      "sourceFileName": "虚构-向晴-2026-09-14-生化.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1123,7 +1123,7 @@
       "id": "lab-2026-09-14-blood-routine",
       "category": "blood-routine",
       "testDate": "2026-09-14",
-      "sourceFileName": "虚构-顾清和-2026-09-14-血常规.pdf",
+      "sourceFileName": "虚构-向晴-2026-09-14-血常规.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1177,7 +1177,7 @@
       "id": "lab-2026-09-14-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-09-14",
-      "sourceFileName": "虚构-顾清和-2026-09-14-CA15-3.pdf",
+      "sourceFileName": "虚构-向晴-2026-09-14-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1195,7 +1195,7 @@
       "id": "lab-2026-10-22-blood-biochemistry",
       "category": "blood-biochemistry",
       "testDate": "2026-10-22",
-      "sourceFileName": "虚构-顾清和-2026-10-22-生化.pdf",
+      "sourceFileName": "虚构-向晴-2026-10-22-生化.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1258,7 +1258,7 @@
       "id": "lab-2026-10-22-blood-routine",
       "category": "blood-routine",
       "testDate": "2026-10-22",
-      "sourceFileName": "虚构-顾清和-2026-10-22-血常规.pdf",
+      "sourceFileName": "虚构-向晴-2026-10-22-血常规.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {
@@ -1312,7 +1312,7 @@
       "id": "lab-2026-10-22-tumor-marker",
       "category": "tumor-marker",
       "testDate": "2026-10-22",
-      "sourceFileName": "虚构-顾清和-2026-10-22-CA15-3.pdf",
+      "sourceFileName": "虚构-向晴-2026-10-22-CA15-3.pdf",
       "reviewStatus": "confirmed",
       "readings": [
         {

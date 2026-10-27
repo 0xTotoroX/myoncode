@@ -75,7 +75,7 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Pearl / React Aria + Supabase A
 - 认证以 Supabase Auth 为唯一真实会话来源。新访客入口复用 /demo/home，不创建匿名账户；旧匿名 uid、会话和病历保留。邮箱确认/重发/找回、真实 SMTP 待办及手机/微信接入见[认证手册](docs/operations/authentication.md)，本地验收不代表已部署。字段编辑按病历/账号排队；主题/语言切换不重建编辑队列；工作台模型动作互斥并丢弃迟到的跨账号结果。
 - 模型/OCR 经 Edge Function；系统密钥仅在服务端，用户密钥通过加密 llm_provider_settings 保存。consume_usage 串行校验分钟/滚动月额度，拒绝 429、故障 503，获准的失败尝试仍计数；客户端不能调用 unchecked record_usage。套餐/支付配置单独验收。
 - 当前主导航为 /home 总览、/record/:id 病历、/record/:id/treatment 治疗、/analytics/:id 指标、/record/:id/follow-up 随访；/add 为独立添加操作；/patients 保存全量病历与统计，/models 管理目录与 BYOK。/app、/dashboard 和旧 Demo 深链接兼容。会话草稿跨页保留但不跨刷新；返回添加时检查同患者最新版本，未提交字段、失败编辑和账号/模式切换受退出护栏保护。
-- /demo 仅使用完全虚构资料和跨页内存状态，不挂 AuthProvider、不初始化 Supabase、不读真实偏好/密钥、不调用 OCR/LLM/支付/注销；刷新/重置恢复。演示固定内容要标注；进入/退出完整导航，内部导航保留会话；入口位置由新设计决定，不能把演示当作真实用户数据。
+- /demo 起始只保留“向晴（虚构）”乳腺癌患者，病例唯一源为 src/lib/demo-breast-cancer.json，与本机隔离预览共用；只使用完全虚构资料和跨页内存状态，不挂 AuthProvider、不初始化 Supabase、不读真实偏好/密钥、不调用 OCR/LLM/支付/注销；刷新/重置恢复。演示固定内容要标注；进入/退出完整导航，内部导航保留会话；入口位置由新设计决定，不能把演示当作真实用户数据。
 - 隐私门控与 /privacy 共用 src/lib/privacy.ts。错误上报仅发送诊断字段白名单，不发送路由凭据、表单/患者正文；未配置时 no-op。
 - PWA 缓存静态壳与本地字体，不缓存患者/API 私有响应及带 auth code/share capability/record id 的导航响应 URL。构建更新等待旧标签关闭；不要未经验证移除 SHA 摘要、CSP hash、能力码 hash 或相关完整性机制。
 - 原生壳复用 dist，不复制患者数据真相；分享地址、认证深链、文件导出须分别实机验收。Web 登录尚无微信入口（仅保留服务端适配预研）；小程序需独立实现，不能直接把网页当小程序。

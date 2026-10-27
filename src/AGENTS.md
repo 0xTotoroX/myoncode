@@ -3,7 +3,7 @@
 
 成员清单
 design-system/: 唯一 Pearl 变量、公共控件和布局源码；正式与两个 Demo 通过 index.ts 消费。
-App.tsx: React Router data router 与公开/账户路由边界；Demo 使用独立内存会话和不持久化偏好，真实页面挂载 AuthProvider/PrivacyGate，登录后默认 /home，所有页面复用 lazy 组件与错误护栏。
+App.tsx: React Router data router 与公开/账户路由边界；Demo 使用独立内存会话和不持久化偏好，旧 early/initial 演示链接转到同一乳腺癌参考病例；真实页面挂载 AuthProvider/PrivacyGate，登录后默认 /home，所有页面复用 lazy 组件与错误护栏。
 App.test.ts: App 路由、认证、隐私与共享 Provider 装配的合同回归。
 main.tsx: React 挂载入口，加载 @fontsource 自托管英文 UI/mono 字体 CSS，把 App 渲染到 DOM，并在生产安全上下文注册 PWA service worker
 index.css: Tailwind/Pearl 静态样式装配、基础重置、焦点与 CSP 兼容的导出副本布局；主题变量集中在 design-system/tokens.css

@@ -4,7 +4,7 @@
  * [POS]: workspace 的提取流程；稳定创建 ID、保留失败草稿并隔离失效请求。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部，并同步本目录 AGENTS.md。
  */
-import { createDemoExtraction } from '@/lib/demo-fixtures'
+import { createDemoExtraction, DEMO_DEFAULT_PATIENT_ID } from '@/lib/demo-fixtures'
 import { copy, getCopy } from '@/lib/copy'
 import { mergePatientRecord, extractPatientRecord, getExtractionFailureMessage, getMissingCriticalFields } from '@/lib/extraction'
 import { getOnlineRequiredMessage, isOnlineRequiredError } from '@/lib/network-status'
@@ -28,6 +28,10 @@ export async function runInitialExtraction(context: WorkspaceActionContext, inpu
 
   const operation = Symbol()
   operationRef.current = operation
+  // 固定演示始终补充同一患者，使用当前会话快照，保留已核对的修改。
+  if (demoSession && !sourceTarget) {
+    sourceTarget = structuredClone(demoSession.getState().records.find(record => record.id === DEMO_DEFAULT_PATIENT_ID) ?? createDemoExtraction())
+  }
   createRequestIdRef.current = crypto.randomUUID()
   generationRef.current += 1
   setState((current) => ({
@@ -107,7 +111,7 @@ export async function runFollowUpExtraction(context: WorkspaceActionContext, ans
   }))
 
   try {
-    const nextRecord = demoSession ? { ...previousRecord, basicInfo: { ...previousRecord.basicInfo, stage: 'II 期（固定示例）' } } : await extractPatientRecord(answer, previousRecord)
+    const nextRecord = demoSession ? { ...previousRecord, basicInfo: { ...previousRecord.basicInfo, stage: previousRecord.basicInfo?.stage ?? createDemoExtraction().basicInfo?.stage } } : await extractPatientRecord(answer, previousRecord)
     if (operationRef.current !== operation) return
 
     const remainingMissing = getMissingCriticalFields(nextRecord)

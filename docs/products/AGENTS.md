@@ -8,7 +8,7 @@ saas-acceptance.md: 十部分用户任务书、17项功能去向、分支整合�
 product-naming.md: 已确认的知见 / MyOncode、全程管理定位、历史域名实查与待核验/待迁移边界。
 core-scope.md: 核心用户需求、保留/移除/延后范围、组件复用与轻量验收工作流。
 breast-cancer-demo.md: 2026 年指南核对、HR 阳性/HER2 低表达虚构四线病例、信息需求及现有字段缺口；不作为处方或已实现功能。
-breast-cancer-demo.json: 上述病例的合成数据源，含当前 PatientRecord 投影和扩展临床背景；仅供本机隔离演示。
+病例数据唯一源位于 ../../src/lib/demo-breast-cancer.json，公开 Demo 和隔离预览共用；文档只维护依据与缺口。
 prd-implementation-status.md: 历史 PRD 对应的已实现/部分/未实现盘点及入口；当前完整产品验收与服务缺口先读 saas-acceptance.md，Demo 只用本地虚构资料。
 product-priority-roadmap.md: 产品里程碑与后续排序，区分 Web/PWA、Capacitor 壳和独立小程序；历史阶段不替代当前验收清单。
 archive/: 历史 PRD、spec 与 Goal 草案；旧设计系统和 Stitch 映射已移至 ../design/archive/product-reference/，历史快照不作为当前实现真相源

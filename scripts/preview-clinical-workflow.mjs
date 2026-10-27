@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Node 22、Docker、Supabase CLI、当前迁移/函数；可选仓库外的私有 provider 配置。
- * [OUTPUT]: 本机完整前后端、两个合成账户和镜像版本/私有夹具；Auth/REST 对齐 Compose，不导入线上数据。
+ * [OUTPUT]: 本机完整前后端、一位同源乳腺癌患者、两个合成账户和镜像版本/私有夹具；不导入线上数据。
  * [POS]: 正式发布前主流程复验入口，补充邮箱专项检查；模型请求使用实际配置的供应商。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
@@ -13,6 +13,7 @@ import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs, parseEnv } from 'node:util'
 import { createClient } from '@supabase/supabase-js'
+import { seedPreviewPatient } from './seed-preview-patient.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const { values } = parseArgs({ options: { 'provider-env': { type: 'string' } } })
@@ -135,6 +136,7 @@ policy = "per_worker"
     accounts.push({ role, email, password, id: data.user.id })
   }
   const providerFile = path.join(workdir, 'functions.env')
+  const patientId = await seedPreviewPatient({ api, anonKey: config.ANON_KEY, account: accounts.find(account => account.role === 'owner') })
   await writeFile(providerFile, Object.entries({ ...providers, LLM_PROVIDER_SETTINGS_ENCRYPTION_KEY: randomBytes(32).toString('hex') }).map(([key, value]) => `${key}=${JSON.stringify(value)}`).join('\n'), { mode: 0o600 })
   const functions = spawn('supabase', ['functions', 'serve', '--workdir', workdir, '--env-file', providerFile], { env: cleanEnv, stdio: ['ignore', 'ignore', 'pipe'] })
   children.push(functions)
@@ -147,7 +149,7 @@ policy = "per_worker"
   vite.stderr.on('data', data => console.error(scrub(data)))
   await ready(`${site}/login`, 200, vite)
   const fixture = path.join(workdir, 'fixture.json')
-  await writeFile(fixture, JSON.stringify({ projectId, site, api, anonKey: config.ANON_KEY, serviceRoleKey: config.SERVICE_ROLE_KEY, accounts, runtimeImages, providerConfigured: Boolean(providers.DEEPSEEK_API_KEY) }, null, 2), { mode: 0o600 })
+  await writeFile(fixture, JSON.stringify({ projectId, site, api, patientId, anonKey: config.ANON_KEY, serviceRoleKey: config.SERVICE_ROLE_KEY, accounts, runtimeImages, providerConfigured: Boolean(providers.DEEPSEEK_API_KEY) }, null, 2), { mode: 0o600 })
   console.log(`READY ${site}/login\nPrivate synthetic fixture: ${fixture}\nReal provider: ${Boolean(providers.DEEPSEEK_API_KEY)}. No external email. Stop this process to remove only this test project.`)
   try { await delay(2 * 60 * 60 * 1000, undefined, { signal: interrupted.signal }) } catch (error) { if (!interrupted.signal.aborted) throw error }
 } catch (error) {

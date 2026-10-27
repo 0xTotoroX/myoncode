@@ -50,6 +50,9 @@ describe('public demo isolation', () => {
       expect(writePreference).not.toHaveBeenCalled()
       expect(removePreference).not.toHaveBeenCalled()
       if (path === '/demo') expect(window.location.pathname).toBe('/demo/home')
+      if (/demo-early|demo-initial/.test(path)) {
+        await waitFor(() => expect(`${window.location.pathname}${window.location.search}`).not.toMatch(/demo-early|demo-initial/))
+      }
       expect(window.localStorage.getItem('firefly-theme')).toBe('light')
       expect(window.localStorage.getItem('firefly-locale')).toBe('en')
       expect(screen.queryByText('REAL_PRIVATE_SYMPTOM')).toBeNull()
@@ -77,7 +80,7 @@ describe('public demo isolation', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('adds a Demo patient to the list only after explicit confirmation and keeps its upload context', async () => {
+  it('reviews the same breast cancer patient without creating another sample', async () => {
     const readPreference = vi.spyOn(window.localStorage, 'getItem')
     const writePreference = vi.spyOn(window.localStorage, 'setItem')
     openDemo('/demo/app')
@@ -87,14 +90,14 @@ describe('public demo isolation', () => {
     expect(screen.queryByRole('link', { name: /打开病历详情/ })).toBeNull()
     fireEvent.click(within(screen.getByRole('navigation', { name: '主要导航' })).getByRole('link', { name: '病历' }))
     await screen.findByRole('heading', { name: '我的病历' })
-    expect(screen.queryByText('示例患者丁')).toBeNull()
+    expect(screen.getAllByRole('link', { name: '向晴（虚构）' })).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: '添加资料' }))
     fireEvent.click(await screen.findByRole('button', { name: '继续未完成的整理' }))
     // The same unsaved draft survives navigation; there is no second model call.
     fireEvent.click(await screen.findByRole('button', { name: '确认并保存病历' }))
-    await screen.findByRole('heading', { name: '示例患者丁', level: 1 })
+    await screen.findByRole('heading', { name: '向晴（虚构）', level: 1 })
     const recordHref = window.location.pathname
-    expect(recordHref).toMatch(/^\/demo\/record\/demo-patient-/)
+    expect(recordHref).toBe('/demo/record/demo-relapsed')
     expect(screen.queryByRole('button', { name: '确认并保存病历' })).toBeNull()
     fireEvent.click(screen.getAllByRole('link', { name: '指标' })[0])
     const uploadLink = await screen.findByRole('link', { name: '上传化验报告' })
@@ -104,7 +107,7 @@ describe('public demo isolation', () => {
     await userEvent.click(screen.getByLabelText('账号菜单'))
     fireEvent.click(screen.getByRole('link', { name: '全部病历' }))
     await screen.findByRole('heading', { name: '我的病历' })
-    expect(screen.getAllByRole('link', { name: '示例患者丁' })).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: '向晴（虚构）' })).toHaveLength(1)
     expect(readPreference).not.toHaveBeenCalled()
     expect(writePreference).not.toHaveBeenCalled()
     expect(getSupabaseClient).not.toHaveBeenCalled()
@@ -125,7 +128,7 @@ describe('public demo isolation', () => {
   it('shows an unavailable state for an unknown patient rather than another fixture', async () => {
     openDemo('/demo/record/unknown')
     expect(await screen.findByRole('heading', { name: '没有找到这份演示病历' })).toBeTruthy()
-    expect(screen.queryByText('示例患者丙')).toBeNull()
+    expect(screen.queryByText('向晴（虚构）')).toBeNull()
     expect(getSupabaseClient).not.toHaveBeenCalled()
   })
 })
