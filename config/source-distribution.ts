@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Git公开源码清单与工作区删除、项目许可/锁文件、已安装运行依赖、Node文件/摘要API及系统tar。
- * [OUTPUT]: 构建时生成精确源码快照、运行依赖源文件/通知、版本清单、托管限额内的源码分卷及无需登录的源码许可页。
+ * [OUTPUT]: 构建精确源码快照（含认证邮件模板）、运行依赖/通知、版本清单、源码分卷及公开许可页。
  * [POS]: config的本地分发装配，不读取.env、凭据、运行数据或历史私密资料，不发布文件。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
@@ -24,6 +24,7 @@ const rootFiles = new Set([
   'index.html', 'tsconfig.json', 'eslint.config.js', 'capacitor.config.ts',
   'wrangler.jsonc', 'edgeone.json', '.gitignore', '.env.local.example', '.dev.vars.example', 'supabase/config.toml',
   'ops/self-hosted/.env.example',
+  'ops/self-hosted/email/confirmation.html', 'ops/self-hosted/email/recovery.html',
 ])
 const sourceRoots = ['src/', 'config/', 'scripts/', 'public/', 'LICENSES/', 'mobile/', 'supabase/functions/', 'supabase/migrations/', 'supabase/tests/', 'functions/']
 const buildDocs = new Set(['docs/architecture/data-model.md', 'docs/architecture/repository-context.md', 'docs/operations/supabase-self-hosted.md', 'docs/operations/capacitor-mobile-shell.md'])

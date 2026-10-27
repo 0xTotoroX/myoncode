@@ -63,3 +63,9 @@
 早期候选比较保存在[原依赖评审归档](../../../myoncode-interactive-demo/archive/2026-10-24-before-consolidation/myoncode-interactive-demo/DEPENDENCIES.md)。归档保留原文，当前采用方案以本文为准。
 
 正式检查：`npm run check:design` 校验全部 src 的实际导入与依赖职责；`npm run test:design-policy` 验证 provider 替换、未启用候选、层级、重复登记和宿主隔离。两 Demo 的 check 额外校验共享源码、依赖去重和历史摘要。登记、源码和锁文件同批修改；按需项不预装。
+
+## 2026-10-27安全维护记录
+
+仅更新四个根因包：fast-uri 3.1.9、happy-dom 21.0.4、serialize-javascript 7.1.4；xcode 3.0.1下的uuid定向覆盖为11.1.1。前三者按直接依赖或原有传递范围更新；happy-dom 20.x未有对应修复，21默认关闭CSS/iframe外部资源加载，现有DOM回归已复验。uuid保留CommonJS与v4能力，现有PBX解析/UUID生成通过；当xcode上游修复其版本范围并通过同样检查后移除覆盖，不全局固定uuid，不采用audit给出的Capacitor降级。React18、Router7、Vitest/coverage5、ESLint10、Capacitor8.5.2保持。
+
+全量与生产audit均零已知漏洞，是本次registry返回结果，不能解释为永久无风险。完整回归、设计边界和实际流程证据见[发布前清单](../operations/release-checklist.md)。此次不新增UI库，不改变设计语言或按需候选。

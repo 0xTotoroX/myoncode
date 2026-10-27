@@ -1,15 +1,15 @@
 <!--
-[INPUT]: 依赖 README、docs/operations/supabase/README.md、当前 MVP 导出链路与 OpenSpec 11.4 / 11.5 要求。
-[OUTPUT]: 提供 Firefly-Isle 上线前浏览器导出验收与 Supabase 安全/可用性复核清单。
-[POS]: docs/operations 的发布检查 runbook，给 Commit 11 和正式发布前手动复核使用。
+[INPUT]: 当前认证/自托管手册、Pearl 接入证据、依赖与隔离主流程验证。
+[OUTPUT]: 正式接入准备、可重复的虚构病例验收、依赖收尾及独立上线门槛。
+[POS]: docs/operations 的当前发布前清单；历史 MVP 证据保留在后半部分。
 [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
 -->
 
 # MyOncode 发布前检查清单
 
-## 当前入口（2026-10-24）
+## 当前入口（2026-10-27）
 
-当前仓库是 `Documents/Projects/myoncode`。本轮只完成本地 Web 迁移和 CI/CD 配置，不执行发布。设计与实际证据见 [INTEGRATION](../design/INTEGRATION.md)；腾讯云目标、后端版本、域名和回滚按 [当前上线操作单](tencent-cloud-cutover.md)与 [自托管手册](supabase-self-hosted.md)核对。
+当前仓库是 `Documents/Projects/myoncode`。用户授权连续完成正式接入准备、虚构病例全流程及依赖/验收收尾；不修改线上配置、不推送、不发布。手机号与微信暂停。Pearl 配色、材质和 Dock 不变；设计阶段见 [INTEGRATION](../design/INTEGRATION.md)，认证协议和配置只维护在[认证手册](authentication.md)。
 
 - Node.js 22 + 锁文件；按变更运行增量检查，跨模块/依赖/构建变更运行完整类型、lint、测试和 `npm run build:edgeone`。纯文档不重复产品全测。
 - 发布形态的构建同时生成当前源快照、许可与静态壳；构建时不要并行改源码。构建通过不代表外部服务或发布已验收。
@@ -19,6 +19,56 @@
 - PR 运行完整测试，main/manual 运行 coverage；隔离 PostgreSQL 行为检查保留。取消过时 CI，移除同一次 PR 的分支 push 重复触发。现有数据库合同不能因减少测试负担而跳过。
 - CD 串行执行；部署 SHA 必须是 main 的祖先，并由 `config/verify-deploy-ci.ts` 证实同一 SHA 的可信 main CI 与 validate job 成功。缺失、失败、跳过、尚未完成或 API 查询失败均停止；不借用其他提交的 CI。
 - tag、push、GitHub Release、生产部署和本机安装分别依授权执行；本轮均未执行。不因本地测试通过而修改外部 Secret 或自动发布。
+
+## 本轮结果与证据
+
+本轮三项本地工作已完成。证据集中在 Git 忽略的 `output/readiness-20261027/`；真实凭据留在仓库外，报告不保存密码、一次性链接或会话 token。公开源码清单和服务器只读核对不是部署操作。
+
+| 范围 | 本轮结果 | 证据与边界 |
+| --- | --- | --- |
+| 正式接入准备 | 已补内部邮件模板服务、Auth 健康依赖、腾讯发信示例、精确回跳、链接期限和限流；准备协调发布/回滚步骤 | Compose 静态校验及 Auth 容器取回两个模板逐字一致；宿主未开放新端口。上海 `.env`、服务和数据均未修改 |
+| 目标版本复验 | 独立预览按 Compose 固定 Auth2.196.0 / PostgREST14.17；密码登录、事务读写、重复保存不新增、跨账户读写阻断及匿名权限拒绝通过 | `target-runtime-smoke.json`；未再次调用真实模型，不冒充完整流程在目标全部镜像重跑 |
+| 邮箱与旧匿名 | 目标 Auth 2.196.0 九项隔离检查通过；新增匿名被拒绝，旧匿名刷新后仍能读原虚构病历 | `output/auth-email/report.json`；10月26日真实 Gmail 的 `real-smtp-report.json` 单独保留，未重复发信 |
+| 输入与核对 | 同一两页 PDF/图片经实际 DeepSeek OCR、文字提取；核对前零病历；姓名人工修改后保存 | `fictional-case-two-page.pdf`、`browser-network.json`；完全虚构，不上传真实患者资料 |
+| 失败恢复与保存 | 模拟断网，草稿和人工修改保留；恢复后重试只生成一份病历，刷新可读 | `mobile-save-offline.jpg`、`mobile-record.jpg`、`workflow-api-report.json` |
+| 病历与管理 | 三视图；WBC 3.8 与 CEA 6.8 的日期/单位/范围；两阶段治疗；乏力关联第二线；11月3日复查进入总览 | 最终1患者、2治疗线、2读数、2来源批次、1症状、1随访；原生日期分段键盘输入已实际验证 |
+| 导出 | 320px 页面能打开预览；实际下载 PDF 与 PNG；PDF 两页逐页查看无截断，人工修改和两条指标一致 | `exported-fictional-record.pdf`、`.png`、`export-page-1.png`、`export-page-2.png`；截图不替代下载 |
+| 权限与分享 | 六类表跨账户/未登录不能直接读取，跨账户写入拒绝；无登录分享可读，撤销后拒绝；过期 RPC 不返回病历 | `workflow-api-report.json`，真实浏览器显示撤销提示；能力码未作为公开交付物 |
+| 手机与主题 | 390px 主流程、320px 病历/导出；1440px 双主题；总览无 AI 栏，Dock 保持 | `mobile-dashboard-light.jpg`、`desktop-dashboard-{light,dark}.jpg`；当前为浏览器视口模拟，不等同 iPhone/Safari/PWA 真机 |
+| 数据库与恢复 | PostgreSQL 17.6 上19份迁移、七组 SQL 及并发检查通过；同一虚构库备份恢复后七类计数一致，临时恢复库清零 | `database.log`、`restore-report.json`；本机恢复不等于异机灾备 |
+| 发布形态构建 | `npm run build:edgeone` 通过；514份项目源文件、4卷源码的摘要全部一致，两邮件模板已收录；许可、PWA、EdgeOne路由产物齐全，所有文件小于25 MiB | `build-final.log`、`build-artifacts-report.json`；当前是未提交时的本地快照，不是待发布的干净SHA产物。既有导出chunk超过500 kB提示保留，不等于构建失败或已测得运行缓慢 |
+| 依赖与自动回归 | 全量/生产 audit 均零已知漏洞；113文件/802测试、应用/函数类型、lint、264文件 Pearl 边界、5项依赖规则通过；xcode/uuid CJS 和现有 PBX 解析通过 | `audit-*-final.json`、`tests-final.log`、`types.log`、`lint-final.log`。首次并行检查误扫临时副本及一项超时已排除/复验，不计作通过 |
+
+依赖采用最小更新：fast-uri 3.1.9、happy-dom 21.0.4、serialize-javascript 7.1.4；仅 xcode 3.0.1 下的 uuid 定向覆盖为11.1.1。保留 React18、Router7、Vitest/coverage5、ESLint10、Capacitor8.5.2。选择理由与后续移除覆盖条件见[依赖规则](../design/DEPENDENCIES.md)。另外修复源码包遗漏确认/恢复邮件 HTML 的问题，两份模板归档字节及无 Git 再构建回归通过（`source-distribution-final.log`），公开白名单继续排除凭据和验收病历。
+
+完整主流程首次运行版本为 Auth2.195.0、PostgREST16.1、PostgreSQL17.6.1.159、Edge Runtime1.74.3。目标 Auth2.196.0 邮箱/旧匿名另行通过；复验脚本现从 Compose 固定 Auth/PostgREST 版本，并记录实际镜像；已实际冷启动并完成上述 API 复验。目标 Edge1.76.2 和 PostgreSQL17.6.1.136 的完整在线运行仍留给获准发布窗口；不把组件相同、schema相同或新脚本存在写成整个线上链路已验。
+
+## 重新跑同一主流程
+
+```sh
+# Node 22、Docker、Supabase CLI；端口5192、55530—55534保持空闲
+node scripts/preview-clinical-workflow.mjs
+# 需要真实模型时，显式读取仓库外0600配置；脚本仅接受 DeepSeek 所需字段
+node scripts/preview-clinical-workflow.mjs --provider-env /absolute/private/provider.env
+```
+
+入口只连接本机隔离后端，生成两个虚构邮箱账户；终端给出私有夹具路径，账号不写入文档。未配置 provider 时模型应明确失败，不能把它当成功演示。使用两页虚构报告：上传 → 查看每页及识别文字 → 提取 → 手工改姓名 → 确认前查零写入 → 断网保存 → 恢复重试 → 刷新读回 → 分别审核血常规/标志物 → 病历三视图 → 随访/症状 → PDF/PNG → 无登录分享/撤销 → 第二账户隔离。日期使用浏览器日历或真实分段键盘事件，不能仅改 DOM 的 value 后声称已提交。
+
+关闭进程只清理本轮 `myoncode-workflow-*` 项目，不用 `stop --all`。临时工作目录和输出排除 lint/Vitest；预览忽略这两目录的 HMR，避免保存验收 HTML 时刷新正在核对的页面。外部 provider 配置由调用方保管；本轮从服务器读取的临时副本在收尾删除，原发信私有文件保留。
+
+备份恢复默认目标仍为 `firefly-db`，**正式库执行必须另有授权**。本机可通过 `RESTORE_DB_CONTAINER` 和 `RESTORE_DB_USER=supabase_admin` 指向本轮隔离库，再运行 `ops/self-hosted/check-restore.sh <synthetic.dump>`；可传 `RESTORE_EXPECTED_COUNTS` 对比备份时七类计数。必须使用有权恢复角色默认权限的账号；普通 `postgres` 在 Supabase 镜像不一定是超级用户。脚本只删除本次成功创建的临时库，失败也清理，不覆盖原库。
+
+## 上海只读现状与未来启用顺序
+
+- 公网对应源码修订仍为 `172f5c6`；当前本地改造尚未发布。上海 Auth2.196.0、PostgREST14.17、PostgreSQL17.6.1.136、Edge1.76.2 健康；SMTP 和自定义邮件模板未配置。匿名/手机 provider 原开关未动。
+- 已核对9个关键 RPC 的定义摘要、13类表 RLS 及开关，与本机迁移结果一致；10个已部署函数源文件与仓库同名文件摘要一致。这不是完整权限/所有服务的上线验收。
+- 服务器未维护 `supabase_migrations.schema_migrations` 账本，存在手工执行历史；不可用空账本推断19份迁移全部未执行，更不可直接全量 `db push`。后续按实际合同逐条核对差异再登记。
+- 最新备份集 `20261026T201901Z` 的数据库、角色、runtime 校验全部通过，定时任务正常。当前没有新的异机恢复证据。
+- `api.myoncode.com` 从上海向公共 DNS 查询返回 NXDOMAIN，仍使用已验的 HTTPS IP API；本机代理返回的198.18地址不是公网解析证据。正式 API 域名的 DNS/证书/回跳切换尚未执行。
+
+将来获准上线时：冻结并记录准确SHA及备份 → 精确SHA的可信CI通过 → 核对后端合同和模板服务 → 先发布兼容两种邮件链接的前端 → 仅应用核对后的 SMTP/模板/回跳差异 → 真实收信与旧会话验收 → 观察后决定放量。后端配置、函数与前端CD分开记录；已发链接未到期时保持其回调兼容。当前批次不执行以上线上步骤。
+
+现在没有必须中断本地收尾让用户选择的事项。后续集中确认：正式启用时间；是否同批切到 `api.myoncode.com`；异机备份落点/恢复验收安排。Google、支付、原生与小程序不以本次主流程验收冒充已接入；手机号/微信继续暂停。
 
 ## 历史 MVP 检查与当时证据
 

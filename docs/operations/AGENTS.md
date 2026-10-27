@@ -2,13 +2,13 @@
 > L2 | 父级: [AGENTS.md](../../AGENTS.md)
 
 成员清单
-authentication.md: 当前访客/旧匿名边界、隔离邮箱验收、真实 SMTP 待办与手机号/微信资质、费用和接入顺序；不代表已部署。
+authentication.md: 访客/旧匿名边界、目标Auth隔离验收、真实SMTP结果和协调启用/回滚；手机号微信研究保留但已暂停，不代表已部署。
 codex-cloud.md: 新版云开发环境、可移植工具、独立任务验收与 GitHub/本地主线衔接；与产品托管分开。
 supabase-self-hosted.md: 自建后端配置、历史验收边界、当前 SaaS 发布依赖、备份恢复与正式切换步骤。
 wechat-login-preparation.md: 小程序与网页微信的独立凭据、Supabase 正式会话桥接合同、申请材料和真实验收顺序；不代表已上线。
 tencent-cloud-cutover.md: 腾讯云静态站发布、备案前 IP 技术验收、正式域名切换与回退的逐项操作单，入口依赖 products/ 第一阶段盘点。
 record-integrity-release.md: 本轮迁移顺序、兼容边界、隔离验收证据与生产待验事项。
-release-checklist.md: 发布前浏览器导出验收与 Supabase 安全/可用性复核清单
+release-checklist.md: 当前正式接入准备、可重复虚构病例主流程、依赖/恢复证据与线上待验门槛；历史MVP证据独立保留。
 pwa-validation.md: PWA foundation 发布前平台矩阵、主链路验收、Cache Storage 隐私检查与回滚步骤
 capacitor-mobile-shell.md: Capacitor iOS/Android 本地壳 build、sync、打开、原生工程检查、真机矩阵与签名秘密边界 runbook
 supabase/README.md: Supabase 从零恢复、Auth/Storage/functions 配置与排错 runbook

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Node临时目录、合成Git/依赖发布物和source-distribution的真实归档装配。
- * [OUTPUT]: 源码版本匹配、隐私排除、归档/通知字节、版本漂移与无Git再构建行为测试。
+ * [OUTPUT]: 源码版本/邮件模板字节匹配、隐私排除、归档通知、版本漂移与无Git再构建行为测试。
  * [POS]: config的离线分发回归，不使用实际凭据或患者数据、不执行发布。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
@@ -33,6 +33,8 @@ async function fixture() {
   await put(root, 'src/main.ts', 'export const revision = 1\n')
   await put(root, 'supabase/functions/example/index.ts', 'export const server = true\n')
   await put(root, 'ops/self-hosted/.env.example', 'PUBLIC_TEMPLATE=placeholder\n')
+  await put(root, 'ops/self-hosted/email/confirmation.html', '<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Confirm</a>\n')
+  await put(root, 'ops/self-hosted/email/recovery.html', '<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Recover</a>\n')
   await put(root, 'package.json', JSON.stringify({ license: 'AGPL-3.0-only', dependencies: { 'fixture-library': '1.2.3' } }))
   await put(root, 'package-lock.json', JSON.stringify({ packages: { '': { license: 'AGPL-3.0-only' }, 'node_modules/fixture-library': { version: '1.2.3' } } }))
   await put(root, 'node_modules/fixture-library/package.json', JSON.stringify({ name: 'fixture-library', version: '1.2.3', license: 'MIT' }))
@@ -67,6 +69,10 @@ describe('source distribution boundaries', () => {
     const listing = execFileSync('tar', ['-tzf', archive]).toString()
     expect(listing).toContain('./src/main.ts')
     expect(listing).toContain('./supabase/functions/example/index.ts')
+    for (const template of ['confirmation', 'recovery']) {
+      const file = `ops/self-hosted/email/${template}.html`
+      expect(execFileSync('tar', ['-xOzf', archive, `./${file}`]).toString()).toBe(await readFile(path.join(root, file), 'utf8'))
+    }
     expect(listing).toContain('./vendor/npm/node_modules/fixture-library/index.js')
     expect(listing).not.toContain('./.git/')
     expect(listing).not.toContain('./.env.local\n')

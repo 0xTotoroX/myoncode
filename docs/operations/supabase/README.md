@@ -62,7 +62,7 @@
 - 访客不调用 `signInAnonymously()`，不依赖开启 Anonymous Sign-In。新部署示例默认关闭新增匿名身份；这不是修改当前服务器开关或清理旧匿名账户的操作指令。
 - 旧匿名 uid、刷新会话和病历必须保留，仍按 `auth.uid()` 与 owner/RLS 隔离；手机与微信未接入时保持隐藏。
 
-复验入口为 `node scripts/check-auth-email.mjs`，只对新建本机隔离项目与 Mailpit 执行。已有八项通过记录、版本差异、端口和清理范围见认证手册；真实上海 SMTP 与公网投递另验。
+复验入口为 `node scripts/check-auth-email.mjs`，默认只对新建本机隔离项目与 Mailpit 执行；显式 `--smtp-env` 才向用户授权的自有邮箱投递。10月26日指定 Gmail 真实链路通过，10月27日目标 Auth 2.196.0 的九项隔离检查含旧匿名兼容通过；版本、端口、清理范围统一见认证手册。上海实际 SMTP 尚未启用，手机号/微信暂停。
 
 ## 2. CLI 与 Token（历史云项目流程）
 

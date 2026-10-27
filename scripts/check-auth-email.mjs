@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Node 22、Docker、Supabase CLI、当前迁移和邮件模板；--smtp-env 显式读取仓库外私有配置。
- * [OUTPUT]: 默认 Auth → Mailpit 自动验收；真实 SMTP 模式等待确认、自选密码及新密码登录，不读取用户新密码。
+ * [OUTPUT]: 目标 Auth 版本的 Mailpit/旧匿名兼容验收；真实 SMTP 模式等待确认、自选密码及登录，不读取用户新密码。
  * [POS]: 邮箱认证操作手册的可重复验证入口；不读取项目环境文件，不接触线上账户与病历。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
@@ -101,6 +101,47 @@ function passwordSessionIds(id) {
   const result = localSql(`select s.id from auth.sessions s join auth.mfa_amr_claims a on a.session_id = s.id where s.user_id = '${id}' and a.authentication_method = 'password' order by s.id`)
   return result ? result.split('\n') : []
 }
+async function checkLegacyAnonymous(key, authImage) {
+  // 在同一隔离库短暂模拟旧开关；只给本机分配端口，绝不读取线上配置。
+  const legacyName = `${projectId}-legacy-auth`
+  const legacyFile = path.join(workdir, 'legacy-auth.env')
+  const legacySite = 'http://127.0.0.1:55435'
+  const original = JSON.parse(execFileSync('docker', ['inspect', '--format', '{{json .Config.Env}}', `supabase_auth_${projectId}`], { encoding: 'utf8' }))
+  const env = original.filter(value => !value.startsWith('GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED='))
+  env.push('GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED=true')
+  await writeFile(legacyFile, env.join('\n'), { mode: 0o600 })
+  let ownsContainer = false
+  try {
+    execFileSync('docker', ['run', '--detach', '--rm', '--name', legacyName, '--network', `supabase_network_${projectId}`, '--publish', '127.0.0.1:55435:9999', '--env-file', legacyFile, authImage], { stdio: ['ignore', 'pipe', 'pipe'] })
+    ownsContainer = true
+    let available = false
+    for (let i = 0; i < 40; i++) {
+      try { if ((await fetch(`${legacySite}/health`)).ok) { available = true; break } } catch { /* 等待隔离旧入口。 */ }
+      await delay(250)
+    }
+    assert.ok(available, 'Isolated legacy Auth did not become ready')
+    const response = await fetch(`${legacySite}/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key }, body: '{}' })
+    assert.equal(response.status, 200, 'Isolated legacy anonymous signup failed')
+    const legacy = await response.json()
+    assert.match(legacy.user.id, /^[a-f0-9-]{36}$/)
+    secrets.push(legacy.refresh_token)
+    const patient = randomUUID()
+    localSql(`insert into public.patients (id,user_id,basic_info) values ('${patient}','${legacy.user.id}','{"name":"旧匿名虚构病例"}'::jsonb)`)
+    execFileSync('docker', ['stop', legacyName], { stdio: ['ignore', 'pipe', 'pipe'] })
+    ownsContainer = false
+    const restored = authClient(key)
+    const session = requireSuccess(await restored.auth.refreshSession({ refresh_token: legacy.refresh_token }), 'legacy anonymous refresh')
+    assert.equal(session.user.id, legacy.user.id)
+    assert.equal(session.user.is_anonymous, true)
+    const record = requireSuccess(await restored.from('patients').select('id,basic_info').eq('id', patient).single(), 'legacy patient read')
+    assert.equal(record.basic_info.name, '旧匿名虚构病例')
+    assert.equal((await authClient(key).auth.signInAnonymously()).error?.code, 'anonymous_provider_disabled')
+    pass('Existing anonymous session refreshes with the same uid and reads its preserved patient after new anonymous signup is disabled')
+  } finally {
+    if (ownsContainer) execFileSync('docker', ['rm', '-f', legacyName], { stdio: ['ignore', 'pipe', 'pipe'] })
+    await rm(legacyFile, { force: true })
+  }
+}
 async function holdPreview(message) {
   if (interrupted.signal.aborted) return
   console.log(message)
@@ -163,6 +204,10 @@ try {
   console.log(`Isolated project: ${projectId}`)
   await cp(path.join(root, 'supabase/migrations'), path.join(local, 'migrations'), { recursive: true })
   await cp(path.join(root, 'ops/self-hosted/email'), path.join(local, 'templates'), { recursive: true })
+  const targetAuthTag = (await readFile(path.join(root, 'ops/self-hosted/docker-compose.yml'), 'utf8')).match(/image: supabase\/gotrue:([^\s]+)/)?.[1]
+  assert.ok(targetAuthTag, 'Self-hosted Auth version must be explicit')
+  await mkdir(path.join(local, '.temp'), { recursive: true })
+  await writeFile(path.join(local, '.temp/gotrue-version'), `${targetAuthTag}\n`)
   await writeFile(path.join(local, 'config.toml'), `project_id = "${projectId}"
 [api]
 enabled = true
@@ -217,6 +262,8 @@ enabled = false
 `)
   console.log(`Starting disposable Supabase with ${smtp ? 'explicit external SMTP' : 'local SMTP capture'}…`)
   cli(['start', '--exclude', 'realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor'])
+  const authImage = execFileSync('docker', ['inspect', '--format', '{{.Config.Image}}', `supabase_auth_${projectId}`], { encoding: 'utf8' }).trim()
+  assert.ok(authImage.endsWith(`:${targetAuthTag}`), 'Isolated Auth must match the self-hosted target version')
   const config = JSON.parse(cli(['status', '--output', 'json']))
   assert.equal(config.API_URL, api, 'Refusing a non-local Auth target')
   const key = config.ANON_KEY
@@ -295,11 +342,12 @@ enabled = false
   pass('A consumed recovery link cannot be replayed')
   assert.equal((await replay.auth.signInAnonymously()).error?.code, 'anonymous_provider_disabled')
   pass('The isolated service rejects new anonymous accounts')
+  if (!smtp) await checkLegacyAnonymous(key, authImage)
   const count = localSql('select count(*) from auth.users; select count(*) from auth.users where is_anonymous; select count(*) from public.patients;').split('\n')
-  assert.deepEqual(count, ['1', '0', '0'])
-  pass('One isolated test identity, zero anonymous identities, zero patient records')
+  assert.deepEqual(count, smtp ? ['1', '0', '0'] : ['2', '1', '1'])
+  pass(smtp ? 'One isolated test identity, zero anonymous identities, zero patient records' : 'Only one email identity plus the explicitly seeded legacy anonymous identity and synthetic patient')
   await mkdir(proof, { recursive: true })
-  await writeFile(path.join(proof, smtp ? 'real-smtp-report.json' : 'report.json'), JSON.stringify({ status: 'passed', checkedAt: new Date().toISOString(), projectId, checks, counts: { emailUsers: 1, anonymousUsers: 0, patients: 0 }, externalDelivery: smtp ? { host: smtp.SMTP_HOST, recipientDomain: email.split('@')[1], requestedMessages: 2, mailRunLabel, resend: 'covered-by-local-capture-only', confirmationAndRecovery: 'completed-through-browser', newPasswordLogin: 'observed-new-password-session-for-original-user', productionChanged: false } : 'not-configured', templates: ['confirmation.html', 'recovery.html'] }, null, 2))
+  await writeFile(path.join(proof, smtp ? 'real-smtp-report.json' : 'report.json'), JSON.stringify({ status: 'passed', checkedAt: new Date().toISOString(), projectId, authImage, checks, counts: { emailUsers: 1, anonymousUsers: smtp ? 0 : 1, patients: smtp ? 0 : 1 }, externalDelivery: smtp ? { host: smtp.SMTP_HOST, recipientDomain: email.split('@')[1], requestedMessages: 2, mailRunLabel, resend: 'covered-by-local-capture-only', confirmationAndRecovery: 'completed-through-browser', newPasswordLogin: 'observed-new-password-session-for-original-user', productionChanged: false } : 'not-configured', templates: ['confirmation.html', 'recovery.html'] }, null, 2))
   if (keep || smtp) {
     if (!vite) await startPreview(key)
     await holdPreview(`Browser preview: ${site}/login\n${smtp ? 'External SMTP is active for this isolated test.' : `Local test inbox: ${inbox}\nNo real email is sent.`} Keeping the result available for up to 30 minutes; Ctrl-C removes this isolated project.`)

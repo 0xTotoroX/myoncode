@@ -1,6 +1,6 @@
 # 访客与账户认证
 
-核验日期：2026-10-26。当前修改只在本地，未推送、未部署；上海后端旧匿名账户与病历未修改。腾讯公共邮箱向指定 Gmail 的真实投递与本机隔离认证全流程已通过：注册确认、确认后密码登录、恢复邮件、自选新密码保存、旧密码拒绝、新密码登录及恢复链接重放拒绝。真实重发投递、其他邮箱与上海目标环境仍分别待验。本文是本轮认证接入与验证入口；历史迁移见 [自托管手册](supabase-self-hosted.md)，微信桥接细节见 [微信准备手册](wechat-login-preparation.md)。
+核验日期：2026-10-27。当前修改只在本地，未推送、未部署；上海后端旧匿名账户与病历未修改。10月26日腾讯公共邮箱向指定 Gmail 的真实投递与本机隔离认证全流程已通过。10月27日又用与上海相同的 Auth 2.196.0 完成 Mailpit 回归，补验关闭新增匿名后旧匿名会话刷新和原病历读取。真实重发投递、其他邮箱与上海实际环境仍分别待验。手机号与微信按用户决定暂停，本文件后半部分只保留接入研究，不是当前待执行事项。批次结果与上线门槛见[发布前清单](release-checklist.md)，历史迁移见[自托管手册](supabase-self-hosted.md)。
 
 ## 当前行为与验收边界
 
@@ -17,7 +17,7 @@
 
 ## 本机可重复验证
 
-前提：Node.js 22、项目锁文件依赖、Docker、Supabase CLI。脚本固定使用新建的 `myoncode-auth-check-*` 项目，只允许本机 API，不读取 `.env.local` 或线上连接串；**默认模式**的邮件被 Mailpit 捕获，不发送给任何真实收件人。端口 55430—55434 与预览端口 5191 应为空闲。
+前提：Node.js 22、项目锁文件依赖、Docker、Supabase CLI。脚本固定使用新建的 `myoncode-auth-check-*` 项目，只允许本机 API，不读取 `.env.local` 或线上连接串；**默认模式**的邮件被 Mailpit 捕获，不发送给任何真实收件人。端口 55430—55435 与预览端口 5191 应为空闲。Auth 镜像从当前 Compose 读取，经 CLI 项目级版本文件固定，启动后核对实际镜像并记入报告。
 
 ```sh
 node scripts/check-auth-email.mjs
@@ -32,11 +32,11 @@ node scripts/check-auth-email.mjs --serve
 3. 确认后使用邮箱密码进入原 uid；退出后请求找回邮件。
 4. 新客户端从恢复邮件取得凭据、更新密码；旧密码失败、新密码成功，uid 保持一致。
 5. 消费过的恢复链接不可重用；新匿名登录被隔离服务拒绝。
-6. 初始自动验收最终只有一个合成邮箱身份、零匿名身份、零病历。
+6. 默认模式用短暂的独立旧 Auth 入口创建一个合成匿名身份和病历，再关闭该入口；在禁止新增匿名的服务上刷新原 token，核对 uid、匿名身份和病历保持可读。最终只有一个合成邮箱身份、一个专为兼容检查创建的匿名身份及一份虚构病历；真实 SMTP 模式仍为一个邮箱身份、零病历。
 
 结果写入本地 `output/auth-email/report.json`，不包含密码、验证码或会话 token。`--serve` 的前端为 `http://127.0.0.1:5191/login`，收件箱为 `http://127.0.0.1:55434`。Ctrl-C 只停止并删除本次新建项目；不使用 `supabase stop --all`。
 
-本次自动验收上述八项通过；CLI 2.115.0 使用 Auth 2.195.0、PostgreSQL 17.6、Mailpit 1.30.2。指定 Gmail 的真实投递结果见下文；上海运行的 Auth 2.196.0 未部署或改配置，该目标版本的整条链路仍需另验。前端行为另由 DOM/真实浏览器检查，不能用服务端成功替代 UI 验证。
+10月27日默认模式九项通过：CLI 2.115.0、Auth 2.196.0、PostgreSQL 17.6、Mailpit。此前10月26日真实 Gmail 流程使用 Auth 2.195.0，原始记录保持不变。目标 Auth 版本的本机回归已通过，上海服务器真实发信及完整部署链仍待发布窗口验收。前端行为由既有 DOM/浏览器记录和本轮完整回归覆盖，不能以服务端成功代替用户收信。
 
 浏览器验收使用独立测试账号与不同浏览器会话：375px 下完成注册、未确认登录拒绝、重发、另一浏览器邮箱确认、密码登录、退出、恢复邮件及新密码保存；旧密码被拒绝，新密码进入 `/home`。访客入口观测为零 Auth/REST/Functions 请求、零认证存储键，手机 Dock 可见、页面宽度 375px 无横向溢出。1440px 登录页与手机深色登录/浅色恢复页已检查。截图和无凭据记录保存在本地忽略目录 `output/playwright/auth-*.png`、`output/auth-email/browser-report.json`。
 
@@ -106,9 +106,9 @@ node scripts/check-auth-email.mjs --smtp-env "$HOME/.config/myoncode/smtp.env"
 1. 确认可用的发件邮箱、供应商 SMTP 主机/端口、账号及授权码，并取得用户自己的测试收件地址。发送额度、自动化邮件许可及费用以该邮箱后台为准。密码/授权码只保存在权限受限的本机准备文件或服务器私有 `.env`，不写入 Git、前端 `VITE_` 或聊天。
 2. 在供应商后台完成域名和发件地址验证，按其要求核对 SPF、DKIM、DMARC。已经存在的 SPF 应合并合法发信源，不能直接覆盖。
 3. 准备 `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASS`、`SMTP_ADMIN_EMAIL`、`SMTP_SENDER_NAME`。保持 `ENABLE_EMAIL_AUTOCONFIRM=false`；确认失败要修邮件，不关闭确认。
-4. 从 Auth 容器可访问的受控 HTTP 地址提供 `ops/self-hosted/email/confirmation.html` 与 `recovery.html`，分别配置 `MAILER_TEMPLATE_CONFIRMATION_URL`、`MAILER_TEMPLATE_RECOVERY_URL`。模板只包含必要认证内容，不带病历、营销或邮件点击追踪。
+4. Compose 已准备 `auth-email-templates` 内部静态服务，复用固定 Caddy 镜像，只读挂载 `email/`，不发布宿主端口。Auth 依赖其健康检查，`NO_PROXY` 包含服务名；示例中的两个 URL 为 `http://auth-email-templates:8080/confirmation.html` 与 `/recovery.html`。必须连同 `email/` 文件部署并备份，本机已从 Auth 容器取回文件核对一致。模板不带病历、营销或点击追踪。
 5. `SITE_URL` 指向实际前端；`ADDITIONAL_REDIRECT_URLS` 精确包含 `/auth/callback`、`/auth/reset-password`。前端总是显式传入相应回跳地址。模板使用 `.RedirectTo` 与 `.TokenHash`；前端只接受确认 `type=email` 或恢复 `type=recovery`，不接受任意类型/跳转 URL。保留既有 PKCE 回调兼容。
-6. 支持新邮件链接的前端与模板须协调发布；本轮不执行此步骤。在真正启用邮件前核对限流、发信配额与允许的回调，避免旧前端收到无法识别的新链接。
+6. 示例明确 `SMTP_MAX_FREQUENCY=60s`、`RATE_LIMIT_EMAIL_SENT=30`、`MAILER_OTP_EXP=3600`，分别限制重复发信间隔、Auth 邮件速率和链接有效期；这不代表腾讯可用配额。字段及时间类型按 [Auth 2.196.0 配置源码](https://github.com/supabase/auth/blob/v2.196.0/internal/conf/configuration.go)核对。支持 token_hash 的前端先就绪，之后才启用模板和 SMTP；回滚期间仍需支持已发且未到期的链接，不能直接退回旧回调。现有线上回跳包含历史域名和宽泛通配符，应先确认存量入口再按差异收窄，不能用示例整份覆盖服务器 `.env`。
 7. 获准进行真实投递时，仅向指定自有测试邮箱验证注册、重发、登录、找回、过期/重复链接和手机邮件客户端；分别记录“SMTP 接收”“目标收件箱收到”“点击后完成认证”，不把前一层当作后一层通过。
 
 新部署示例默认关闭新增匿名身份、手机号及短信自动确认；这只是模板，未改当前服务器。现有匿名 uid、病历及刷新会话必须保留，部署时单独复验。不得批量删除 `auth.users`、清空患者表或重置已有数据库。
@@ -117,7 +117,7 @@ node scripts/check-auth-email.mjs --smtp-env "$HOME/.config/myoncode/smtp.env"
 
 官方依据：[邮箱密码](https://supabase.com/docs/guides/auth/passwords)、[邮件模板](https://supabase.com/docs/guides/auth/auth-email-templates)、[SMTP](https://supabase.com/docs/guides/auth/auth-smtp)、[自托管职责](https://supabase.com/docs/guides/self-hosting)。
 
-## 手机号：先确认资质与场景，再接入
+## 手机号研究（已暂停）
 
 推荐先评估腾讯短信和 Supabase Send SMS Hook，保持 Supabase Auth 作为会话与 uid 的唯一来源。短信服务只负责送达，验证码生成/验证与会话签发交给 Auth。密钥放服务端，补齐发送限流、重发间隔、防刷、错误恢复与费用上限；不能开启 `SMS_AUTOCONFIRM` 代替验证码验证。
 
@@ -135,7 +135,7 @@ node scripts/check-auth-email.mjs --smtp-env "$HOME/.config/myoncode/smtp.env"
 
 官方来源：[个人资质调整](https://cloud.tencent.com/announce/detail/2127)、[材料清单](https://cloud.tencent.com/document/product/382/108274)、[签名规则](https://cloud.tencent.com/document/product/382/39022)、[模板规则](https://cloud.tencent.com/document/product/382/39023)、[价格](https://cloud.tencent.com/document/product/382/36132)、[计费/赠送](https://cloud.tencent.com/document/product/382/18058)、[申请步骤](https://cloud.tencent.com/document/product/382/37745)、[Send SMS Hook](https://supabase.com/docs/guides/auth/auth-hooks/send-sms-hook)。
 
-## 微信：按用户打开产品的位置选择
+## 微信研究（已暂停）
 
 | 场景 | 路径与资质 | 认证费用 |
 | --- | --- | --- |
@@ -156,4 +156,4 @@ node scripts/check-auth-email.mjs --smtp-env "$HOME/.config/myoncode/smtp.env"
 
 ## 剩余外部事项
 
-腾讯公共邮箱 `noreply@myoncode.com` 已由用户创建，私有授权码已就绪，指定 Gmail 的真实确认和找回投递、本机隔离认证全流程已通过，发件显示为「知见通知」。剩余事项是邮件原始头认证结果、其他目标邮箱、真实重发投递以及上海目标环境验收；后续如遇未收到，先查收件箱、垃圾箱与供应商投递状态，不反复重发或盲目修改域名解析。前端、邮件模板与服务器配置的正式启用继续遵守暂不发布的边界。手机号/微信分别等待实际主体、短信医疗场景准入、可用签名、微信行业类目和平台审核；此时无需先购买套餐。目标环境、短信和微信验收独立记录，不能用当前本机通过替代。
+腾讯公共邮箱 `noreply@myoncode.com`、私有授权码和指定 Gmail 的真实确认/恢复验收均已就绪，无需重复创建邮箱或让用户提供密码。10月27日只读检查：上海 SMTP 仍为空、确认开启、旧匿名及手机 provider 开关仍开启；本轮未更改。MX/SPF 指向腾讯，DMARC 为观察策略；DKIM 邮件头、其他收件服务和目标环境真实重发仍须在获准窗口检查。先排投递问题，不盲目改 DNS。手机/微信研究保留但不接入、不购买、不要求用户现在决策。
