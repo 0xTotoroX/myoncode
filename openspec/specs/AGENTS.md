@@ -13,7 +13,7 @@ background-audio-playlist/spec.md: 本地授权背景歌单、曲目选择持久
 capacitor-mobile-shell/spec.md: Capacitor iOS/Android 本地壳、dist Web build 包装、原生平台工程、隐私边界、平台验证矩阵与商店发布延后语义的 baseline spec
 clinical-ai-analysis/spec.md: /record/:id 非诊断 AI 辅助分析、结构化输出、失败态与免责声明的 baseline spec
 commit-history/spec.md: docs/log 提交日志粒度、证据来源与置信度标注的 baseline spec
-conversational-record-editing/spec.md: 已有病历自然语言编辑、字段级 merge 与失败重试边界的 baseline spec
+conversational-record-editing/spec.md: 已有病历自然语言编辑、患者对话、核对交接、版本冲突、字段级 merge 与失败重试边界的 baseline spec
 cross-platform-pwa-foundation/spec.md: Web-first 跨平台入口、PWA manifest、隐私优先 service worker、离线/弱网边界、移动 shell 与平台验证矩阵的 baseline spec
 demo-mode/spec.md: 公开 /demo 的全产品虚构 fixture、跨页内存 CRUD、固定 AI/OCR 示例、模式内导航和零真实账户服务边界。
 deployment/spec.md: 部署入口、Cloudflare Pages 与发布控制的 baseline spec

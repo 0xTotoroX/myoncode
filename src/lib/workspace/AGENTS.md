@@ -17,4 +17,7 @@
 主题、语言与同账号会话刷新不能重建草稿或字段队列；账号/患者切换使旧请求失效。OCR 结果需确认才提取；演示使用同一乳腺癌患者的固定示例，并从当前会话快照提取待核对补充，不新增占位患者或覆盖已核对修改。相关生命周期回归位于 src/routes/workspace-state.test.tsx。
 
 
+
+assistant-session.ts：按患者隔离的内存对话/输入/重试/核对状态；换患者或卸载忽略迟到结果。session.tsx 统一 AI 任务退出护栏与核对交接；use-workspace-controller 在交接和保存前核对最新病历。assistant-session.dom.test.tsx 覆盖重试、患者/账号隔离。
+
 [PROTOCOL]: 文件职责/接口变化时同步本图与 L3；仅父级条目受影响时更新父图。

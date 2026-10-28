@@ -74,7 +74,7 @@ Vite + React 18 + TypeScript + Tailwind CSS v4 + Pearl / React Aria + Supabase A
 - /share/:code 仅通过 get_shared_patient_record 解析 capability 与脱敏数据；base tables 保持 owner-only。分享保存 hash、支持过期与撤销，不返回 raw owner id；不能把授权阅读当匿名化。
 - 认证以 Supabase Auth 为唯一真实会话来源。新访客入口复用 /demo/home，不创建匿名账户；旧匿名 uid、会话和病历保留。邮箱确认/重发/找回、真实 SMTP 待办及手机/微信接入见[认证手册](docs/operations/authentication.md)，本地验收不代表已部署。字段编辑按病历/账号排队；主题/语言切换不重建编辑队列；工作台模型动作互斥并丢弃迟到的跨账号结果。
 - 模型/OCR 经 Edge Function；系统密钥仅在服务端，用户密钥通过加密 llm_provider_settings 保存。consume_usage 串行校验分钟/滚动月额度，拒绝 429、故障 503，获准的失败尝试仍计数；客户端不能调用 unchecked record_usage。套餐/支付配置单独验收。
-- 当前主导航为 /home 总览、/record/:id 病历、/record/:id/treatment 治疗、/analytics/:id 指标、/record/:id/follow-up 随访；/add 为独立添加操作；/patients 保存全量病历与统计，/models 管理目录与 BYOK。/app、/dashboard 和旧 Demo 深链接兼容。会话草稿跨页保留但不跨刷新；返回添加时检查同患者最新版本，未提交字段、失败编辑和账号/模式切换受退出护栏保护。
+- 当前主导航为 /home 总览、/record/:id 病历、/record/:id/treatment 治疗、/analytics/:id 指标、/record/:id/follow-up 随访；/add 为独立添加操作；/patients 保存全量病历与统计，/models 管理目录与 BYOK。/app、/dashboard 和旧 Demo 深链接兼容。会话草稿与按患者隔离的 AI 对话跨页保留但不跨刷新；AI 字段建议复用人工核对流程，交接与保存前检查最新版本，未经确认不写入；返回添加时检查同患者最新版本，未提交字段、失败编辑和账号/模式切换受退出护栏保护。
 - /demo 起始只保留“佚名”乳腺癌患者，病例唯一源为 src/lib/demo-breast-cancer.json，与本机隔离预览共用；只使用完全虚构资料和跨页内存状态，不挂 AuthProvider、不初始化 Supabase、不读真实偏好/密钥、不调用 OCR/LLM/支付/注销；刷新/重置恢复。界面与导出按正式产品呈现，不增加 Demo/虚构横幅或姓名后缀，具体呈现规则见 DESIGN.md；内部合成数据标记、服务隔离和进入/退出导航继续保留。
 - 隐私门控与 /privacy 共用 src/lib/privacy.ts。错误上报仅发送诊断字段白名单，不发送路由凭据、表单/患者正文；未配置时 no-op。
 - PWA 缓存静态壳与本地字体，不缓存患者/API 私有响应及带 auth code/share capability/record id 的导航响应 URL。构建更新等待旧标签关闭；不要未经验证移除 SHA 摘要、CSP hash、能力码 hash 或相关完整性机制。

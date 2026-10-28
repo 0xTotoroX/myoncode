@@ -45,6 +45,8 @@
   --card-shadow: 0 6px 20px #23384506;
   --glass-edge: #ffffffb8;
   --glass-face: linear-gradient(145deg,#ffffff65 0%,#ffffff0a 55%,#ffffff22 100%);
+  --glass-optics: linear-gradient(115deg,#ffffff50 0%,#ffffff00 38%,#ffffff00 72%,#ffffff28 100%);
+  --glass-elevated-shadow: 0 8px 28px #192d3a0c,0 1px 3px #192d3a06;
   --lens-shadow: 0 1px 2px #172a3906,0 4px 12px #172a390b;
   --font-reading: Songti SC, STSong, serif;
   --space-1: 4px;
@@ -124,6 +126,8 @@
   --card-shadow: 0 6px 20px #00000014;
   --glass-edge: #eff9ff36;
   --glass-face: linear-gradient(145deg,#d5edff0d,#ffffff02 55%,#c9ddeb06);
+  --glass-optics: linear-gradient(115deg,#ffffff10 0%,#ffffff00 38%,#ffffff00 72%,#ffffff08 100%);
+  --glass-elevated-shadow: 0 8px 28px #0000002b,0 1px 3px #00000018;
   --lens-shadow: 0 2px 8px #00000024;
   --card-upload: linear-gradient(135deg,#2d3236e6,#252a2de6);
   --card-upload-light: none;

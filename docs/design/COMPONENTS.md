@@ -12,6 +12,7 @@
 | --- | --- |
 | 配色、材质、字号、间距、圆角 | `src/design-system/tokens.css` |
 | 基础重置、控件光学与状态 | `foundation.css`、`components.css` |
+| 协作对话布局 | `assistant.tsx`、`assistant.css` |
 | 公共布局与断点 | `layouts.tsx`、`layouts.css` |
 | 控件、容器、导航 | `controls.tsx`、`disclosure.tsx`、`surfaces.tsx`、`navigation.tsx` |
 | 色值与色系派生 | `color.ts`、`accent.ts`、`card-tint.ts` |
@@ -33,6 +34,7 @@
 | `DashboardLayout` | primary/activity/next/summary 插槽；手机将下一步排在近期变化前 |
 | `MobileDock` | Navigation 的手机宿主；使用现有玻璃、高光、safe-area 与触控尺寸 |
 | `WorkspaceHeading` | 标题、返回操作、必要日期；不默认生成说明 |
+| `AssistantConversation` | `context/children/empty/actions` 插槽；`input/onInput/onSend/busy/disabled/labels/revision`，独立滚动结果、常驻输入、回车发送/Shift+Enter换行，输入法组合期间不发送；宿主负责会话与人工核对 |
 | `Stack` | 按统一间距组织纵向内容 |
 
 ```tsx

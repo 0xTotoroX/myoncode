@@ -11,6 +11,7 @@ import { createRecordEditQueue } from '@/lib/records/record-edit-queue'
 import { RecordEditParseError, applyPatientRecordEdits, extractPatientRecordEdits, type PatientRecordEdit } from '@/lib/records/record-editing'
 import type { PatientFieldTarget } from '@/types/patient'
 import { getNextQuestion, getSaveErrorMessage, type WorkspaceActionContext } from './state'
+import { organizeLocalPatient } from '@/lib/patient-assistant'
 
 export async function runConversationalEdit(context: WorkspaceActionContext, runInitialExtraction: (inputOverride?: string) => Promise<void>, inputOverride?: string) {
   const { state, setState, locale, demoSession, editQueueRef, operationRef, generationRef, labImportActiveRef } = context
@@ -47,10 +48,13 @@ export async function runConversationalEdit(context: WorkspaceActionContext, run
   }))
 
   try {
-    const edits: PatientRecordEdit[] = demoSession
-      ? [{ target: { section: 'record', field: 'clinicalNotes' }, value: '本次复诊资料待人工核对。' }]
-      : await extractPatientRecordEdits(editCommand, previousRecord)
+    const localResult = demoSession ? organizeLocalPatient(previousRecord, editCommand, locale) : null
+    const edits: PatientRecordEdit[] = localResult ? localResult.edits : await extractPatientRecordEdits(editCommand, previousRecord)
     if (operationRef.current !== operation) return
+    if (!edits.length) {
+      setState(current => ({ ...current, isExtracting: false, editFeedback: localResult?.text ?? null }))
+      return
+    }
     setState((current) => ({ ...current, pendingEdits: edits, isExtracting: false, retryMode: null }))
   } catch (error) {
     if (operationRef.current !== operation) return

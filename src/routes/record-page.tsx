@@ -9,10 +9,10 @@ import { useDemoSession } from '@/lib/demo-session'
 import { useLocation, useParams } from 'react-router-dom'
 
 import { Button } from '@/design-system'
-import { ClinicalAnalysisPanel } from '@/components/record/ClinicalAnalysisPanel'
 import { ModalDialog } from '@/design-system'
 import { RecordDossier } from '@/components/record/record-dossier'
 import { ProductLayout } from '@/components/product/product-layout'
+import { PatientAssistant } from '@/components/product/patient-assistant'
 import { demoClinicalAnalysisResult, demoLabAnalyticsRecord } from '@/components/analytics/demo-lab-analytics'
 import type { RecordSharePanelState } from '@/components/record/RecordSharePanel'
 import { labels } from '@/components/record/record-copy'
@@ -464,7 +464,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
   }
 
   return (
-    <ProductLayout patientName={getEditableRecord()?.basicInfo?.name} assistant={getEditableRecord() ? <ClinicalAnalysisPanel locale={locale} state={clinicalAnalysisState} onAnalyze={demoRoute ? undefined : handleClinicalAnalyze}/> : undefined} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : id)} title={locale === 'zh' ? '病历详情' : 'Record Detail'}>
+    <ProductLayout patientName={getEditableRecord()?.basicInfo?.name} assistant={getEditableRecord() ? <PatientAssistant record={getEditableRecord()!}/> : undefined} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : id)} title={locale === 'zh' ? '病历详情' : 'Record Detail'}>
 
         <div
           className="product-page"

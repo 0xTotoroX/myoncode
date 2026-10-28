@@ -9,6 +9,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 
 import { ProductLayout } from '@/components/product/product-layout'
+import { PatientAssistant } from '@/components/product/patient-assistant'
 import { demoLabAnalyticsRecord } from '@/components/analytics/demo-lab-analytics'
 import { LabAnalyticsDashboard } from '@/components/analytics/lab-analytics-dashboard'
 import { useAsyncResource } from '@/lib/async-resource'
@@ -64,7 +65,7 @@ export function LabAnalyticsPage({ isSigningOut, onSignOut, userIsAnonymous, use
       : null
 
   return (
-    <ProductLayout patientName={record?.basicInfo?.name} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : undefined)} title="指标管理">
+    <ProductLayout assistant={record && <PatientAssistant record={record}/>} patientName={record?.basicInfo?.name} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : undefined)} title="指标管理">
 
         <div className="product-page">
 

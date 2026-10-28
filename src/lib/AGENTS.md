@@ -69,6 +69,9 @@ patient-context.tsx: 同一账号/演示会话的当前患者记忆，深链接�
 product-queries.tsx: 每个产品会话独立的Query缓存，仅存已保存事实；按模式/账号/患者/资源隔离并在保存后失效，草稿仍属原控制器。
 product-queries.dom.test.tsx: 患者/账号迟到结果隔离，以及显式保存后才刷新缓存的生命周期回归。
 
+
+patient-assistant.ts：真实 chat 的只读对话、字段补丁校验与有限本地整理器；不保存患者。patient-assistant.test.ts 校验越界拒绝、阶段归属及原文保留。
+
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md。
 
 use-record-analysis.ts · use-record-analysis.dom.test.tsx：病历/随访共用的显式任务分析；同步请求锁、已保存病历变化及卸载后的迟到结果隔离，Demo固定结果零真实调用。分析本身不持久化。

@@ -29,6 +29,9 @@
 
 controls.dom.test.tsx: React 18 原生 ref、RHF 校验后的焦点与草稿提交行为。
 
+
+assistant.tsx · assistant.css · assistant.dom.test.tsx：AssistantConversation，Web 常驻输入区、独立结果滚动、发送/忙态及 IME 安全的回车；业务和存储由宿主传入。顶栏 sticky 与导航/浮层光学变量统一由 Pearl 维护，Dock/正文色值不变。
+
 [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
 
 NativeInput/NativeTextarea/NativeSelect：原生受控表单接入，保留事件、ref、日期和选择器语义，和组合Field共用Pearl底面/16px字号。ContentTabs按当前key关联实际面板，避免切换后残留旧aria-controls。

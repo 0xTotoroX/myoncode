@@ -1,0 +1,28 @@
+/* [INPUT]: Pearl 底面与材质变量。[OUTPUT]: Web 优先的对话、结果和常驻输入区。[POS]: 协作面板公共样式。 */
+.pearl-conversation { display:flex; flex-direction:column; min-height:0; flex:1; gap:16px; }
+.pearl-conversation-context { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; padding-top:8px; }
+.pearl-conversation-context strong { color:var(--text); font-weight:550; margin-right:auto; }
+.pearl-conversation-log { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:4px 6px 12px 0; }
+.pearl-conversation-empty { display:flex; flex-direction:column; gap:10px; padding:20px 0; }
+.pearl-conversation-empty h3 { margin:0 0 8px; font-weight:500; font-size:18px; letter-spacing:-.3px; }
+.pearl-conversation-empty .button { justify-content:flex-start; text-align:left; width:100%; font-size:14px; }
+.pearl-conversation-message { margin-bottom:24px; font-size:14px; line-height:1.8; overflow-wrap:anywhere; }
+.pearl-conversation-message>p { white-space:pre-wrap; margin:0 0 10px; }
+.pearl-conversation-message[data-role="user"] { background:var(--surface-content); border-radius:16px 16px 4px 16px; padding:12px 15px; margin-left:22px; }
+.pearl-conversation-message[data-role="user"]>p { margin:0; }
+.pearl-conversation-message .button { font-size:13px; }
+.pearl-conversation-status { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; }
+.pearl-conversation-error { font-size:14px; line-height:1.7; color:var(--text); }
+.pearl-conversation-pending { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:14px; }
+.pearl-conversation-pending svg { animation:pearl-assistant-spin 1s linear infinite; }
+@keyframes pearl-assistant-spin { to { transform:rotate(360deg); } }
+.pearl-composer { flex-shrink:0; border:1px solid var(--rim); border-radius:22px; background:var(--glass-face),var(--glass-heavy); box-shadow:var(--glass-shadow); backdrop-filter:blur(20px) saturate(145%); -webkit-backdrop-filter:blur(20px) saturate(145%); padding:10px; }
+.pearl-composer textarea { display:block; width:100%; resize:vertical; min-height:78px; max-height:180px; border:0; background:transparent; box-shadow:none; padding:7px 7px 4px; font-size:14px; line-height:1.7; border-radius:12px; }
+.pearl-composer textarea:focus-visible { outline:2px solid var(--accent); outline-offset:0; }
+.pearl-composer-actions { display:flex; align-items:center; gap:4px; margin-top:8px; }
+.pearl-composer-actions>a { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:var(--muted); }
+.pearl-composer-actions>a:hover { background:var(--surface-content); color:var(--text); }
+.pearl-composer-send { margin-left:auto; }
+@media(max-width:700px) { .pearl-composer textarea { font-size:16px; resize:none; } }
+@media(prefers-reduced-motion:reduce) { .pearl-conversation-pending svg { animation:none; } }
+@media(prefers-reduced-transparency:reduce) { .pearl-composer { background:var(--surface-content); backdrop-filter:none; -webkit-backdrop-filter:none; } }

@@ -76,3 +76,23 @@ The system SHALL show previous and proposed values, including the treatment-stag
 - **THEN** no persistence SHALL occur until the user confirms
 - **AND** discarding SHALL leave the original record unchanged
 - **AND** a proposal applied to an unsaved extraction draft SHALL remain in memory until the whole draft is confirmed
+
+
+### Requirement: Patient-scoped conversation and reviewed handoff
+The system SHALL provide a patient-scoped conversation with a persistent input area, explicit send, response, recoverable failure and reviewed edit handoff.
+
+#### Scenario: Read-only conversation across task pages
+- **WHEN** the user asks about the current saved record and navigates between task pages
+- **THEN** the conversation and unsent input SHALL remain in the same in-memory account and patient scope
+- **AND** no patient write SHALL occur from a question, response or opening review
+- **AND** late results from a changed patient or unmounted account session SHALL be ignored
+
+#### Scenario: Saved content changed before confirmation
+- **WHEN** the saved record differs from the proposal snapshot at handoff or before confirmation
+- **THEN** the system SHALL keep the proposal but prevent it from overwriting the newer record
+- **AND** discard SHALL remain available
+
+#### Scenario: Isolated local conversation
+- **WHEN** a public Demo conversation is submitted
+- **THEN** only current in-memory record facts and explicitly supplied note text SHALL be used by the bounded local organizer
+- **AND** no real Auth, OCR or LLM request SHALL be made

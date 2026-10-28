@@ -2,6 +2,8 @@
  * [POS]: 两个独立 Demo 与组件/布局预览共同依赖；不反向导入 App、model 或品牌候选。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md */
 import './styles.css'
+import './assistant.css'
+export * from './assistant'
 export * from './controls'
 export * from './disclosure'
 export * from './surfaces'

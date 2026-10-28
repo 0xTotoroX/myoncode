@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Pearl 公共壳、路由、患者/草稿上下文与账户动作。
- * [OUTPUT]: ProductLayout；五个主目的地、添加、账户菜单（含本机会话恢复/退出）与按任务 AI。
+ * [OUTPUT]: ProductLayout；五个主目的地、添加、精简账户菜单（设置与退出；恢复资料归设置）与按任务 AI。
  * [POS]: 正式和 /demo 共用的产品适配层；不持有患者写入状态，不重新实现玻璃布局。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md。
  */
@@ -9,14 +9,12 @@ import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-
 import { Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, FileText, HeartPulse, House, Moon, Plus, ScanLine, Sun, UserRound } from 'lucide-react'
 import { Dialog as AriaDialog, DialogTrigger, Popover, Modal, ModalOverlay, Heading } from 'react-aria-components'
 import { AppShell, Button, Dialog, useAssistantPanel } from '@/design-system'
-import { BackgroundMusicToggle } from '@/components/background-music-toggle'
 import { SourceLicenseLink } from '@/components/system/source-license-link'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { usePatientContext } from '@/lib/patient-context'
 import { useWorkspaceSession } from '@/lib/workspace/session'
 import { useLocale } from '@/lib/locale'
 import { useTheme } from '@/lib/theme'
-import { defaultAccentHex } from '@/lib/accent'
 import { ProductBrand } from './brand'
 import './product.css'
 
@@ -26,8 +24,8 @@ export type ProductLayoutProps = ProductIdentity & {
 }
 
 export function ProductLayout({ children, title, patientName, assistant, overview = false, isSigningOut, onSignOut, userLabel }: ProductLayoutProps) {
-  const { locale, setLocale } = useLocale()
-  const { theme, toggleTheme, setTheme, setAccent } = useTheme()
+  const { locale } = useLocale()
+  const { theme, toggleTheme } = useTheme()
   const demo = useDemoSession()
   const productPath = useProductPath()
   const patientId = usePatientContext()
@@ -79,20 +77,9 @@ export function ProductLayout({ children, title, patientName, assistant, overvie
         <Button kind="ghost" className="pearl-icon-button" aria-label={zh ? '账号菜单' : 'Account menu'}><UserRound size={20}/></Button>
         <Popover className="product-popover" placement="bottom end"><AriaDialog className="product-menu" aria-label={zh ? '账号菜单' : 'Account menu'}>
           {userLabel && <p className="product-account-label">{userLabel}</p>}
-          {menuLink('/patients', zh ? '全部病历' : 'All records')}
-          {menuLink('/settings', zh ? '设置与数据' : 'Settings & data')}
-          {menuLink('/models', zh ? '模型与用量' : 'Models & usage')}
-          <Button kind="ghost" onPress={toggleTheme}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>} {zh ? (theme === 'dark' ? '切换浅色' : '切换深色') : 'Toggle theme'}</Button>
-          <SourceLicenseLink locale={locale}/>
-          <div className="product-menu-music"><span>{zh ? '背景音乐' : 'Music'}</span><BackgroundMusicToggle layout="compact"/></div>
-          <a href="mailto:ghibli1024@gmail.com">{zh ? '联系与反馈' : 'Contact'}</a>
-          {menuLink('/settings#about', zh ? '关于知见' : 'About MyOncode')}
+          {menuLink('/settings', zh ? '账户与设置' : 'Account & settings')}
           {!demo && <Link to="/demo/home" onClick={() => setMenuOpen(false)}>{zh ? '访客体验' : 'Guest access'}</Link>}
-          {!demo && menuLink('/donate', zh ? '支持项目' : 'Support this project')}
-          {demo && <>
-            <Button kind="ghost" onPress={() => { setMenuOpen(false); demo.session.reset(); setLocale('zh'); setTheme('dark'); setAccent(defaultAccentHex) }}>{zh ? '恢复初始资料' : 'Restore initial data'}</Button>
-            <a href="/login">{zh ? '退出' : 'Exit'}</a>
-          </>}
+          {demo && <Link to="/login" onClick={() => setMenuOpen(false)}>{zh ? '退出' : 'Exit'}</Link>}
           {onSignOut && <Button kind="ghost" isDisabled={isSigningOut} onPress={() => { setMenuOpen(false); if (task?.hasUnsaved) setConfirmExit(true); else onSignOut() }}>{isSigningOut ? (zh ? '正在退出…' : 'Signing out…') : (zh ? '退出登录' : 'Sign out')}</Button>}
         </AriaDialog></Popover>
       </DialogTrigger>

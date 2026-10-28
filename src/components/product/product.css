@@ -19,7 +19,7 @@
 .product-menu a:hover { background:var(--surface-soft); }
 .product-account-label { color:var(--muted); padding:8px 12px; overflow-wrap:anywhere; font-size:14px; }
 .product-menu-music { display:flex; align-items:center; justify-content:space-between; padding-inline:12px; font-size:14px; }
-.product-popover { z-index:65; max-width:calc(100vw - 24px); max-height:calc(100dvh - 100px); overflow:auto; padding:8px; background:var(--surface-content); border:1px solid var(--border); border-radius:20px; box-shadow:0 8px 40px #0002; outline:none; }
+.product-popover { z-index:65; max-width:calc(100vw - 24px); max-height:calc(100dvh - 100px); overflow:auto; padding:8px; background:var(--glass-optics),var(--glass-face),var(--glass-heavy); border:1px solid var(--rim); border-top-color:var(--glass-edge); border-radius:20px; box-shadow:var(--glass-elevated-shadow); backdrop-filter:blur(24px) saturate(145%); -webkit-backdrop-filter:blur(24px) saturate(145%); outline:none; }
 .product-add-options { display:grid; gap:8px; margin-top:20px; }
 .product-add-options .button { justify-content:flex-start; padding:16px; white-space:normal; text-align:left; }
 .product-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:12px; margin-top:24px; }
@@ -37,4 +37,4 @@
 
 .pearl-audio-popover { position:fixed; right:8px; top:68px; z-index:75; width:min(19rem,calc(100vw - 16px)); padding:20px; border:1px solid var(--rim); border-radius:var(--radius-card); color:var(--text); background:var(--glass-face),var(--glass-heavy); box-shadow:var(--glass-shadow); backdrop-filter:blur(24px); }
 .pearl-audio-popover .button { width:100%; }
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .pearl-audio-popover { background:var(--surface-content); backdrop-filter:none; } }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) { .pearl-audio-popover,.product-popover { background:var(--surface-content); backdrop-filter:none; -webkit-backdrop-filter:none; } }

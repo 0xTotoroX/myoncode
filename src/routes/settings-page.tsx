@@ -4,12 +4,13 @@
  * [POS]: 账户设置；按账号加载，档案输入变化时条件同步表单，不通过 effect 复制状态。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button, NativeInput as Input, WorkspaceHeading } from '@/design-system'
+import { Button, ConfirmationDialog, NativeInput as Input, WorkspaceHeading } from '@/design-system'
+import { BackgroundMusicToggle } from '@/components/background-music-toggle'
 import { OriginStoryPaper } from '@/components/system/origin-story/origin-story-paper'
 import { SourceLicenseLink } from '@/components/system/source-license-link'
 import '@/components/product/account.css'
 import { brand } from '@/lib/brand'
-import { useDemoSession } from '@/lib/demo-session'
+import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -19,7 +20,7 @@ import { useOptionalAuth } from '@/lib/auth'
 import { copy, getCopy } from '@/lib/copy'
 import { useLocale, type Locale } from '@/lib/locale'
 import { getOnlineRequiredMessage } from '@/lib/network-status'
-import { accentPresets } from '@/lib/accent'
+import { accentPresets, defaultAccentHex } from '@/lib/accent'
 import { useTheme, type Theme } from '@/lib/theme'
 import { getUserProfile, ProfileSettingsError, saveUserProfile, deleteOwnAccount } from '@/lib/profile-settings'
 import { usePageExitGuard } from '@/lib/workspace/session'
@@ -39,6 +40,8 @@ type SettingsPageProps = {
 export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLabel }: SettingsPageProps) {
   const user = useOptionalAuth()?.user
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [resetOpen, setResetOpen] = useState(false)
+  const productPath = useProductPath()
   const aboutRef = useRef<HTMLButtonElement>(null)
   const { hash } = useLocation()
   useEffect(() => { if (hash === '#about') document.getElementById('about')?.scrollIntoView?.({ block: 'start' }) }, [hash])
@@ -161,6 +164,7 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
         <h2>{getCopy(copy.settings.accountSection, locale)}</h2>
         <div className="account-section-body">
           <p className="account-value">{accountLabel}</p>
+          <Link className="intake-link" to={productPath('/models')}>{zh ? '模型与用量' : 'Models & usage'}</Link>
           <form className="account-form" onSubmit={event => { event.preventDefault(); void handleSave() }}>
             <label className="account-field" htmlFor="settings-display-name">{getCopy(copy.settings.displayNameLabel, locale)}
               <Input data-testid="settings-display-name-input" id="settings-display-name" maxLength={60} onChange={event => { setDisplayName(event.target.value); setSaved(false) }} placeholder={getCopy(copy.settings.displayNamePlaceholder, locale)} value={displayName}/>
@@ -177,6 +181,7 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
           <SettingsField label={getCopy(copy.settings.localeLabel, locale)}><div className="account-options">
             {(['zh','en'] as const).map(value => <Button key={value} aria-pressed={locale === value} data-testid={`settings-locale-${value}`} onPress={() => handleLocaleChange(value)}>{getCopy(copy.localeToggle[value], locale)}</Button>)}
           </div></SettingsField>
+          <SettingsField label={zh ? '背景音乐' : 'Music'}><BackgroundMusicToggle layout="compact"/></SettingsField>
           <SettingsField label={getCopy(copy.settings.themeLabel, locale)}><div className="account-options">
             {(['light','dark'] as const).map(value => <Button key={value} aria-pressed={theme === value} data-testid={`settings-theme-${value}`} onPress={() => handleThemeChange(value)}>{getCopy(copy.themeToggle[value], locale)}</Button>)}
           </div></SettingsField>
@@ -195,6 +200,7 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
             {exportError && <p className="account-feedback" role="alert">{exportError}</p>}
             <div className="account-actions"><Button data-testid="settings-export-button" isDisabled={exporting} onPress={() => void handleExport()}>{getCopy(exporting ? copy.settings.exportingButton : copy.settings.exportButton, locale)}</Button><Link className="button button-ghost" to="/privacy">{zh ? '隐私条款' : 'Privacy'}</Link></div>
           </div>
+          {demo && <div className="account-actions"><Button onPress={() => setResetOpen(true)}>{zh ? '恢复初始资料' : 'Restore initial data'}</Button></div>}
           <details className="account-danger"><summary>{getCopy(copy.settings.deleteButton, locale)}</summary><div className="account-form">
             <p className="account-note">{demo ? (zh ? '账户注销暂不可用。' : 'Account deletion is currently unavailable.') : getCopy(copy.settings.deleteDescription, locale)}</p>
             <label className="account-field">{getCopy(copy.settings.deleteConfirmLabel, locale)}<Input data-testid="settings-delete-confirm-input" disabled={Boolean(demo)} onChange={event => setDeleteConfirmText(event.target.value)} value={deleteConfirmText}/></label>
@@ -216,5 +222,9 @@ export function SettingsPage({ isSigningOut, onSignOut, userIsAnonymous, userLab
       </section>
     </div>
     <OriginStoryPaper anchorRef={aboutRef} open={aboutOpen} onClose={() => setAboutOpen(false)} theme={theme}/>
+    <ConfirmationDialog isOpen={resetOpen} onCancel={() => setResetOpen(false)} title={zh ? '恢复初始资料？' : 'Restore initial data?'}>
+      <p>{zh ? '本次会话的修改、对话和未保存内容将被清除。' : 'Changes, conversations and unsaved information from this session will be cleared.'}</p>
+      <div className="product-dialog-actions"><Button autoFocus onPress={() => setResetOpen(false)}>{zh ? '取消' : 'Cancel'}</Button><Button kind="danger" onPress={() => { demo?.session.reset(); setLocale('zh'); setTheme('dark'); setAccent(defaultAccentHex); setResetOpen(false) }}>{zh ? '确认恢复' : 'Restore'}</Button></div>
+    </ConfirmationDialog>
   </ProductLayout>
 }

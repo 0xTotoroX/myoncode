@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 共享 UI 控件；病历/随访存储、日历日期工具、共享病历导航/删除确认、V3 壳层与双语 copy。
+ * [INPUT]: 共享 UI 控件；病历/随访存储、日历日期工具、共享病历导航/删除确认、Pearl 协作壳与双语 copy。
  * [OUTPUT]: FollowUpPage，提供患者隔离的随访状态、可恢复表单和就诊记录列表。
  * [POS]: /record/:id/follow-up 的前端编排；读取失败不伪装为空态，保存成功后重新读取。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
@@ -14,6 +14,7 @@ import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductLayout } from '@/components/product/product-layout'
+import { PatientAssistant } from '@/components/product/patient-assistant'
 import { VisitPreparation } from '@/components/record/visit-preparation'
 import { usePageExitGuard } from '@/lib/workspace/session'
 import { DeleteRecordButton } from '@/components/record/delete-record-button'
@@ -158,7 +159,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
     setForm({ ...form, nextPlan: after })
   }
   return <ProductLayout patientName={recordResource.data?.basicInfo?.name} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel}
-    title={getCopy(copy.followUp.title, locale)} assistant={ready && <VisitQuestions locale={locale} {...analysis} error={adoptionError ?? analysis.error} disabled={Boolean(operation)} adoptedQuestions={analysis.result?.followUpQuestions.filter(question => form.nextPlan.includes(question))} onAnalyze={demo ? undefined : analysis.analyze} onAdopt={adoptQuestion}/> }>
+    title={getCopy(copy.followUp.title, locale)} assistant={ready && recordResource.data ? <PatientAssistant record={recordResource.data}/> : undefined}>
     <div className="clinical-workspace">
       <WorkspaceHeading title={locale === 'zh' ? '随访' : 'Visits'} trailing={<div className="pearl-actions">
         <Button isDisabled={!ready} onPress={() => { formHeading.current?.focus({ preventScroll: true }); formHeading.current?.scrollIntoView({ block: 'start' }) }}>{locale === 'zh' ? (editingId ? '继续编辑' : '记录随访') : (editingId ? 'Continue editing' : 'Record visit')}</Button>
@@ -169,6 +170,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
       {error && <p className="error-banner" role="alert">{error}</p>}
       {!ready ? <RecordLoadFeedback isLoading={loading} message={getCopy(recordResource.error || !recordResource.data ? copy.clinicalWorkflow.recordUnavailable : copy.followUp.loadFailedFeedback, locale)} onRetry={() => { recordResource.reload(); visitsResource.reload() }}/> : <>
         <VisitPreparation patientId={patientId} record={recordResource.data!} visits={visits}/>
+        <VisitQuestions locale={locale} {...analysis} error={adoptionError ?? analysis.error} disabled={Boolean(operation)} adoptedQuestions={analysis.result?.followUpQuestions.filter(question => form.nextPlan.includes(question))} onAnalyze={demo ? undefined : analysis.analyze} onAdopt={adoptQuestion}/>
         <form id="new-entry" className="clinical-form" noValidate onSubmit={event => { event.preventDefault(); void handleSave() }}>
           <h2 ref={formHeading} tabIndex={-1}>{getCopy(editingId ? copy.clinicalWorkflow.editVisit : copy.followUp.formTitle, locale)}</h2>
           <fieldset className="pearl-field-grid" disabled={Boolean(operation)}>

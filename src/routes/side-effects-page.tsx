@@ -12,6 +12,7 @@ import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { ProductLayout } from '@/components/product/product-layout'
+import { PatientAssistant } from '@/components/product/patient-assistant'
 import { DeleteRecordButton } from '@/components/record/delete-record-button'
 import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
 import { calendarDateOffset, calendarDaysBetween, isCalendarDate, localCalendarDate } from '@/lib/calendar-date'
@@ -310,7 +311,7 @@ function SideEffectsPatientPage({ patientId: id, isSigningOut, onSignOut, userIs
     setSummaryError(copied ? null : getCopy(copy.clinicalWorkflow.copyFailed, locale))
   }
 
-  return <ProductLayout patientName={recordResource.data?.basicInfo?.name} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.sideEffects.title, locale)}>
+  return <ProductLayout assistant={recordResource.data && <PatientAssistant record={recordResource.data}/>} patientName={recordResource.data?.basicInfo?.name} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel} title={getCopy(copy.sideEffects.title, locale)}>
     <div className="clinical-workspace">
       <WorkspaceHeading title={locale === 'zh' ? '症状记录' : 'Symptoms'} trailing={<Link className="intake-link" to={productPath(`/record/${id}/follow-up`)}>{locale === 'zh' ? '随访' : 'Visits'}</Link>}/>
       {!ready ? <RecordLoadFeedback isLoading={loading} message={getCopy(recordResource.error || !recordResource.data ? copy.clinicalWorkflow.recordUnavailable : copy.sideEffects.loadFailedFeedback, locale)} onRetry={() => { recordResource.reload(); effectsResource.reload() }}/> : <>

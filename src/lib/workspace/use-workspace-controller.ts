@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 当前账号/Demo 会话、患者读写服务及 workspace 的提取/编辑/OCR 动作。
  * [OUTPUT]: useWorkspaceController，供页面组合状态与交互。
- * [POS]: workspace 的身份、初次恢复与化验读回编排；主题/语言变更保留草稿和队列。
+ * [POS]: workspace 的身份、初次恢复、AI 建议版本核对与化验读回编排；主题/语言变更保留草稿和队列。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部，并同步本目录 AGENTS.md。
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -19,9 +19,11 @@ import * as extractionActions from './extraction-actions'
 import * as editingActions from './editing-actions'
 import * as ocrActions from './ocr-actions'
 import { sameRecordVersion } from './record-version'
+import type { PatientRecordEdit } from '@/lib/records/record-editing'
 
 export function useWorkspaceController(patientId: string | null) {
   const baseRecordRef = useRef<PatientRecord | null>(null)
+  const assistantReviewRef = useRef(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const editQueueRef = useRef<ReturnType<typeof createRecordEditQueue> | null>(null)
   const user = useOptionalAuth()?.user
@@ -51,6 +53,7 @@ export function useWorkspaceController(patientId: string | null) {
 
   useEffect(() => {
     baseRecordRef.current = null
+    assistantReviewRef.current = false
     editQueueRef.current = null
     operationRef.current = null
     createRequestIdRef.current = undefined
@@ -134,7 +137,7 @@ export function useWorkspaceController(patientId: string | null) {
   }
 
   async function retryLastAction() {
-    if (state.pendingEdits) return editingActions.confirmConversationalEdit(context)
+    if (state.pendingEdits) return confirmEdits()
     if (state.retryMode === 'save') return extractionActions.retryPendingSave(context)
     if (state.retryMode === 'edit' && state.retryAnswer && state.record) {
       return runConversationalEdit(state.retryAnswer)
@@ -156,6 +159,58 @@ export function useWorkspaceController(patientId: string | null) {
 
   function setExtractionInput(extractionInput: string) {
     setState((current) => ({ ...current, extractionInput }))
+  }
+
+  async function stageAssistantEdits(base: PatientRecord, edits: PatientRecordEdit[]) {
+    if (!patientId || base.id !== patientId || operationRef.current || editQueueRef.current?.pending || labImportActiveRef.current || state.pendingReview || state.pendingEdits) return false
+    const generation = generationRef.current
+    const operation = Symbol()
+    operationRef.current = operation
+    setIsRefreshing(true)
+    try {
+      const latest = await (demoSession ? demoSession.loadRecord(patientId) : loadPatientRecordById(patientId))
+      if (generationRef.current !== generation) return false
+      if (!latest || !sameRecordVersion(base, latest)) {
+        setState(current => ({ ...current, error: locale === 'zh' ? '病历已更新，请返回 AI 协作，基于最新病历重新整理。当前建议没有保存。' : 'The record changed. Ask again using the latest record. Nothing was saved.' }))
+        return false
+      }
+      baseRecordRef.current = latest
+      assistantReviewRef.current = true
+      setState(current => ({ ...current, record: latest, pendingEdits: edits, pendingReview: false, error: null, recordOutdated: false, retryMode: null, extractionInput: '' }))
+      return true
+    } catch {
+      if (generationRef.current === generation) setState(current => ({ ...current, error: locale === 'zh' ? '读取最新病历失败，请返回 AI 协作重试。建议已保留。' : 'Could not read the latest record. Return to the assistant to retry.' }))
+      return false
+    } finally {
+      if (operationRef.current === operation) { operationRef.current = null; setIsRefreshing(false) }
+    }
+  }
+
+  async function confirmEdits() {
+    // Re-read before saving an assistant proposal: the review may have stayed open while another page changed the record.
+    if (assistantReviewRef.current && state.record?.id && state.pendingEdits) {
+      if (operationRef.current || editQueueRef.current?.pending || labImportActiveRef.current) return
+      const operation = Symbol()
+      const generation = generationRef.current
+      operationRef.current = operation
+      setIsRefreshing(true)
+      try {
+        const latest = await (demoSession ? demoSession.loadRecord(state.record.id) : loadPatientRecordById(state.record.id))
+        if (generationRef.current !== generation) return
+        if (!sameRecordVersion(state.record, latest)) {
+          setState(current => ({ ...current, recordOutdated: true, error: locale === 'zh' ? '病历已更新，未保存这次修改。请放弃旧建议，重新整理。' : 'The record changed. Nothing was saved. Discard this proposal and ask again.' }))
+          return
+        }
+      } catch {
+        if (generationRef.current === generation) setState(current => ({ ...current, error: locale === 'zh' ? '暂时无法核对最新病历，修改已保留，请重试。' : 'Could not verify the latest record. Your changes are retained; retry.' }))
+        return
+      } finally {
+        if (operationRef.current === operation) { operationRef.current = null; setIsRefreshing(false) }
+      }
+    }
+    const saved = await editingActions.confirmConversationalEdit(context)
+    if (saved) assistantReviewRef.current = false
+    return saved
   }
 
   async function reloadAfterLabSave(id: string) {
@@ -204,11 +259,13 @@ export function useWorkspaceController(patientId: string | null) {
     recentRecord,
     refreshRecord,
     confirmRecord: () => extractionActions.retryPendingSave(context),
-    confirmEdits: () => editingActions.confirmConversationalEdit(context),
-    discardEdits: () => setState((current) => ({ ...current, pendingEdits: null, error: null, retryMode: null })),
+    confirmEdits,
+    stageAssistantEdits,
+    discardEdits: () => { assistantReviewRef.current = false; setState((current) => ({ ...current, pendingEdits: null, error: null, retryMode: null })) },
     startNew: () => {
       if (operationRef.current || editQueueRef.current?.pending || labImportActiveRef.current) return
       editQueueRef.current = null
+      assistantReviewRef.current = false
       generationRef.current += 1
       createRequestIdRef.current = undefined
       setState(createInitialExtractionState())
