@@ -49,7 +49,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-aria-components', '@tanstack/react-query', 'react-hook-form', '@hookform/resolvers/zod', 'zod'],
+    include: ['react', 'react-dom', 'react-aria-components', '@tanstack/react-query', 'react-hook-form', '@hookform/resolvers/zod', 'zod', 'pdfjs-dist', '@firecrawl/anydoc-wasm'],
   },
   test: {
     exclude: [...configDefaults.exclude, 'archive/**', 'work/**', 'output/**'],

@@ -5,7 +5,8 @@
 
 业务目录
 records/: 病历读写、字段编辑队列、分享、体格指标与病程时间；见目录 AGENTS.md。
-labs/: 化验字典、OCR 复核、趋势计算与批次保存；见目录 AGENTS.md。
+labs/: 化验字典、来源列/限定值复核、趋势计算与批次保存；见目录 AGENTS.md。
+documents/: AnyDoc Worker、本地文档计划与按需图片 OCR，含图 PDF 复用整份识别；见目录 AGENTS.md。
 workspace/: 工作台状态、提取/OCR/编辑动作与页面控制器；见目录 AGENTS.md。
 llm/: 模型请求适配、provider 设置客户端与协议类型。
 theme/: surface、文字、边框和动效 token。
@@ -24,8 +25,8 @@ dashboard-data.ts: 计数与最新指标/随访聚合，保留各分区错误。
 提取与记录输出
 extraction.ts: 结构化提取请求、JSON 解析、缺失字段追问与失败恢复；纯数据清洗/补全/合并委托 records/patient-record-normalization，保留既有导出入口。
 extraction-prompt.ts: 紧凑的 PatientRecord 输出字段合同。
-medical-document-ocr.ts: 图片/PDF 校验、账号绑定的单次 OCR 请求和本地化错误映射。
-pdf-report-images.ts: PDF.js 同源渲染、按页排序转图、整份报告载荷限制和资源释放。
+medical-document-ocr.ts: 图片/PDF 校验、发起账号快照、可取消的单次 OCR 请求和文档/OCR 错误映射。
+pdf-report-images.ts: PDF.js 同源内容检查与预览、按页排序转图、整份报告载荷限制和资源释放。
 clinical-analysis.ts: 非诊断辅助分析 prompt、响应校验与调用入口。
 export-record.ts: 等待克隆外部样式与字体后隔离浅色正文，按内容块/文字行分页生成 PDF/PNG；失败阻止无样式下载，下载前复核账号/页面作用域。
 model-catalog.ts: 声明式模型目录与文字/图像默认模型。

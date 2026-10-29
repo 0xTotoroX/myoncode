@@ -14,7 +14,7 @@
 | 已保存数据 | TanStack Query：读取、提交结果与缓存更新统一；不与表单草稿混在同一 state | 正式读取缓存按账号/模式/患者隔离，提交后失效；草稿仍由原队列管理。Demo对接纯内存仓库，关闭无意义重试/聚焦刷新 |
 | 本地交互状态 | hooks / reducer + 有范围的 Context | 菜单、主题、AI 面板、步骤状态；不让 Query 管弹窗，不让表单状态成为已保存病历 |
 | 图表 | 正式保留临床 SVG；独立预览使用 Recharts | 正式已有坐标轴、范围、不同单位、日期定位、局部滚动、等价表格与SVG导出；换库没有用户收益，因此从正式安装清单移除未用的 Recharts，5190 的实际消费者继续按需加载 |
-| 文件输入与原件 | 原生文件能力 + React Aria DropZone；PDF.js 按需加载原件 | 5188 固定虚构 PDF 可选择/拖入并核对；5190 仍为示例选择，不冒充真实上传/OCR |
+| 文件输入与原件 | 原生文件能力 + React Aria DropZone；AnyDoc 0.2.4 WASM 在 Worker 中解析 Word/文字 PDF，PDF.js 检查含图页面与预览 | 正式本地摄入入口按需补图片 OCR；Word 提供原件下载核对；原有两个独立预览仍按各自已验收范围呈现，未代表生产发布 |
 | 基础运行时 | React + TypeScript + Vite；正式路由继续 React Router | 三宿主统一 React 18；两个 Demo 共用自己的锁文件/物理依赖，正式使用本仓库锁文件及 Router 7；解析去重避免两份 React |
 | 文档与预览 | Markdown + 真实组件/布局预览 | DESIGN.md 唯一合同；暂不添加 Storybook 或发布 npm 包 |
 

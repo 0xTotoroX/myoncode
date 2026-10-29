@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({ ocr: vi.fn(), save: vi.fn() }))
 vi.mock('@/lib/locale', () => ({ useLocale: () => ({ locale: 'zh' }) }))
+vi.mock('@/lib/documents/read-medical-document', () => ({ readMedicalDocument: mocks.ocr }))
 vi.mock('@/lib/medical-document-ocr', () => ({ recognizeMedicalDocument: mocks.ocr, getMedicalDocumentOcrMessage: () => '识别失败' }))
 vi.mock('@/lib/labs/lab-report-storage', () => ({ saveLabReportBatch: mocks.save }))
 import { LabReportImport } from './lab-report-import'
@@ -23,7 +24,7 @@ function renderImport(onSaved: (patientId: string) => Promise<void> = vi.fn(asyn
 }
 async function upload(text = '检查日期 2026-10-02\n白细胞 4.2 参考范围 3.5-9.5') {
   mocks.ocr.mockResolvedValueOnce({ text })
-  fireEvent.change(screen.getByLabelText('报告图片或 PDF'), { target: { files: [new File(['synthetic'], 'synthetic.png', { type: 'image/png' })] } })
+  fireEvent.change(screen.getByLabelText('报告图片、PDF 或 Word'), { target: { files: [new File(['synthetic'], 'synthetic.png', { type: 'image/png' })] } })
   await screen.findByRole('table', { name: '化验指标审核' })
 }
 const saveButton = () => screen.getByRole('button', { name: '确认并保存化验报告' }) as HTMLButtonElement
@@ -120,7 +121,7 @@ describe('patient-scoped lab report review', () => {
     mocks.ocr.mockReturnValueOnce(new Promise((done) => { resolve = done }))
     const props = { disabled: false, onActiveChange: vi.fn(), onSaved: vi.fn(), theme: 'light' as const }
     const view = render(<MemoryRouter><LabReportImport {...props} key="a" record={patient} /></MemoryRouter>)
-    fireEvent.change(screen.getByLabelText('报告图片或 PDF'), { target: { files: [new File(['a'], 'a.png', { type: 'image/png' })] } })
+    fireEvent.change(screen.getByLabelText('报告图片、PDF 或 Word'), { target: { files: [new File(['a'], 'a.png', { type: 'image/png' })] } })
     view.rerender(<MemoryRouter><LabReportImport {...props} record={{ ...patient, id: 'patient-b', basicInfo: { name: '合成患者乙' } }} /></MemoryRouter>)
     await act(async () => resolve({ text: '2026-10-02\n白细胞 4.2' }))
     expect(screen.queryByRole('table')).toBeNull()
@@ -132,7 +133,7 @@ describe('patient-scoped lab report review', () => {
 it('keeps each report draft and displayed date when switching and saving the queue', async () => {
   mocks.ocr.mockResolvedValueOnce({ text: '2026-10-01\n白细胞 4.2' }).mockResolvedValueOnce({ text: '2026-10-02\n白细胞 5.2' })
   renderImport()
-  fireEvent.change(screen.getByLabelText('报告图片或 PDF'), { target: { files: ['a.png', 'b.png'].map(name => new File(['synthetic'], name, { type: 'image/png' })) } })
+  fireEvent.change(screen.getByLabelText('报告图片、PDF 或 Word'), { target: { files: ['a.png', 'b.png'].map(name => new File(['synthetic'], name, { type: 'image/png' })) } })
   await screen.findByRole('button', { name: 'b.png · 待审核' })
   const value = screen.getByLabelText('数值 1')
   value.focus()
@@ -168,7 +169,7 @@ function deferred<T>() {
 it('keeps each file independently reviewable when one OCR request fails', async () => {
   mocks.ocr.mockResolvedValueOnce({ text: '2026-10-01\n白细胞 4.2' }).mockRejectedValueOnce(new Error('bad image')).mockResolvedValueOnce({ text: '2026-10-03\n白细胞 6.2' })
   renderImport()
-  const input = screen.getByLabelText('报告图片或 PDF') as HTMLInputElement
+  const input = screen.getByLabelText('报告图片、PDF 或 Word') as HTMLInputElement
   expect(input.multiple).toBe(true)
   fireEvent.change(input, { target: { files: ['a.png', 'b.png', 'c.png'].map((name) => new File(['synthetic'], name, { type: 'image/png' })) } })
   await screen.findByRole('button', { name: 'c.png · 待审核' })
@@ -187,17 +188,19 @@ it('keeps each file independently reviewable when one OCR request fails', async 
   expect(mocks.save.mock.calls.map(([input]) => [input.batch.sourceFileName, input.batch.testDate])).toEqual([['a.png', '2026-10-01'], ['b.png', '2026-10-02'], ['c.png', '2026-10-03']])
 })
 
-it('resets units and reference limits when changing the indicator and requires a new duplicate check', async () => {
+it('preserves source units and limits when changing the indicator and blocks unit conflicts', async () => {
   mocks.save.mockResolvedValueOnce({ status: 'duplicate', existingBatch: { id: 'existing' } })
   renderImport()
   await upload()
   fireEvent.click(saveButton())
   await screen.findByRole('button', { name: '确认替换已有批次' })
   fireEvent.change(screen.getByLabelText('指标 1'), { target: { value: 'hemoglobin' } })
-  expect((screen.getByLabelText('单位 1') as HTMLInputElement).value).toBe('g/L')
-  expect((screen.getByLabelText('参考下限 1') as HTMLInputElement).value).toBe('115')
-  expect((screen.getByLabelText('参考上限 1') as HTMLInputElement).value).toBe('150')
+  expect((screen.getByLabelText('单位 1') as HTMLInputElement).value).toBe('10^9/L')
+  expect((screen.getByLabelText('参考下限 1') as HTMLInputElement).value).toBe('3.5')
+  expect((screen.getByLabelText('参考上限 1') as HTMLInputElement).value).toBe('9.5')
   expect(screen.queryByRole('button', { name: '确认替换已有批次' })).toBeNull()
+  expect(saveButton().disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('单位 1'), { target: { value: 'g/L' } })
   fireEvent.click(saveButton())
   await screen.findByText('化验报告已保存。')
   expect(mocks.save.mock.calls[1][0].replaceExisting).toBe(false)
@@ -244,7 +247,7 @@ it('does not refresh an earlier report while another report is still saving', as
   const readCommitStates: boolean[] = []
   const onSaved = vi.fn(async () => { readCommitStates.push(secondCommitted) })
   renderImport(onSaved)
-  fireEvent.change(screen.getByLabelText('报告图片或 PDF'), { target: { files: ['a.png', 'b.png'].map((name) => new File(['synthetic'], name, { type: 'image/png' })) } })
+  fireEvent.change(screen.getByLabelText('报告图片、PDF 或 Word'), { target: { files: ['a.png', 'b.png'].map((name) => new File(['synthetic'], name, { type: 'image/png' })) } })
   await screen.findByRole('button', { name: 'b.png · 待审核' })
   fireEvent.click(saveButton())
   await waitFor(() => expect((screen.getByLabelText('检查日期 1') as HTMLInputElement).value).toBe('2026-10-02'))

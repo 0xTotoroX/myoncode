@@ -14,7 +14,9 @@ import { extractLabReportReviewRows, getLabReviewIssues, hasBlockingReviewRows, 
 import { saveLabReportBatch } from '@/lib/labs/lab-report-storage'
 import { classifyLabReading } from '@/lib/labs/lab-results'
 import { useLocale } from '@/lib/locale'
-import { getMedicalDocumentOcrMessage, recognizeMedicalDocument } from '@/lib/medical-document-ocr'
+import { getMedicalDocumentOcrMessage } from '@/lib/medical-document-ocr'
+import { readMedicalDocument } from '@/lib/documents/read-medical-document'
+import { MEDICAL_DOCUMENT_TYPES } from '@/lib/documents/document-plan'
 import type { LabResultCategory, PatientRecord } from '@/types/patient'
 import { SourceDocument } from './source-document'
 
@@ -26,6 +28,8 @@ const CATEGORIES: { value: LabResultCategory; zh: string; en: string }[] = [
 const ISSUES: Record<LabReviewIssue, { zh: string; en: string }> = {
   indicator: { zh: '请选择指标', en: 'Select an indicator' },
   value: { zh: '请输入有效数值', en: 'Enter a valid number' },
+  'qualified-value': { zh: '这是限定值，不能作为精确数值保存；请核对原报告或排除此行', en: 'A qualified value cannot be saved as exact. Check the report or exclude this row' },
+  unit: { zh: '单位与指标不符，请核对原报告', en: 'The unit conflicts with this indicator; check the original report' },
   date: { zh: '请填写完整有效日期', en: 'Enter a valid full date' },
   reference: { zh: '参考范围须为数字，且下限不大于上限', en: 'Use numeric limits with lower ≤ upper' },
 }
@@ -119,7 +123,7 @@ function PatientLabReportImport({ disabled, record, onActiveChange, onSaved }: L
   async function recognizeDraft(draft: ReportDraft, generation: number) {
     updateDraft(draft.id, { phase: 'ocr', error: null, duplicate: false })
     try {
-      const result = demo ? { text: getDemoLabOcrText(draft.category, draft.file.name.includes('2')) } : await recognizeMedicalDocument(draft.file)
+      const result = demo ? { text: getDemoLabOcrText(draft.category, draft.file.name.includes('2')) } : await readMedicalDocument(draft.file)
       if (!alive.current || generation !== generationRef.current) return
       updateDraft(draft.id, { ocrText: result.text, rows: extractLabReportReviewRows(result.text, draft.category), phase: 'review' })
     } catch (cause) {
@@ -222,7 +226,7 @@ function PatientLabReportImport({ disabled, record, onActiveChange, onSaved }: L
       {saved ? <p className="mt-3 text-sm text-[var(--clinical-success)]" role="status">{locale === 'zh' ? '化验报告已保存。' : 'Lab report saved.'}</p> : null}
       <fieldset hidden={queue.length > 0} className="lab-upload-controls mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end" disabled={!patientId || disabled || queue.length > 0}>
         <label className="min-w-40 text-sm">{locale === 'zh' ? '报告类型' : 'Report type'}<NativeSelect className="mt-1 w-full" onChange={(event) => setUploadCategory(event.target.value as LabResultCategory)} value={uploadCategory}>{CATEGORIES.map((entry) => <option key={entry.value} value={entry.value}>{entry[locale]}</option>)}</NativeSelect></label>
-        {demo ? <div className="min-w-0 flex-1 text-sm"><Button className="w-full" onPress={() => void recognizeFiles([new File([''], '化验报告1.txt'), new File([''], '化验报告2.txt')])} type="button">{locale === 'zh' ? '载入化验报告' : 'Load lab reports'}</Button></div> : (<label className="min-w-0 flex-1 text-sm">{locale === 'zh' ? '报告图片或 PDF' : 'Report image or PDF'}<NativeInput accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" className="mt-1 w-full" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void recognizeFiles(files) }} type="file" /></label>)}
+        {demo ? <div className="min-w-0 flex-1 text-sm"><Button className="w-full" onPress={() => void recognizeFiles([new File([''], '化验报告1.txt'), new File([''], '化验报告2.txt')])} type="button">{locale === 'zh' ? '载入化验报告' : 'Load lab reports'}</Button></div> : (<label className="min-w-0 flex-1 text-sm">{locale === 'zh' ? '报告图片、PDF 或 Word' : 'Report image, PDF or Word'}<NativeInput accept={MEDICAL_DOCUMENT_TYPES.join(',')} className="mt-1 w-full" multiple onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ''; void recognizeFiles(files) }} type="file" /></label>)}
       </fieldset>
       {queue.length > 1 ? <div aria-label={locale === 'zh' ? '报告队列' : 'Report queue'} className="lab-report-queue">{queue.map((entry) => <Button aria-pressed={entry.id === selectedId} className="aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--accent-soft)]" key={entry.id} onPress={() => setSelectedId(entry.id)} type="button">{entry.file.name} · {entry.phase === 'committed' ? (locale === 'zh' ? '已保存' : 'Saved') : entry.error ? (locale === 'zh' ? '失败，可重试' : 'Failed, retry available') : entry.phase === 'review' ? (locale === 'zh' ? '待审核' : 'Review') : (locale === 'zh' ? '处理中' : 'Processing')}</Button>)}</div> : null}
       {refreshError ? <p className="mt-3 text-sm text-[var(--danger)]" role="alert">{refreshError}</p> : null}
@@ -242,7 +246,7 @@ function PatientLabReportImport({ disabled, record, onActiveChange, onSaved }: L
               <thead><tr>{(locale === 'zh' ? ['保存', '指标', '数值', '单位', '参考下限', '参考上限', '检查日期'] : ['Include', 'Indicator', 'Value', 'Unit', 'Lower limit', 'Upper limit', 'Test date']).map((label) => <th className="px-2 py-2 font-semibold" key={label}>{label}</th>)}</tr></thead>
               <tbody>{rows.map((row, index) => <tr className="border-t border-[var(--border)] align-top" key={row.id}>
                 <td data-label={locale === 'zh' ? '保存' : 'Include'} className="px-2 py-2"><Checkbox aria-label={`${locale === 'zh' ? '保存第' : 'Include row'} ${index + 1} ${locale === 'zh' ? '行' : ''}`} isSelected={row.include} isDisabled={busy || phase === 'committed'} onChange={include => updateRow(row.id, { include })}>{null}</Checkbox></td>
-                <td data-label={locale === 'zh' ? '指标' : 'Indicator'} className="min-w-64 px-2 py-2"><NativeSelect aria-label={`${locale === 'zh' ? '指标' : 'Indicator'} ${index + 1}`} className="w-full" onChange={(event) => { const item = indicators.find((entry) => entry.code === event.target.value); updateRow(row.id, { itemCode: item?.code ?? '', itemName: item?.name ?? row.itemName, unit: item?.unit ?? '', referenceLow: String(item?.referenceLow ?? ''), referenceHigh: String(item?.referenceHigh ?? ''), status: item ? 'mapped' : 'needs-review' }) }} value={row.itemCode}><option value="">{locale === 'zh' ? '请选择指标或排除此行' : 'Select an indicator or exclude'}</option>{indicators.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</NativeSelect><p className="mt-1 max-w-sm break-words text-[var(--muted)]">{row.rawText}</p><p className={`mt-1 ${getLabReviewIssues(row, category).length ? 'text-[var(--danger)]' : 'text-[var(--muted)]'}`}>{reviewStatus(row)}</p></td>
+                <td data-label={locale === 'zh' ? '指标' : 'Indicator'} className="min-w-64 px-2 py-2"><NativeSelect aria-label={`${locale === 'zh' ? '指标' : 'Indicator'} ${index + 1}`} className="w-full" onChange={(event) => { const item = indicators.find((entry) => entry.code === event.target.value); updateRow(row.id, { itemCode: item?.code ?? '', itemName: item?.name ?? row.itemName, unit: row.unit || item?.unit || '', status: item ? 'mapped' : 'needs-review' }) }} value={row.itemCode}><option value="">{locale === 'zh' ? '请选择指标或排除此行' : 'Select an indicator or exclude'}</option>{indicators.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</NativeSelect><p className="mt-1 max-w-sm break-words text-[var(--muted)]">{row.rawText}</p><p className={`mt-1 ${getLabReviewIssues(row, category).length ? 'text-[var(--danger)]' : 'text-[var(--muted)]'}`}>{reviewStatus(row)}</p></td>
                 <td data-label={locale === 'zh' ? '数值' : 'Value'} className="min-w-28 px-2 py-2">{textField(row, index, 'value', locale === 'zh' ? '数值' : 'Value')}</td>
                 <td data-label={locale === 'zh' ? '单位' : 'Unit'} className="min-w-28 px-2 py-2">{textField(row, index, 'unit', locale === 'zh' ? '单位' : 'Unit')}</td>
                 <td data-label={locale === 'zh' ? '参考下限' : 'Lower limit'} className="min-w-28 px-2 py-2">{textField(row, index, 'referenceLow', locale === 'zh' ? '参考下限' : 'Lower limit')}</td>

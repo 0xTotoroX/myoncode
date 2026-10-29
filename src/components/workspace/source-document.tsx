@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 当前操作的本地 File，可选识别文字；PDF.js 按需加载。
- * [OUTPUT]: SourceDocument，原图/PDF 分页缩放和 OCR 文字的就地核对。
+ * [OUTPUT]: SourceDocument，原图/PDF 分页缩放、Word 原件下载和识别文字的就地核对。
  * [POS]: 病历和化验审核共用；文件仅留内存，关闭/切换时释放 URL、画布与 PDF worker。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
@@ -20,8 +20,10 @@ function FilePreview({ file }: { file: File }) {
   const [zoom, setZoom] = useState(1)
   const [error, setError] = useState(false)
   const [rendered, setRendered] = useState<{ file: File; page: number; zoom: number } | null>(null)
+  const downloadRef = useRef<HTMLAnchorElement>(null)
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
   const isImage = /^image\//.test(file.type)
+  const isWord = /\.docx?$/i.test(file.name) || /word/.test(file.type)
   const pdf = document?.file === file ? document.pdf : null
 
   if (previousFile !== file) { setPreviousFile(file); setError(false); setPageNumber(1); setZoom(1) }
@@ -30,7 +32,10 @@ function FilePreview({ file }: { file: File }) {
     let disposed = false
     let task: PDFDocumentLoadingTask | undefined
     let url: string | undefined
-    if (isImage) {
+    if (isWord) {
+      url = URL.createObjectURL(file)
+      if (downloadRef.current) downloadRef.current.href = url
+    } else if (isImage) {
       url = URL.createObjectURL(file)
       if (imageRef.current) imageRef.current.src = url
     } else if (isPdf) {
@@ -46,7 +51,7 @@ function FilePreview({ file }: { file: File }) {
       })()
     }
     return () => { disposed = true; if (url) URL.revokeObjectURL(url); if (task) void task.destroy().catch(() => undefined) }
-  }, [file, isImage, isPdf])
+  }, [file, isImage, isPdf, isWord])
 
   useEffect(() => {
     if (!pdf || !canvasRef.current) return
@@ -69,6 +74,7 @@ function FilePreview({ file }: { file: File }) {
     return () => { disposed = true; render?.cancel() }
   }, [file, pdf, pageNumber, zoom])
 
+  if (isWord) return <a ref={downloadRef} className="inline-flex min-h-11 items-center text-[var(--accent)] underline" download={file.name}>{locale === 'zh' ? '下载 Word 原件核对' : 'Download the original Word document'}</a>
   if (!isImage && !isPdf) return null
   const ready = isImage ? rendered?.file === file : rendered?.file === file && rendered.page === pageNumber && rendered.zoom === zoom
   return <div className="source-viewer">

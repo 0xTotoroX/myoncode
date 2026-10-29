@@ -1,6 +1,6 @@
 /**
- * [INPUT]: 依赖 @/lib/labs/lab-dictionary 的分类字典、OCR 候选归一化和参考范围解析，依赖 @/lib/labs/lab-results 的血常规派生指标生成。
- * [OUTPUT]: 对外提供 LabReviewRow、OCR 复核行、逐行校验、确认读数与报告日期解析。
+ * [INPUT]: 依赖 @/lib/labs/lab-dictionary 的分类字典、来源列解析和参考范围解析，依赖 @/lib/labs/lab-results 的血常规派生指标生成。
+ * [OUTPUT]: 对外提供 LabReviewRow、文档/OCR 复核行、比较符/单位/日期校验、确认读数与报告日期解析。
  * [POS]: lib/labs 的网页端实验室报告摄入纯逻辑层，把 OCR 文本转成可复核表格行，并在确认后输出可写入 Supabase 的 LabResult。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
@@ -8,9 +8,10 @@ import {
   findLabIndicator,
   getLabIndicatorsByCategory,
   matchLabIndicatorInText,
-  normalizeLabCandidate,
+  hasLabUnitConflict,
   parseReferenceRange,
 } from '@/lib/labs/lab-dictionary'
+import { fieldsFromCells, fieldsFromText, reportCells, reportColumns, type ReportColumns, type ReportFields } from './lab-report-fields'
 import { buildDerivedBloodRoutineReadings } from '@/lib/labs/lab-results'
 import { isCalendarDate } from '@/lib/calendar-date'
 import type { LabResult, LabResultCategory } from '@/types/patient'
@@ -54,89 +55,51 @@ export function buildLabReportDate(text: string) {
   return ''
 }
 
-function extractReferenceText(line: string) {
-  const explicit = line.match(/参考(?:范围|值)?[:：]?\s*([<>≤≥]?\s*-?\d+(?:\.\d+)?\s*(?:[-~～至]\s*-?\d+(?:\.\d+)?)?)/)
-
-  return explicit?.[1] ?? ''
-}
-
-function stripKnownNoise(line: string, category: LabResultCategory) {
-  const item = matchLabIndicatorInText(category, line)
-  let clean = line
-
-  if (item) {
-    for (const alias of item.aliases) {
-      clean = clean.replace(new RegExp(alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ')
-    }
-  }
-
-  return clean
-    .replace(/\d{4}[-/.年]\d{1,2}(?:[-/.月]\d{1,2}日?)?/g, ' ')
-    .replace(/参考(?:范围|值)?[:：]?\s*[<>≤≥]?\s*-?\d+(?:\.\d+)?\s*(?:[-~～至]\s*-?\d+(?:\.\d+)?)?/g, ' ')
-}
-
-function extractValue(line: string, category: LabResultCategory) {
-  const clean = stripKnownNoise(line, category)
-  const match = clean.match(/-?\d+(?:\.\d+)?/)
-
-  return match?.[0] ?? ''
-}
-
-function createReviewRow(rawText: string, category: LabResultCategory, fallbackDate: string, index: number): LabReviewRow | null {
-  const item = matchLabIndicatorInText(category, rawText)
-
+function createReviewRow(rawText: string, fields: ReportFields, category: LabResultCategory, date: string, index: number): LabReviewRow | null {
+  const item = matchLabIndicatorInText(category, fields.name, fields.unit)
   if (!item) {
-    // 日期和报告标题不是指标；其他未匹配行留给用户映射或排除。
     const withoutDate = rawText.replace(/\d{4}[-/.年]\d{1,2}(?:[-/.月]\d{1,2}日?)?/g, '').trim()
     if (!withoutDate || /^(?:检验日期|检查日期|报告日期|采样日期|日期|姓名|性别|年龄|科室|医院|标本|样本|检验报告|检验项目|项目名称)/.test(withoutDate)) return null
-    return {
-      id: `lab-review-${index}`, include: true, itemCode: '', itemName: rawText,
-      message: '未匹配到内置实验室字典，请选择指标或排除该行。', rawText,
-      referenceHigh: '', referenceLow: '', status: 'needs-review', testDate: fallbackDate,
-      unit: '', value: extractValue(rawText, category),
-    }
   }
-
-  const referenceText = extractReferenceText(rawText)
-  const value = extractValue(rawText, category)
-  const normalized = normalizeLabCandidate(
-    {
-      itemName: item.name,
-      rawText,
-      referenceRange: referenceText,
-      testDate: fallbackDate || undefined,
-      value,
-    },
-    category,
-  )
-  const reading = normalized.reading
-  const range = parseReferenceRange(referenceText)
-
+  const range = parseReferenceRange(fields.reference)
+  const value = fields.value.trim()
+  const qualified = /[<>≤≥]|小于|大于|低于|高于/.test(value)
+  const mapped = !!item && numberOrUndefined(value) !== undefined && (!fields.reference || !!range)
   return {
-    id: `lab-review-${index}`,
-    include: true,
-    itemCode: reading?.itemCode ?? item.code,
-    itemName: reading?.itemName ?? item.name,
-    message: normalized.message,
+    id: `lab-review-${index}`, include: true,
+    itemCode: item?.code ?? '', itemName: item?.name ?? fields.name,
+    message: qualified ? '原报告为限定值，不能作为精确读数保存；请核对原报告或排除此行。'
+      : !item ? '指标或单位尚不明确，请核对后选择指标，或排除此行。'
+        : '请核对原报告的数值、单位与参考范围。',
     rawText,
-    referenceHigh: String(reading?.referenceHigh ?? range?.high ?? item.referenceHigh ?? ''),
-    referenceLow: String(reading?.referenceLow ?? range?.low ?? item.referenceLow ?? ''),
-    status: normalized.status === 'mapped' ? 'mapped' : 'needs-review',
-    testDate: reading?.testDate ?? fallbackDate,
-    unit: reading?.unit ?? item.unit ?? '',
-    value: reading ? String(reading.value) : value,
+    // 只有原报告提供的范围进入审核行；不可用字典默认值填补缺失的一侧。
+    referenceHigh: String(range?.high ?? ''),
+    referenceLow: String(range?.low ?? (fields.reference && !range ? fields.reference : '')),
+    status: mapped ? 'mapped' : 'needs-review',
+    testDate: fields.date ? buildLabReportDate(fields.date) : date,
+    unit: fields.unit || item?.unit || '',
+    value,
   }
 }
 
 export function extractLabReportReviewRows(ocrText: string, category: LabResultCategory): LabReviewRow[] {
-  const fallbackDate = buildLabReportDate(ocrText)
-
-  return ocrText
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line, index) => createReviewRow(line, category, fallbackDate, index))
-    .filter((row): row is LabReviewRow => row !== null)
+  const rows: LabReviewRow[] = []
+  let date = ''
+  let columns: ReportColumns | null = null
+  for (const [index, raw] of ocrText.split(/\r?\n/).entries()) {
+    const line = raw.trim()
+    if (!line || /^\|?[\s:|-]+\|?$/.test(line)) continue
+    const cells = reportCells(line)
+    const header = cells && reportColumns(cells)
+    if (header) { columns = header; continue }
+    const lineDate = buildLabReportDate(line)
+    if (!cells && lineDate) date = lineDate
+    if (/^#{1,6}\s|^Document page \d+$/i.test(line)) continue
+    const fields = (cells && fieldsFromCells(cells, columns)) || fieldsFromText(line, category)
+    const row = createReviewRow(line, fields, category, date, index)
+    if (row) rows.push(row)
+  }
+  return rows
 }
 
 function numberOrUndefined(value: string) {
@@ -148,13 +111,16 @@ function numberOrUndefined(value: string) {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
-export type LabReviewIssue = 'indicator' | 'value' | 'date' | 'reference'
+export type LabReviewIssue = 'indicator' | 'value' | 'qualified-value' | 'unit' | 'date' | 'reference'
 
 export function getLabReviewIssues(row: LabReviewRow, category?: LabResultCategory): LabReviewIssue[] {
   if (!row.include) return []
   const issues: LabReviewIssue[] = []
   if (!row.itemCode || (category && !findLabIndicator(category, row.itemCode))) issues.push('indicator')
-  if (numberOrUndefined(row.value) === undefined) issues.push('value')
+  if (/[<>≤≥]|小于|大于|低于|高于/.test(row.value)) issues.push('qualified-value')
+  else if (numberOrUndefined(row.value) === undefined) issues.push('value')
+  const item = category ? findLabIndicator(category, row.itemCode) : null
+  if (item && hasLabUnitConflict(item, row.unit)) issues.push('unit')
   if (!isCalendarDate(row.testDate)) issues.push('date')
   const low = numberOrUndefined(row.referenceLow)
   const high = numberOrUndefined(row.referenceHigh)

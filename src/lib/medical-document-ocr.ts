@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 @/lib/supabase 的 Edge Function env 与当前 Supabase session。
- * [OUTPUT]: 对外提供 MedicalDocumentOcrError、recognizeMedicalDocument 与 getMedicalDocumentOcrMessage。
+ * [OUTPUT]: OCR 错误、账号快照、recognizeMedicalDocument 与本地化消息。
  * [POS]: src/lib 的医学文档 OCR 前端协议边界，负责文件校验、PDF 页面渲染、base64 编码、JWT 透传与错误归一。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
@@ -18,6 +18,7 @@ export type MedicalDocumentOcrErrorName =
   | 'OCRTimeoutError'
   | 'OCRUpstreamError'
   | 'OCRRateLimitError'
+  | 'DocumentIncompleteError'
 
 type OcrErrorPayload = {
   error?: {
@@ -79,6 +80,11 @@ async function getAccessToken() {
   return { token: data.session.access_token, userId: data.session.user.id }
 }
 
+export async function getMedicalDocumentUserId() {
+  ensureConfigured()
+  return (await getAccessToken()).userId
+}
+
 function encodeBase64(bytes: Uint8Array) {
   let binary = ''
 
@@ -122,7 +128,7 @@ function toOcrText(payload: OcrSuccessPayload) {
   return text
 }
 
-export async function recognizeMedicalDocument(file: File) {
+export async function recognizeMedicalDocument(file: File, options: { signal?: AbortSignal; expectedUserId?: string } = {}) {
   ensureConfigured()
   validateFile(file)
 
@@ -131,6 +137,9 @@ export async function recognizeMedicalDocument(file: File) {
   }
 
   const session = await getAccessToken()
+  if (options.expectedUserId && session.userId !== options.expectedUserId) {
+    throw new MedicalDocumentOcrError('AuthError', 'Account changed before OCR.')
+  }
   let filePayload: { dataBase64: string } | { pages: Array<{ dataBase64: string; mimeType: string }> }
   try {
     filePayload = file.type === 'application/pdf'
@@ -153,6 +162,7 @@ export async function recognizeMedicalDocument(file: File) {
       'Content-Type': 'application/json',
     },
     method: 'POST',
+    signal: options.signal,
   })
 
   let payload: unknown
@@ -184,8 +194,8 @@ export function getMedicalDocumentOcrMessage(error: unknown, locale: Locale) {
       zh: 'OCR 服务尚未配置，请稍后重试。',
     },
     OCRInvalidFileError: {
-      en: 'Use JPEG, PNG, GIF, WebP or PDF files up to 8 MB.',
-      zh: '仅支持 JPEG、PNG、GIF、WebP 图片或 PDF 文件（最大 8 MB）。',
+      en: 'Use JPEG, PNG, GIF, WebP, PDF or Word files up to 8 MB.',
+      zh: '支持 JPEG、PNG、GIF、WebP 图片、PDF 或 Word 文件（最大 8 MB）。',
     },
     OCRInvalidRequestError: {
       en: 'The uploaded file could not be read. Please try another image or PDF.',
@@ -210,6 +220,10 @@ export function getMedicalDocumentOcrMessage(error: unknown, locale: Locale) {
     OCRUpstreamError: {
       en: 'OCR failed. Please retry or type the text manually.',
       zh: 'OCR 识别失败，请重试或手动输入。',
+    },
+    DocumentIncompleteError: {
+      en: 'Some document content could not be read. Export to PDF or upload the original report images.',
+      zh: '文档中有未能读取的图片或内容，请导出为 PDF 或上传原报告图片。',
     },
   }
 

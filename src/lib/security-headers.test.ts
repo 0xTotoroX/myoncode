@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 node:fs、public/_headers 与 edgeone.json 的两平台部署头。
  * [OUTPUT]: 对外提供腾讯云与 Cloudflare 安全响应头的回归测试。
- * [POS]: lib 的安全头合同测试，约束 CSP 只允许自身脚本（内联主题引导按 hash 白名单）、Supabase 网络域、自托管字体与 Google 头像域，并保持 HSTS 与点击劫持防护存在。
+ * [POS]: lib 的安全头合同测试，约束同源脚本、主题 hash 与仅 WASM 编译许可，继续禁止 JS eval/任意内联脚本，保留既有网络域与基础安全头。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { readFileSync } from 'node:fs'
@@ -34,12 +34,15 @@ describe.each(['Cloudflare', 'Tencent'])('%s deployment security headers contrac
     expect(source).toContain("object-src 'none'")
   })
 
-  it('allows scripts only from self plus the inline theme bootstrap hash', () => {
+  it('allows only self, the theme hash and WASM compilation without enabling JS eval', () => {
     const source = readHeadersSource(platform)
     const csp = source.match(/Content-Security-Policy: (.*)/)?.[1] ?? ''
 
-    expect(csp).toContain("script-src 'self' 'sha256-")
-    expect(csp).not.toContain("script-src 'self' 'unsafe-inline'")
+    const tokens = csp.match(/(?:^|;)\s*script-src ([^;]+)/)?.[1].split(/\s+/) ?? []
+    expect(tokens).toHaveLength(3)
+    expect(tokens).toEqual(expect.arrayContaining(["'self'", "'wasm-unsafe-eval'", expect.stringMatching(/^'sha256-[A-Za-z0-9+/]+=*'$/)]))
+    expect(tokens).not.toContain("'unsafe-eval'")
+    expect(tokens).not.toContain("'unsafe-inline'")
   })
 
   it('allows only supabase and google avatars as external origins', () => {

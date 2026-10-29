@@ -10,6 +10,8 @@ import { findLabIndicator, getLabIndicatorsByCategory, normalizeLabCandidate, pa
 
 describe('lab dictionary', () => {
   it('maps blood routine, blood biochemistry and tumor marker aliases to stable item codes', () => {
+    expect(findLabIndicator('blood-routine', 'NEUT%')?.code).toBe('neutrophil_percent')
+    expect(findLabIndicator('blood-routine', 'NEUT#')?.code).toBe('neutrophil_abs')
     expect(findLabIndicator('blood-routine', '白细胞计数')?.code).toBe('wbc')
     expect(findLabIndicator('blood-biochemistry', '丙氨酸氨基转移酶')?.code).toBe('alt')
     expect(findLabIndicator('tumor-marker', 'CA15-3')?.code).toBe('ca15_3')
@@ -53,5 +55,9 @@ describe('lab dictionary', () => {
     expect(unmapped).not.toHaveProperty('reading')
     expect(invalid).toMatchObject({ status: 'invalid-value' })
     expect(invalid).not.toHaveProperty('reading')
+  })
+
+  it.each(['<0.10', '>1000', '≤5', '≥20', '1-3', '123mg'])('does not normalize qualified or non-exact value %s to a number', (value) => {
+    expect(normalizeLabCandidate({ itemName: 'CEA', value }, 'tumor-marker')).toMatchObject({ status: 'invalid-value' })
   })
 })

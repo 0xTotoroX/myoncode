@@ -90,13 +90,14 @@
     "documents": {
       "status": "active",
       "provider": [
-        "pdfjs-dist"
+        "pdfjs-dist",
+        "@firecrawl/anydoc-wasm"
       ],
       "kind": "runtime",
       "scopes": [
         "application"
       ],
-      "reason": "按需加载 PDF 原件；布局预览不增加文档后端。"
+      "reason": "AnyDoc 在 Worker 中解析 Word/文字 PDF，PDF.js 检查图像与预览；图片复用现有 OCR。"
     },
     "motion": {
       "status": "on-demand",

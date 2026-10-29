@@ -1,10 +1,10 @@
 # lab-report-ingestion Specification
 
 ## Purpose
-TBD - created by archiving change add-lab-analytics-page. Update Purpose after archive.
+定义化验文件导入、保留来源字段的人工复核和按患者/日期持久化的合同。
 ## Requirements
 ### Requirement: 网页端实验室报告摄入通过 /app 输入区发起
-系统 SHALL 允许已认证用户在 `/app` 输入区上传血常规、血生化和肿瘤标志物报告图片或 PDF。
+系统 SHALL 允许已认证用户通过添加资料流程上传血常规、血生化和肿瘤标志物报告图片、PDF 或 Word；`/app` 保留兼容入口。
 
 #### Scenario: 用户开始血常规摄入
 - **WHEN** 用户在 `/app` 输入区开始上传血常规报告
@@ -38,6 +38,20 @@ TBD - created by archiving change add-lab-analytics-page. Update Purpose after a
 - **WHEN** 某条候选读数无法映射到已知实验室字典项
 - **THEN** 确认状态 SHALL 将该行标记为需要复核
 - **AND** 用户解决或排除该行之前，系统 SHALL NOT 将其保存为普通实验室读数
+
+#### Scenario: 表格列与字典建议不同
+- **WHEN** 原报告提供单位、参考范围或重新排列的结果列
+- **THEN** 系统 SHALL 按表头读取来源值，不用字典默认范围覆盖，也不填补原报告缺失的范围端点
+- **AND** 用户改选指标 SHALL 保留原单位/范围，单位冲突时阻止保存直到核对修正
+
+#### Scenario: 计数、百分比与限定值
+- **WHEN** 指标名含 `%` 或 `#`，或通用细胞名称需结合单位区分计数与百分比
+- **THEN** 系统 SHALL 保留这些语义，无法明确匹配时要求人工选择
+- **AND** `<`、`>`、`≤`、`≥` 读数 SHALL 保留原文，不作为精确数值保存或入图
+
+#### Scenario: 多份报告日期
+- **WHEN** 一个文件包含多个日期段，或前面读数缺少日期
+- **THEN** 系统 SHALL 按明确日期段保留归属，不能把后来日期自动补给前面的读数
 
 ### Requirement: 已确认实验室报告持久化为批次和读数
 系统 SHALL 将每次已确认的实验室报告保存为一个实验室报告批次，以及该批次下的多条实验室读数。

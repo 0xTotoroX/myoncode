@@ -1,14 +1,36 @@
 /**
  * [INPUT]: PDF.js、同源 worker/字体资源与用户选择的 PDF File。
- * [OUTPUT]: renderPdfReportImages 返回按页码排序的 JPEG base64 数组。
+ * [OUTPUT]: openPdfReport、pdfReportNeedsOcr 与按页排序的 renderPdfReportImages。
  * [POS]: src/lib 的浏览器 PDF 转图边界；逐页释放画布，限制整份报告的图像载荷，不持久化文档。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部，并核对所属 AGENTS.md。
  */
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
+import { getDocument, GlobalWorkerOptions, OPS } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 GlobalWorkerOptions.workerSrc = workerUrl
 const MAX_BASE64_LENGTH = Math.ceil((8 * 1024 * 1024 * 4) / 3)
+const IMAGE_OPERATORS = new Set([OPS.paintImageXObject, OPS.paintInlineImageXObject,
+  OPS.paintImageMaskXObject, OPS.paintImageMaskXObjectGroup, OPS.paintImageMaskXObjectRepeat,
+  OPS.paintImageXObjectRepeat, OPS.paintInlineImageXObjectGroup, OPS.paintSolidColorImageMask])
+
+export async function pdfReportNeedsOcr(file: File) {
+  const task = await openPdfReport(file)
+  try {
+    const pdf = await task.promise
+    if (pdf.numPages > 600) throw new Error('Too many PDF pages.')
+    for (let number = 1; number <= pdf.numPages; number += 1) {
+      const page = await pdf.getPage(number)
+      try {
+        const operators = await page.getOperatorList()
+        // 同页的少量报告截图也需要 OCR；不能以图片面积或已有文字数量排除。
+        if (operators.fnArray.some(operator => IMAGE_OPERATORS.has(operator))) return true
+        const content = await page.getTextContent()
+        if (!content.items.some(item => 'str' in item && item.str.trim())) return true
+      } finally { page.cleanup() }
+    }
+    return false
+  } finally { await task.destroy() }
+}
 
 export async function openPdfReport(file: File) {
   const assetUrl = `${import.meta.env.BASE_URL}assets/pdfjs/`

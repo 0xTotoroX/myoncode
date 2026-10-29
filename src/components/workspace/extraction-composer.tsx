@@ -4,6 +4,7 @@
  * [POS]: 整理首页的输入层；业务与保存由 workspace 控制器负责。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
+import { MEDICAL_DOCUMENT_TYPES } from '@/lib/documents/document-plan'
 import { Button, Card, TextareaField } from '@/design-system'
 import { DropZone, FileTrigger } from 'react-aria-components'
 import './intake.css'
@@ -74,7 +75,7 @@ export function ExtractionComposer({
       />
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-5">
         {demo ? <Button isDisabled={disabled || awaitingSave} onPress={() => onImportFile?.(new File([''], '病例资料.txt', { type: 'text/plain' }))} type="button">{locale === 'zh' ? '载入病历资料' : 'Load record information'}</Button> :
-          <FileTrigger acceptedFileTypes={['image/jpeg','image/png','image/gif','image/webp','application/pdf']} onSelect={files => { const file = files?.[0]; if (file) onImportFile?.(file) }}>
+          <FileTrigger acceptedFileTypes={MEDICAL_DOCUMENT_TYPES} onSelect={files => { const file = files?.[0]; if (file) onImportFile?.(file) }}>
             <Button isDisabled={disabled || awaitingSave} data-input-tool="import-record-file"><FileUpIcon size={18} aria-hidden="true"/>{getCopy(copy.workspace.composer.importRecordFile, locale)}</Button>
           </FileTrigger>}
         <div className="flex items-center gap-3">

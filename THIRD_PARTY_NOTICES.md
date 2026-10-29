@@ -61,3 +61,7 @@ them or confirm that an independently deployed backend has the same revision.
 ## PDF.js
 
 `pdfjs-dist`（Mozilla PDF.js）用于浏览器 PDF 页面渲染，采用 Apache-2.0。CMap、标准字体和图像解码资源随包分发，其各目录原始 LICENSE 文件随构建收录；不将这些第三方资源改授 AGPL。项目及许可：[mozilla/pdf.js](https://github.com/mozilla/pdf.js)。
+
+## AnyDoc
+
+`@firecrawl/anydoc-wasm` 0.2.4 用于浏览器 Word 与文字 PDF 解析，采用 MIT。发布包对应 Git 修订为 `42bf1c5ecdde9eb0d96d6bd75a9e6698cf93b14c`；上游原始许可保存在 `LICENSES/anydoc-MIT.txt` 并随构建分发。WASM 和 JS 绑定保留其原有许可，不改授 AGPL。来源：[firecrawl/anydoc](https://github.com/firecrawl/anydoc/tree/42bf1c5ecdde9eb0d96d6bd75a9e6698cf93b14c)。

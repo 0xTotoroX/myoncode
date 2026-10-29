@@ -9,6 +9,68 @@ import { describe, expect, it } from 'vitest'
 import { buildLabReportDate, extractLabReportReviewRows, getLabReviewIssues, hasBlockingReviewRows, toConfirmedLabReadings, type LabReviewRow } from './lab-report-ingestion'
 
 describe('lab report ingestion', () => {
+  it('reads report columns without substituting dictionary units or limits', () => {
+    const rows = extractLabReportReviewRows('报告日期：2026-10-28\n| 项目 | 结果 | 单位 | 参考范围 |\n| --- | --- | --- | --- |\n| 中性粒细胞 NEUT | 1.05 | 10⁹/L | 1.80-6.30 |\n| NEUT% | 42.50 | % | 30-70 |', 'blood-routine')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatchObject({ itemCode: 'neutrophil_abs', value: '1.05', unit: '10⁹/L', referenceLow: '1.8', referenceHigh: '6.3' })
+    expect(rows[1]).toMatchObject({ itemCode: 'neutrophil_percent', value: '42.50', unit: '%', referenceLow: '30', referenceHigh: '70' })
+    expect(hasBlockingReviewRows(rows, 'blood-routine')).toBe(false)
+    expect(toConfirmedLabReadings(rows, 'blood-routine')[0]).toMatchObject({ value: 1.05, unit: '10⁹/L', referenceLow: 1.8, referenceHigh: 6.3 })
+  })
+
+  it('keeps inequality readings visible and blocks treating them as exact numbers', () => {
+    const rows = extractLabReportReviewRows('报告日期：2026-10-28\n| 项目 | 结果 | 单位 | 参考范围 |\n| CEA | <0.10 | ng/mL | 0.00-3.00 |\n| CA125 | >1000 | U/mL | 0.00-30.00 |', 'tumor-marker')
+    expect(rows.map(row => row.value)).toEqual(['<0.10', '>1000'])
+    expect(rows.map(row => row.referenceHigh)).toEqual(['3', '30'])
+    expect(rows.map(row => getLabReviewIssues(row, 'tumor-marker'))).toEqual([['qualified-value'], ['qualified-value']])
+    expect(() => toConfirmedLabReadings(rows, 'tumor-marker')).toThrow()
+    expect(toConfirmedLabReadings(rows.map(row => ({ ...row, include: false })), 'tumor-marker')).toEqual([])
+  })
+
+  it('uses declared column order and never fills a missing reference bound', () => {
+    const rows = extractLabReportReviewRows('2026-10-28\n| 结果 | 单位 | 项目 | 参考范围 |\n| 4.50 | ng/mL | CEA | ≤3.0 |\n| 20 | U/mL | CA125 | |', 'tumor-marker')
+    expect(rows[0]).toMatchObject({ value: '4.50', referenceLow: '', referenceHigh: '3' })
+    expect(rows[1]).toMatchObject({ value: '20', referenceLow: '', referenceHigh: '' })
+  })
+
+  it('keeps ambiguous and conflicting cell counts unresolved', () => {
+    const rows = extractLabReportReviewRows('2026-10-28\n| 项目 | 结果 | 单位 | 参考范围 |\n| NEUT | 1.05 | | |\n| NEUT% | 1.05 | 10⁹/L | 1.8-6.3 |', 'blood-routine')
+    expect(rows.map(row => row.itemCode)).toEqual(['', ''])
+    expect(getLabReviewIssues({ ...rows[1], itemCode: 'neutrophil_percent' }, 'blood-routine')).toContain('unit')
+  })
+
+  it('preserves plain OCR values, source units and trailing ranges', () => {
+    const rows = extractLabReportReviewRows('2026-10-28\n中性粒细胞 NEUT 1.05 10^9/L 1.80-6.30\nNEUT% 42 % 30-70', 'blood-routine')
+    expect(rows[0]).toMatchObject({ itemCode: 'neutrophil_abs', value: '1.05', unit: '10^9/L', referenceHigh: '6.3' })
+    expect(rows[1]).toMatchObject({ itemCode: 'neutrophil_percent', value: '42', unit: '%', referenceHigh: '70' })
+    const [cea] = extractLabReportReviewRows('2026-10-28\nCEA <0.10 ng/mL 0-3', 'tumor-marker')
+    expect(cea).toMatchObject({ value: '<0.10', referenceHigh: '3' })
+  })
+
+  it('does not assign a later report date to earlier readings', () => {
+    const rows = extractLabReportReviewRows('白细胞 3.2\n2026-10-28\n白细胞 4.2\n2026-10-29\n白细胞 5.2', 'blood-routine')
+    expect(rows.map(row => row.testDate)).toEqual(['', '2026-10-28', '2026-10-29'])
+    expect(getLabReviewIssues(rows[0], 'blood-routine')).toContain('date')
+  })
+
+  it('does not mistake a percent alias for the source unit', () => {
+    const [row] = extractLabReportReviewRows('2026-10-28\nNEUT% 1.05 10^9/L 1.8-6.3', 'blood-routine')
+    expect(row).toMatchObject({ itemCode: '', unit: '10^9/L', value: '1.05' })
+    expect(getLabReviewIssues(row, 'blood-routine')).toContain('indicator')
+  })
+
+  it.each(['小于0.10', '低于0.10', '大于等于1000'])('preserves a written qualifier: %s', value => {
+    const [row] = extractLabReportReviewRows(`2026-10-28\nCEA ${value} ng/mL 0-3`, 'tumor-marker')
+    expect(row.value).toBe(value)
+    expect(getLabReviewIssues(row, 'tumor-marker')).toContain('qualified-value')
+  })
+
+  it('does not substitute units or references when the source is unparseable', () => {
+    const [row] = extractLabReportReviewRows('2026-10-28\n| 项目 | 结果 | 单位 | 参考范围 |\n| CEA | 未检出 | ng/mL | 见说明 |', 'tumor-marker')
+    expect(row).toMatchObject({ value: '未检出', referenceLow: '见说明', referenceHigh: '' })
+    expect(getLabReviewIssues(row, 'tumor-marker')).toEqual(['value', 'reference'])
+  })
+
   it('extracts dated OCR rows into editable review rows', () => {
     const rows = extractLabReportReviewRows(
       [
@@ -92,8 +154,15 @@ describe('lab report ingestion', () => {
     const [row] = extractLabReportReviewRows('2026-10-02\n白细胞 4.2', 'blood-routine')
     expect(getLabReviewIssues({ ...row, referenceLow: '9', referenceHigh: '2' })).toContain('reference')
     expect(getLabReviewIssues({ ...row, referenceHigh: 'unknown' })).toContain('reference')
-    const [reading] = toConfirmedLabReadings([{ ...row, value: '5.1', unit: 'custom', referenceLow: '', referenceHigh: '8.2' }], 'blood-routine')
-    expect(reading).toMatchObject({ value: 5.1, unit: 'custom', referenceHigh: 8.2 })
+    const [reading] = toConfirmedLabReadings([{ ...row, value: '5.1', unit: '10⁹/L', referenceLow: '', referenceHigh: '8.2' }], 'blood-routine')
+    expect(reading).toMatchObject({ value: 5.1, unit: '10⁹/L', referenceHigh: 8.2 })
     expect(reading.referenceLow).toBeUndefined()
+  })
+
+  it('requires review of a different source unit instead of plotting an unconverted number', () => {
+    const [row] = extractLabReportReviewRows('2026-10-28\n血红蛋白 Hb 12 g/dL 11.5-15', 'blood-routine')
+    expect(row.unit).toBe('g/dL')
+    expect(row.itemCode).toBe('')
+    expect(getLabReviewIssues({ ...row, itemCode: 'hemoglobin' }, 'blood-routine')).toContain('unit')
   })
 })

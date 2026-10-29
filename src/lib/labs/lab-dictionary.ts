@@ -187,7 +187,8 @@ function normalizeTextKey(value: string) {
     .replace(/[γ]/g, 'g')
     .replace(/[α]/g, 'a')
     .replace(/[β]/g, 'b')
-    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '')
+    .replace(/％/g, '%')
+    .replace(/[^a-z0-9\u4e00-\u9fa5%#]+/g, '')
 }
 
 const indicatorLookup = new Map<string, LabIndicator>()
@@ -207,8 +208,9 @@ function toNumber(value: unknown) {
     return undefined
   }
 
-  const match = value.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/)
-  const parsed = Number(match?.[0])
+  const clean = value.trim().replace(/\s*[↑↓]\s*$/, '')
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(clean)) return undefined
+  const parsed = Number(clean)
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
@@ -220,14 +222,46 @@ export function getLabIndicatorsByCategory(category: LabResultCategory) {
   return LAB_INDICATORS.filter((item) => item.category === category)
 }
 
-export function matchLabIndicatorInText(category: LabResultCategory, text: string) {
-  const normalized = normalizeTextKey(text)
+export function labUnitKind(unit: string) {
+  const normalized = unit.normalize('NFKC').replace(/[\s^×*]/g, '').toLowerCase()
+  if (normalized === '%') return 'percent'
+  if (/^10(?:9|12)\/l$/.test(normalized)) return 'count'
+  return 'other'
+}
+
+export function hasLabUnitConflict(item: LabIndicator, unit: string) {
+  const key = (value: string) => value.normalize('NFKC').replace(/[\s^×*]/g, '').replace(/µ/g, 'μ').toLowerCase()
+  return !!item.unit && !!unit.trim() && key(unit) !== key(item.unit)
+}
+
+function includesAlias(text: string, alias: string) {
+  if (/[\u4e00-\u9fa5]/.test(alias)) return normalizeTextKey(text).includes(normalizeTextKey(alias))
+  const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9%#])`, 'i').test(text)
+}
+
+const CELL_FAMILIES = [
+  ['neutrophil', '中性粒细胞', 'NEUT', 'NE'],
+  ['lymphocyte', '淋巴细胞', 'LYMPH', 'LY'],
+  ['monocyte', '单核细胞', 'MONO', 'MO'],
+  ['eosinophil', '嗜酸性粒细胞', 'EO'],
+  ['basophil', '嗜碱性粒细胞', 'BASO', 'BA'],
+  ['ret', '网织红细胞', 'RET'],
+] as const
+
+export function matchLabIndicatorInText(category: LabResultCategory, text: string, unit = '') {
   const candidates = getLabIndicatorsByCategory(category)
-    .flatMap((item) => item.aliases.map((alias) => ({ item, key: normalizeTextKey(alias) })))
-    .filter((candidate) => candidate.key.length > 0 && normalized.includes(candidate.key))
+    .flatMap((item) => item.aliases.map((alias) => ({ item, alias, key: normalizeTextKey(alias) })))
+    .filter((candidate) => includesAlias(text, candidate.alias))
     .sort((left, right) => right.key.length - left.key.length)
 
-  return candidates[0]?.item ?? null
+  const item = candidates[0]?.item
+  if (item) return hasLabUnitConflict(item, unit) ? null : item
+  if (category !== 'blood-routine') return null
+  const family = CELL_FAMILIES.find(([, ...aliases]) => aliases.some(alias => includesAlias(text, alias)))
+  const kind = labUnitKind(unit)
+  if (!family || kind === 'other') return null
+  return findLabIndicator(category, `${family[0]}_${kind === 'percent' ? 'percent' : 'abs'}`)
 }
 
 export function getReferenceRangeForIndicator(itemCode: string): ReferenceRange | null {
@@ -272,7 +306,7 @@ export function parseReferenceRange(input: string | undefined): ReferenceRange |
 
 export function normalizeLabCandidate(candidate: LabCandidate, category: LabResultCategory): NormalizedLabCandidate {
   const rawName = candidate.itemName.trim()
-  const item = findLabIndicator(category, rawName)
+  const item = matchLabIndicatorInText(category, rawName, candidate.unit ?? '')
   const value = toNumber(candidate.value)
 
   if (!item) {
@@ -293,8 +327,8 @@ export function normalizeLabCandidate(candidate: LabCandidate, category: LabResu
   }
 
   const parsedRange = parseReferenceRange(candidate.referenceRange)
-  const referenceLow = toNumber(candidate.referenceLow) ?? parsedRange?.low ?? item.referenceLow
-  const referenceHigh = toNumber(candidate.referenceHigh) ?? parsedRange?.high ?? item.referenceHigh
+  const referenceLow = toNumber(candidate.referenceLow) ?? parsedRange?.low
+  const referenceHigh = toNumber(candidate.referenceHigh) ?? parsedRange?.high
 
   return {
     indicator: item,

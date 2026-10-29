@@ -1,11 +1,11 @@
 /**
- * [INPUT]: 医学文档 OCR client、虚构示例及工作台动作上下文。
+ * [INPUT]: 统一文档摄入 client、虚构示例及工作台动作上下文。
  * [OUTPUT]: OCR 导入、确认文字后提取及取消待确认文字动作。
  * [POS]: workspace 的 OCR 边界；识别期间与提取/编辑互斥，账号切换丢弃迟到文字。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部，并同步本目录 AGENTS.md。
  */
 import { DEMO_INTAKE_TEXT } from '@/lib/demo-fixtures'
-import { recognizeMedicalDocument } from '@/lib/medical-document-ocr'
+import { readMedicalDocument } from '@/lib/documents/read-medical-document'
 import { getConfirmedOcrText, getFailedOcrImportPatch, type WorkspaceActionContext } from './state'
 
 export async function importMedicalDocument(context: WorkspaceActionContext, file: File) {
@@ -26,7 +26,7 @@ export async function importMedicalDocument(context: WorkspaceActionContext, fil
   }))
 
   try {
-    const result = demoSession ? { text: DEMO_INTAKE_TEXT } : await recognizeMedicalDocument(file)
+    const result = demoSession ? { text: DEMO_INTAKE_TEXT } : await readMedicalDocument(file)
     if (generationRef.current !== generation) return
 
     setState((current) => ({
