@@ -273,6 +273,20 @@ describe('llm-proxy provider handler', () => {
     expect(payload.error?.name).toBe('LLMTimeoutError')
   })
 
+  it('maps its deadline to 504 when fetch rejects with the string abort reason', async () => {
+    const { fetchMock } = createFetchMock()
+    const baseFetch = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation((input, init) => input.toString().includes('/chat/completions')
+      ? new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true })
+      })
+      : baseFetch(input, init))
+    const handler = createLlmProxyHandler({ env: createEnv(), fetch: fetchMock, timeoutMs: 5 })
+    const response = await handler(createRequest({ messages, provider: 'deepseek' }))
+    expect(response.status).toBe(504)
+    expect((await json(response)).error?.name).toBe('LLMTimeoutError')
+  })
+
   it('honors the database short-window rejection before calling the upstream model', async () => {
     const { calls, fetchMock } = createFetchMock()
     const baseFetch = fetchMock.getMockImplementation()!

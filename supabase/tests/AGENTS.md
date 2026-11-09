@@ -2,6 +2,7 @@
 > L2 | 父级: [AGENTS.md](../AGENTS.md)
 
 成员清单
+follow-up-import.sql: 批量导入去重、来源合并、事务回滚、重试不覆盖后改/不恢复删除记录、短来源约束与跨账号拒绝；全合成数据。
 account-isolation.sql: 逐表 owner/跨账号/未登录与匿名账号隔离、profile 自动建档和注销去向；最小 Auth 替身不代表真实认证验收。
 clinical-workflows.sql: 患者/治疗线归属、症状随访 CRUD、日期约束、最新指标与随访 RPC 的真实数据库行为检查。
 data-api-permissions.sql: 在测试脚本扩大授权前核验迁移实际 GRANT 与可调用写入/分享/配额/注销，区分对象授权和 RLS。

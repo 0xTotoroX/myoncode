@@ -5,19 +5,19 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import { getMedicalDocumentUserId, MedicalDocumentOcrError, recognizeMedicalDocument } from '@/lib/medical-document-ocr'
-import { completeDocumentText, IMAGE_TYPES, MAX_DOCUMENT_BYTES, type DocumentPlan } from './document-plan'
+import { completeDocumentText, DOCUMENT_EXTENSIONS, IMAGE_TYPES, MAX_DOCUMENT_BYTES, type DocumentPlan, type DocumentTable } from './document-plan'
 import { parseDocument } from './parse-document'
 
 export type DocumentTimings = { parseMs: number; inspectMs: number; ocrMs: number; totalMs: number; ocrRequests: number }
-export type MedicalDocumentResult = { text: string; strategy: 'parse' | 'ocr' | 'parse+ocr'; timings: DocumentTimings }
+export type MedicalDocumentResult = { text: string; strategy: 'parse' | 'ocr' | 'parse+ocr'; timings: DocumentTimings; tables?: DocumentTable[] }
 
 export async function readMedicalDocument(file: File, options: { signal?: AbortSignal } = {}): Promise<MedicalDocumentResult> {
   const start = performance.now()
   const timings: DocumentTimings = { parseMs: 0, inspectMs: 0, ocrMs: 0, totalMs: 0, ocrRequests: 0 }
   const image = IMAGE_TYPES.includes(file.type)
   const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
-  const word = /\.docx?$/i.test(file.name) || ['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(file.type)
-  if ((!image && !pdf && !word) || !file.size || file.size > MAX_DOCUMENT_BYTES) {
+  const document = DOCUMENT_EXTENSIONS.includes(file.name.split('.').pop()?.toLowerCase() ?? '') || ['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(file.type)
+  if ((!image && !pdf && !document) || !file.size || file.size > MAX_DOCUMENT_BYTES) {
     throw new MedicalDocumentOcrError('OCRInvalidFileError', 'Unsupported or oversized document.')
   }
   const userId = await getMedicalDocumentUserId()
@@ -74,5 +74,5 @@ export async function readMedicalDocument(file: File, options: { signal?: AbortS
     }
     recognized.set(asset.id, text)
   }
-  return finish(completeDocumentText(plan, recognized), plan.images.length ? 'parse+ocr' : 'parse')
+  return { ...await finish(completeDocumentText(plan, recognized), plan.images.length ? 'parse+ocr' : 'parse'), tables: plan.tables }
 }

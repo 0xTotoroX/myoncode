@@ -36,6 +36,7 @@ done
 printf 'Applied all %s repository SQL migrations to an empty database.\n' "$task_migration_count"
 docker exec -i "$task_container" psql -X -v ON_ERROR_STOP=1 -U postgres < "$task_root/supabase/tests/data-api-permissions.sql"
 docker exec -i "$task_container" psql -X -v ON_ERROR_STOP=1 -U postgres < "$task_root/supabase/tests/record-create-idempotency.sql"
+docker exec -i "$task_container" psql -X -v ON_ERROR_STOP=1 -U postgres < "$task_root/supabase/tests/follow-up-import.sql"
 
 # Only after the migrated grants have passed: broaden table permissions so the
 # following adversarial tests also prove RLS, independently of permission denial.

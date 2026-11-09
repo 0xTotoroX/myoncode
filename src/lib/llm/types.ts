@@ -14,6 +14,7 @@ export type ChatProvider = 'gemini' | 'claude' | 'openai' | 'glm' | 'deepseek' |
 export type ChatResponseFormat = 'text' | 'json_object'
 
 export type ChatOptions = {
+  signal?: AbortSignal
   model?: string
   provider?: ChatProvider
   responseFormat?: ChatResponseFormat

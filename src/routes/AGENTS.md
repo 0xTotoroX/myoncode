@@ -16,7 +16,7 @@ auth-callback-page.logic.test.ts: 回调错误优先、跨浏览器邮件确认/
 privacy-page.tsx: 独立隐私条款页，对应 /privacy，消费 Pearl PublicLayout、阅读底面与减少动态支持，复用共享隐私真相源并提供可访问政策说明
 lab-analytics-page.tsx: 真实病历或 Demo 内存会话的患者指标编排，复用 LabAnalyticsDashboard，区分加载/失败/真实空态并携带 patient 与 task=labs 进入 /add 上传；不读取公开分享码。
 lab-analytics-page.test.tsx: 指标页 Demo route 回归测试，约束 /demo/analytics 使用正常产品呈现、模式内导航与完整血常规/血生化/肿瘤标志物数据
-workspace-page.tsx: /add（兼容 /app）页面组合，连接 lib/workspace 控制器与任务选择、输入、折叠追问、草稿核对和显式保存；模型/OCR/保存状态和账号隔离放在控制器，不承载正式导出。
+workspace-page.tsx: /add（兼容 /app）页面组合，连接 lib/workspace 控制器与病历/化验/随访任务选择、输入、折叠追问、草稿核对和显式保存；随访入口复用 FollowUpImport 的逐文件处理与事务读回，模型/OCR/保存互斥并按账号隔离，不承载正式导出。
 workspace-page.test.tsx: 工作台输入/预览、真实缺失提示、公共壳层与中英文导航回归。
 workspace-page-metrics.test.tsx: 病历字段、治疗经过和检查证据展示，追问/OCR 失败保持原记录的回归。
 demo-mode.logic.ts: 默认虚构病历的兼容读取入口，不接触 Supabase 或公开分享码。
@@ -28,7 +28,7 @@ record-page.test.tsx: 档案/表格/Gantt 三视图、完整字段及逐线资�
 shared-record-page.tsx: 公开只读分享页，对应 /share/:code，通过授权码状态加载单份 PatientRecord，复用 RecordDossier 但禁用编辑、导出和 AI 分析动作，页面根节点只消费 route reveal
 shared-record-page.test.tsx: 分享页源码合同测试，约束 /share/:code 公开装配、授权码加载、过期/撤销/错误反馈与只读能力边界
 
-follow-up-page.tsx: Pearl复诊准备、就诊历史与无外围白卡的表单；上下文AI问题可采用/撤销到草稿，原随访状态、校验、重试、删除和患者隔离保留。
+follow-up-page.tsx: Pearl复诊准备、就诊历史与无外围白卡的表单；按检查/采样/报告/就诊日期依据展示项目和来源，携带患者进入文件导入；上下文AI问题可采用/撤销到草稿，原随访状态、校验、重试、删除和患者隔离保留。
 
 follow-up-page.dom.test.tsx: 随访编辑、日期逆序、读取/写入失败、删除确认与患者切换的 DOM 回归
 

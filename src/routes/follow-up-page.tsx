@@ -4,7 +4,7 @@
  * [POS]: /record/:id/follow-up 的前端编排；读取失败不伪装为空态，保存成功后重新读取。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
-import { Button, Disclosure, WorkspaceHeading, NativeInput as Input, NativeTextarea as Textarea } from '@/design-system'
+import { Button, Disclosure, WorkspaceHeading, NativeSelect, NativeInput as Input, NativeTextarea as Textarea } from '@/design-system'
 import { VisitQuestions } from '@/components/record/visit-questions'
 import { useRecordAnalysis } from '@/lib/use-record-analysis'
 import { useInvalidateSavedPatient } from '@/lib/product-queries'
@@ -22,7 +22,8 @@ import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
 import { useAsyncResource } from '@/lib/async-resource'
 import { isCalendarDate, localCalendarDate } from '@/lib/calendar-date'
 import { copy, getCopy } from '@/lib/copy'
-import { createFollowUpVisit, deleteFollowUpVisit, loadFollowUpVisits, setFollowUpStatus, updateFollowUpVisit, type FollowUpVisit } from '@/lib/follow-up-storage'
+import { createFollowUpVisit, deleteFollowUpVisit, loadFollowUpVisits, setFollowUpStatus, updateFollowUpVisit, type FollowUpDateBasis, type FollowUpVisit } from '@/lib/follow-up-storage'
+import { FOLLOW_UP_DATE_LABELS } from '@/lib/follow-up-review'
 import { useLocale } from '@/lib/locale'
 import { loadPatientRecordById } from '@/lib/records/patient-record-storage'
 import type { FollowUpStatus } from '@/types/patient'
@@ -31,10 +32,11 @@ const STATUS_OPTIONS = ['treating', 'paused', 'completed', 'lost'] as const
 const STATUS_COPY = { treating: copy.followUp.statusTreating, paused: copy.followUp.statusPaused, completed: copy.followUp.statusCompleted, lost: copy.followUp.statusLost }
 
 function blankVisit() {
-  return { visitedOn: localCalendarDate(), nextVisitOn: '', location: '', doctor: '', conclusion: '', nextPlan: '' }
+  return { visitedOn: localCalendarDate(), dateBasis: 'visit' as FollowUpDateBasis, nextVisitOn: '', examination: '', location: '', doctor: '', conclusion: '', nextPlan: '' }
 }
 
 const FIELDS = [
+  { key: 'examination', label: { zh: '检查项目', en: 'Examination' }, type: 'text', maxLength: 240 },
   { key: 'visitedOn', label: copy.followUp.visitedOnLabel, type: 'date', testId: 'follow-up-date-input' },
   { key: 'nextVisitOn', label: copy.followUp.nextVisitOnLabel, type: 'date', testId: 'follow-up-next-date-input' },
   { key: 'location', label: copy.followUp.locationLabel, type: 'text', maxLength: 120 },
@@ -72,7 +74,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
   const visits = visitsResource.data ?? []
   const status = recordResource.data?.followUpStatus ?? null
   const baseline = editingId ? visits.find((visit) => visit.id === editingId) : undefined
-  const dirty = Object.entries(form).some(([key, value]) => value !== (baseline ? baseline[key as keyof FollowUpVisit] ?? '' : blankVisit()[key as keyof ReturnType<typeof blankVisit>]))
+  const dirty = Object.entries(form).some(([key, value]) => value !== (baseline ? key === 'dateBasis' ? baseline.dateBasis ?? 'visit' : baseline[key as keyof FollowUpVisit] ?? '' : blankVisit()[key as keyof ReturnType<typeof blankVisit>]))
   usePageExitGuard(dirty, Boolean(operation))
 
   function resetForm() {
@@ -86,7 +88,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
   function startEdit(visit: FollowUpVisit) {
     setAdoption(null)
     setEditingId(visit.id)
-    setForm({ visitedOn: visit.visitedOn, nextVisitOn: visit.nextVisitOn ?? '', location: visit.location ?? '', doctor: visit.doctor ?? '', conclusion: visit.conclusion ?? '', nextPlan: visit.nextPlan ?? '' })
+    setForm({ visitedOn: visit.visitedOn, dateBasis: visit.dateBasis ?? 'visit', nextVisitOn: visit.nextVisitOn ?? '', examination: visit.examination ?? '', location: visit.location ?? '', doctor: visit.doctor ?? '', conclusion: visit.conclusion ?? '', nextPlan: visit.nextPlan ?? '' })
     setError(null)
     setFeedback(null)
     setDateError(false)
@@ -163,6 +165,7 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
     <div className="clinical-workspace">
       <WorkspaceHeading title={locale === 'zh' ? '随访' : 'Visits'} trailing={<div className="pearl-actions">
         <Button isDisabled={!ready} onPress={() => { formHeading.current?.focus({ preventScroll: true }); formHeading.current?.scrollIntoView({ block: 'start' }) }}>{locale === 'zh' ? (editingId ? '继续编辑' : '记录随访') : (editingId ? 'Continue editing' : 'Record visit')}</Button>
+        <Link className="intake-link" to={productPath(`/add?patient=${patientId}&task=follow-ups`)}>{locale === 'zh' ? '导入随访资料' : 'Import visits'}</Link>
         <Link className="intake-link" to={productPath(`/record/${patientId}/side-effects`)}>{locale === 'zh' ? '症状记录' : 'Symptoms'}</Link>
         <Link className="intake-link" to={productPath(`/record/${patientId}`)}>{locale === 'zh' ? '查看病历' : 'Read record'}</Link>
       </div>}/>
@@ -174,8 +177,9 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
         <form id="new-entry" className="clinical-form" noValidate onSubmit={event => { event.preventDefault(); void handleSave() }}>
           <h2 ref={formHeading} tabIndex={-1}>{getCopy(editingId ? copy.clinicalWorkflow.editVisit : copy.followUp.formTitle, locale)}</h2>
           <fieldset className="pearl-field-grid" disabled={Boolean(operation)}>
+            <label>{locale === 'zh' ? '日期依据' : 'Date basis'}<NativeSelect value={form.dateBasis} onChange={event => setForm({ ...form, dateBasis: event.target.value as FollowUpDateBasis })}>{Object.entries(FOLLOW_UP_DATE_LABELS).map(([key, label]) => <option key={key} value={key}>{label[locale]}</option>)}</NativeSelect></label>
             {FIELDS.map(field => <label className={field.type === 'textarea' ? 'pearl-field-wide' : ''} key={field.key} htmlFor={`visit-${field.key}`}>
-              {field.key === 'nextPlan' ? (locale === 'zh' ? '下次安排与待问问题' : 'Next steps and questions') : getCopy(field.label, locale)}
+              {field.key === 'visitedOn' ? FOLLOW_UP_DATE_LABELS[form.dateBasis][locale] : field.key === 'nextPlan' ? (locale === 'zh' ? '下次安排与待问问题' : 'Next steps and questions') : getCopy(field.label, locale)}
               {field.type === 'textarea' ? <Textarea id={`visit-${field.key}`} maxLength={field.maxLength} value={form[field.key]} onChange={event => setForm({ ...form, [field.key]: event.target.value })}/> :
                 <Input aria-describedby={dateError && field.type === 'date' ? 'visit-date-error' : undefined} aria-invalid={dateError && field.type === 'date' || undefined}
                   data-testid={'testId' in field ? field.testId : undefined} id={`visit-${field.key}`} type={field.type} required={field.key === 'visitedOn'}
@@ -196,7 +200,10 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
             <div className="clinical-entry-head"><div><time dateTime={visit.visitedOn}>{visit.visitedOn}</time><p>{[visit.location, visit.doctor].filter(Boolean).join(' · ')}</p></div>
               <div className="pearl-actions"><Button kind="ghost" data-testid={`follow-up-edit-${visit.id}`} isDisabled={Boolean(operation)} onPress={() => startEdit(visit)}>{getCopy(copy.followUp.editButton, locale)}</Button><DeleteRecordButton disabled={Boolean(operation)} onDelete={() => handleDelete(visit.id)} testId={`follow-up-delete-${visit.id}`}/></div>
             </div>
+            <p className="text-sm text-[var(--muted)]">{FOLLOW_UP_DATE_LABELS[visit.dateBasis ?? 'visit'][locale]}</p>
+            {visit.examination && <p><strong>{visit.examination}</strong></p>}
             {visit.conclusion && <p className="clinical-entry-text">{visit.conclusion}</p>}
+            {visit.sources?.length ? <p className="text-sm text-[var(--muted)]">{locale === 'zh' ? '来源：' : 'Sources: '}{visit.sources.map(source => [source.name, source.section].filter(Boolean).join(' · ')).join('；')}</p> : null}
             {(visit.nextVisitOn || visit.nextPlan) && <div className="clinical-next-plan"><strong>{getCopy(copy.followUp.nextVisitPrefix, locale)}{visit.nextVisitOn ? ` · ${visit.nextVisitOn}` : ''}</strong>{visit.nextPlan && <p>{visit.nextPlan}</p>}</div>}
           </li>)}</ul>}
         </section>

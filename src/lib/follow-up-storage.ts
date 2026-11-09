@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 @/lib/supabase 的客户端与 hasSupabaseEnv，依赖 network-status 的在线守卫。
- * [OUTPUT]: 对外提供 loadFollowUpVisits、createFollowUpVisit、updateFollowUpVisit、deleteFollowUpVisit、setFollowUpStatus 与随访类型。
+ * [OUTPUT]: 对外提供 importFollowUpVisits、loadFollowUpVisits、createFollowUpVisit、updateFollowUpVisit、deleteFollowUpVisit、setFollowUpStatus 与随访类型。
  * [POS]: 随访 owner CRUD，新增提交用户归属，编辑保留患者关联，确认写入行数并显式报告读取失败。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
@@ -9,7 +9,12 @@ import { isCalendarDate } from '@/lib/calendar-date'
 import { getSupabaseClient, hasSupabaseEnv } from '@/lib/supabase'
 import type { FollowUpStatus } from '@/types/patient'
 
+export type FollowUpSource = { name: string; section: string }
+export type FollowUpDateBasis = 'examination' | 'sample' | 'report' | 'visit'
 export type FollowUpVisit = {
+  dateBasis?: FollowUpDateBasis
+  examination?: string
+  sources?: FollowUpSource[]
   conclusion?: string
   doctor?: string
   id: string
@@ -21,6 +26,8 @@ export type FollowUpVisit = {
 }
 
 export type FollowUpVisitInput = {
+  dateBasis?: FollowUpDateBasis
+  examination?: string | null
   conclusion?: string | null
   doctor?: string | null
   location?: string | null
@@ -37,6 +44,9 @@ export class FollowUpStorageError extends Error {
 }
 
 type FollowUpVisitRow = {
+  date_basis: FollowUpDateBasis
+  examination: string | null
+  sources: FollowUpSource[] | null
   conclusion: string | null
   doctor: string | null
   id: string
@@ -47,10 +57,13 @@ type FollowUpVisitRow = {
   visited_on: string
 }
 
-const VISIT_COLUMNS = 'id, patient_id, visited_on, location, doctor, conclusion, next_plan, next_visit_on'
+const VISIT_COLUMNS = 'id, patient_id, visited_on, date_basis, examination, sources, location, doctor, conclusion, next_plan, next_visit_on'
 
 function mapRow(row: FollowUpVisitRow): FollowUpVisit {
   return {
+    dateBasis: row.date_basis ?? 'visit',
+    examination: row.examination ?? undefined,
+    sources: row.sources ?? [],
     conclusion: row.conclusion ?? undefined,
     doctor: row.doctor ?? undefined,
     id: row.id,
@@ -76,6 +89,8 @@ function toEditableRow(input: FollowUpVisitInput) {
   }
 
   return {
+    ...(input.dateBasis !== undefined ? { date_basis: input.dateBasis } : {}),
+    ...(input.examination !== undefined ? { examination: input.examination?.trim() || null } : {}),
     conclusion: input.conclusion?.trim() || null,
     doctor: input.doctor?.trim() || null,
     location: input.location?.trim() || null,
@@ -83,6 +98,21 @@ function toEditableRow(input: FollowUpVisitInput) {
     next_visit_on: input.nextVisitOn || null,
     visited_on: input.visitedOn,
   }
+}
+
+/** One transaction, owner-bound and replay-safe; original files and OCR text are not payload fields. */
+export async function importFollowUpVisits(patientId: string, visits: Array<FollowUpVisitInput & { id: string; sources: FollowUpSource[] }>) {
+  ensureBrowserOnline()
+  const supabase = requireClient()
+  const { data: auth, error: authError } = await supabase.auth.getUser()
+  if (authError || !auth.user) throw new FollowUpStorageError('Authentication required.')
+  const { data, error } = await supabase.rpc('import_follow_up_visits', {
+    target_patient_id: patientId, expected_owner_id: auth.user.id,
+    entries: visits.map(visit => ({ id: visit.id, ...toEditableRow(visit), sources: visit.sources.map(source => ({ name: source.name, section: source.section })) })),
+  })
+  if (error) throw new FollowUpStorageError(error.message)
+  if (!Array.isArray(data) || data.length !== visits.length) throw new FollowUpStorageError('Import result is incomplete.')
+  return data as Array<{ id: string; input_id: string; status: 'inserted' | 'duplicate' | 'replayed' }>
 }
 
 export async function loadFollowUpVisits(patientId: string): Promise<FollowUpVisit[]> {

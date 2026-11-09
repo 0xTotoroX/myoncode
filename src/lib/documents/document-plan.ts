@@ -5,25 +5,28 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 import type { Block, Document, Format, Inline } from '@firecrawl/anydoc-wasm'
+import { csvRows } from './csv'
 
 export type DocumentPart = { kind: 'text'; text: string } | { kind: 'image'; assetId: number }
 export type DocumentImage = { id: number; mediaType: string; data: Uint8Array }
-export type DocumentPlan = { parts: DocumentPart[]; images: DocumentImage[]; format: 'pdf' | 'doc' | 'docx' }
+export type DocumentTable = { title: string; rows: string[][] }
+export type DocumentPlan = { parts: DocumentPart[]; images: DocumentImage[]; format: Format | 'text'; tables?: DocumentTable[] }
 export type AnyDocApi = {
   formatFromBytes(bytes: Uint8Array): Format | undefined
-  toDocument(bytes: Uint8Array): Document
+  toDocument(bytes: Uint8Array, format?: Format): Document
   toMarkdownBytes(bytes: Uint8Array): string
 }
 
 export const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
-export const MEDICAL_DOCUMENT_TYPES = [...IMAGE_TYPES, 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.doc', '.docx']
+export const DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'xlsx', 'csv', 'tsv', 'md', 'markdown', 'txt']
+export const MEDICAL_DOCUMENT_TYPES = [...IMAGE_TYPES, 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ...DOCUMENT_EXTENSIONS.map(extension => '.' + extension)]
 
 function incomplete() {
   return Object.assign(new Error('The document contains an image or object that cannot be processed.'), { code: 'incomplete' })
 }
 
-export function documentPlan(document: Document, format: 'doc' | 'docx'): DocumentPlan {
+export function documentPlan(document: Document, format: Exclude<Format, 'pdf'>): DocumentPlan {
   const used = new Set<number>()
   const text = (value: string): DocumentPart[] => value ? [{ kind: 'text', text: value }] : []
   function inlines(items: Inline[]): DocumentPart[] {
@@ -78,14 +81,46 @@ export function documentPlan(document: Document, format: 'doc' | 'docx'): Docume
   if (images.length > 600 || images.reduce((total, image) => total + image.data.length, 0) > MAX_DOCUMENT_BYTES) {
     throw Object.assign(new Error('Embedded images exceed the document limit.'), { code: 'resourceLimit' })
   }
-  return { parts, images, format }
+  const tables: DocumentTable[] = []
+  if (['xlsx', 'ods', 'csv'].includes(format) && images.length === 0) {
+    let title = ''
+    for (const block of document.blocks) {
+      if (block.kind === 'heading') title = inlines(block.content ?? []).map(part => part.kind === 'text' ? part.text : '').join('')
+      if (block.kind === 'table' && block.table) tables.push({ title, rows: block.table.grid.map(row => row.map(slot =>
+        slot.kind === 'covered' ? '' : blocks(slot.cell?.blocks ?? []).map(part => part.kind === 'text' ? part.text : '').join('').trim(),
+      )) })
+    }
+  }
+  return { parts, images, format, ...(tables.length ? { tables } : {}) }
 }
 
-export function parseDocumentBytes(api: AnyDocApi, bytes: Uint8Array): DocumentPlan {
+export function decodeDocumentText(bytes: Uint8Array) {
+  const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8'
+  let text: string
+  try { text = new TextDecoder(encoding, { fatal: true }).decode(bytes) }
+  catch {
+    if (encoding !== 'utf-8') throw Object.assign(new Error('Invalid text encoding.'), { code: 'malformed' })
+    text = new TextDecoder('gb18030', { fatal: true }).decode(bytes)
+  }
+  if (/\0/.test(text)) throw Object.assign(new Error('Binary data is not a text document.'), { code: 'malformed' })
+  return text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+}
+
+export function parseDocumentBytes(api: AnyDocApi, bytes: Uint8Array, fileName = ''): DocumentPlan {
   if (bytes.length > MAX_DOCUMENT_BYTES) throw Object.assign(new Error('Document exceeds the size limit.'), { code: 'resourceLimit' })
+  const extension = fileName.split('.').pop()?.toLowerCase()
   const format = api.formatFromBytes(bytes)
+  if (['md', 'markdown', 'txt'].includes(extension ?? '')) {
+    if (format && format !== 'csv') throw Object.assign(new Error('File contents do not match its text extension.'), { code: 'malformed' })
+    return { format: 'text', images: [], parts: [{ kind: 'text', text: decodeDocumentText(bytes) }] }
+  }
+  if (extension === 'csv' || extension === 'tsv') {
+    if (format && format !== 'csv') throw Object.assign(new Error('File contents do not match CSV.'), { code: 'malformed' })
+    const rows = csvRows(decodeDocumentText(bytes), extension === 'tsv' ? '\t' : ',')
+    return { format: 'csv', images: [], tables: [{ title: '', rows }], parts: [{ kind: 'text', text: rows.map(row => row.map(cell => cell.replace(/\n/g, '<br>')).join(' | ')).join('\n') }] }
+  }
   if (format === 'pdf') return { format, parts: [{ kind: 'text', text: api.toMarkdownBytes(bytes) }], images: [] }
-  if (format === 'doc' || format === 'docx') return documentPlan(api.toDocument(bytes), format)
+  if (format) return documentPlan(api.toDocument(bytes), format)
   throw Object.assign(new Error('Unsupported document format.'), { code: 'unsupported' })
 }
 

@@ -4,7 +4,9 @@
 病历与化验共用的文档摄入边界；文件只留当前会话，不保存原件或解析缓存。
 
 成员清单
-document-plan.ts: AnyDoc 内容探测和文档块适配；保留表格、图片引用顺序与注释，拒绝未读取的资源，定义支持类型和 8 MiB 限制。
+document-plan.ts: AnyDoc 内容探测和文档块适配；Markdown/TXT 本地解码，XLSX 保留多工作表，CSV/TSV 保留单元格；链接仅取可见标签，二进制改名不绕过验证，8 MiB 限制。
+csv.ts: CSV/TSV 引号、分隔符、空单元格和换行读取；不执行公式，不访问链接。
+formats.test.ts · fixtures/: 实际 WASM/XLSX、Markdown、CSV/TSV 和编码/改名失败测试；夹具全为合成资料。
 document-plan.test.ts: 图片位置、失败完整性和临床表格符号回归。
 parser.worker.ts: 加载同源 AnyDoc 0.2.4 WASM，隔离同步解析，返回计划或明确错误码。
 parse-document.ts: 一次性 Worker 生命周期，30 秒超时、AbortSignal 和资源释放。

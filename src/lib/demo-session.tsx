@@ -8,7 +8,8 @@ import { createContext, useContext, useMemo, useState, type PropsWithChildren } 
 import { calendarDaysBetween, localCalendarDate } from '@/lib/calendar-date'
 import { createDemoBatches, createDemoRecords, createDemoSymptoms, createDemoVisits } from '@/lib/demo-fixtures'
 import type { DashboardData } from '@/lib/dashboard-data'
-import type { FollowUpVisit, FollowUpVisitInput } from '@/lib/follow-up-storage'
+import type { FollowUpVisit, FollowUpVisitInput, importFollowUpVisits } from '@/lib/follow-up-storage'
+import { followUpDraftIssue, followUpKey, mergeFollowUpSources } from '@/lib/follow-up-review'
 import type { SideEffectInput, SideEffectRecord } from '@/lib/side-effect-storage'
 import type { LlmProviderId } from '@/lib/llm/provider-settings'
 import type { UserProfileView } from '@/lib/profile-settings'
@@ -27,6 +28,7 @@ const clean = <T extends object>(input: T) => Object.fromEntries(Object.entries(
 
 export function createDemoSession(onChange: (state: DemoState) => void = () => {}) {
   let state = initialState()
+  const visitReceipts = new Map<string, { patientId: string; key: string; id: string }>()
   let sequence = 0
   const commit = (patch: Partial<DemoState>) => { state = { ...state, ...patch, revision: state.revision + 1 }; onChange(state) }
   const id = (kind: string) => {
@@ -45,7 +47,7 @@ export function createDemoSession(onChange: (state: DemoState) => void = () => {
   }
   return {
     getState: () => state,
-    reset: () => { const resetVersion = state.resetVersion + 1; state = { ...initialState(), resetVersion }; onChange(state) },
+    reset: () => { const resetVersion = state.resetVersion + 1; visitReceipts.clear(); state = { ...initialState(), resetVersion }; onChange(state) },
     loadRecord: async (patientId: string) => clone(requireRecord(patientId)),
     loadLatestRecord: async () => clone(state.records.at(-1) ?? null),
     saveRecord: async (record: PatientRecord) => {
@@ -63,6 +65,29 @@ export function createDemoSession(onChange: (state: DemoState) => void = () => {
     updateSymptom: async (itemId: string, input: SideEffectInput) => { commit({ symptoms: state.symptoms.map((item) => item.id === itemId ? { ...item, ...clean(input) } as SideEffectRecord : item) }) },
     deleteSymptom: async (itemId: string) => { commit({ symptoms: state.symptoms.filter((item) => item.id !== itemId) }) },
     loadVisits: async (patientId: string) => clone(state.visits.filter((item) => item.patientId === patientId).sort((a, b) => b.visitedOn.localeCompare(a.visitedOn))),
+    importVisits: async (patientId: string, entries: Parameters<typeof importFollowUpVisits>[1]): ReturnType<typeof importFollowUpVisits> => {
+      requireRecord(patientId)
+      if (!entries.length || entries.length > 200 || entries.some(followUpDraftIssue)) throw new Error('Invalid reviewed visits.')
+      const visits = clone(state.visits)
+      const receipts = new Map(visitReceipts)
+      const result: Awaited<ReturnType<typeof importFollowUpVisits>> = []
+      for (const entry of entries) {
+        const key = followUpKey(entry)
+        const previous = receipts.get(entry.id)
+        if (previous) {
+          if (previous.key !== key || previous.patientId !== patientId || !visits.some(visit => visit.id === previous.id)) throw new Error('Import request changed or visit was deleted.')
+          result.push({ input_id: entry.id, id: previous.id, status: 'replayed' }); continue
+        }
+        const duplicate = visits.find(visit => visit.patientId === patientId && followUpKey(visit) === key)
+        if (duplicate) duplicate.sources = mergeFollowUpSources(duplicate.sources, entry.sources)
+        else visits.push({ ...clean(entry), patientId } as FollowUpVisit)
+        const visitId = duplicate?.id ?? entry.id
+        receipts.set(entry.id, { patientId, key, id: visitId })
+        result.push({ input_id: entry.id, id: visitId, status: duplicate ? 'duplicate' : 'inserted' })
+      }
+      visitReceipts.clear(); for (const [key, value] of receipts) visitReceipts.set(key, value)
+      commit({ visits }); return clone(result)
+    },
     createVisit: async (patientId: string, input: FollowUpVisitInput) => {
       requireRecord(patientId)
       const item = { ...clean(input), id: id('visit'), patientId } as FollowUpVisit

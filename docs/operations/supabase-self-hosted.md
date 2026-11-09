@@ -2,6 +2,8 @@
 
 ## 当前代码与部署边界
 
+2026-11-09：为本轮资料导入追加 `20261109075003_reviewed_follow_up_import.sql`，事务应用成功并刷新 PostgREST，三项新增列、回执表RLS与零原件对象已核对；未重放历史迁移。部署前私有备份集 `20261109T085358Z-before-follow-up-import` 的数据库/角色/运行目录摘要均通过。上海 SMTP 同时接通既有通知邮箱，真实恢复邮件鉴权通过，用户改密后进入本机新版前端总览；邮件落入垃圾邮件，投递体验仍待改善。详见[临床工作流](clinical-workflow-release.md)和[认证手册](authentication.md)；公网前端未更新，下面带日期的段落保留历史状态。
+
 2026-10-27只读复核：公网源码修订 `172f5c6`；上海Auth2.196.0、PostgREST14.17、PostgreSQL17.6.1.136、Edge1.76.2健康。9个关键RPC、13类表RLS/开关与本机迁移结果一致，10个已部署函数源文件摘要一致；迁移账本不存在，不能全量重放SQL。最新备份集校验通过。SMTP仍为空；本地新增模板服务与发信示例未启用。完整证据与剩余门槛见[发布前清单](release-checklist.md)。
 
 2026-10-25 认证同步：当前本地 `/login` 直接显示邮箱表单，真实成功进入 `/home`；访客通过原生链接进入 `/demo/home`，不创建 Supabase 用户。邮箱注册等待确认并可重发，确认/恢复支持跨浏览器 `token_hash`（`type=email` / `type=recovery`）与既有 PKCE 回调；错误凭据、未确认邮箱、429 和 5xx 分别反馈。手机与微信未接入，入口隐藏。
@@ -58,6 +60,8 @@ Supabase 的唯一宿主端口为 `127.0.0.1:54321`。独立 `myoncode-proxy` Ca
 本地示例启用邮箱确认（`ENABLE_EMAIL_AUTOCONFIRM=false`），并默认关闭新增匿名身份、手机号与短信自动确认。示例不修改已有服务器；访客 Demo 不需要开启匿名 provider，已有匿名身份与刷新会话在部署时必须单独复验并保留。
 
 发信准备包括 SMTP 参数、Auth 可访问的确认/恢复模板 URL，以及精确的 `/auth/callback`、`/auth/reset-password` 回跳白名单。`MAILER_TEMPLATE_CONFIRMATION_URL` / `MAILER_TEMPLATE_RECOVERY_URL` 对应 `ops/self-hosted/email/` 模板；支持 `token_hash` 的前端与模板须配套发布。上海 SMTP 缺失时不能关闭确认绕过；具体步骤只维护在[认证手册](authentication.md)。
+
+2026-11-09 的长报告复跑同时核对运行时时限：`volumes/functions/main/index.ts` 的 `workerTimeoutMs` 须为120000ms（本机目标为 `2 * 60 * 1000`），高于 `llm-proxy` 的90000ms截止；上游固定版本目录默认60000ms会先强制结束仍在进行的请求。重建/升级该目录时须保留这一已核对差异，先备份并核对原行，只修改该时限，重启 functions 后以真实长请求验证；容器 healthy 不能代替请求通过。本次前后两个文件备份及 SHA-256 在服务器 `releases/20261109-follow-up-import/`，不提交完整运行时或私密环境。
 
 `functions.env.example` 对应当前函数配置。恢复已有模型密钥密文时，必须保留原 `LLM_PROVIDER_SETTINGS_ENCRYPTION_KEY`。当前图片和 PDF 页面 OCR 统一走 DeepSeek；不再配置 OCR_PROVIDER 或 GEMINI_OCR_MODEL。支付功能仅在所需配置齐备时启用。
 

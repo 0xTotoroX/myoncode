@@ -85,6 +85,7 @@ export async function chat(messages: Message[], options?: ChatOptions): Promise<
 
   const accessToken = await getAccessToken()
   const response = await fetch(buildUrl(), {
+    signal: options?.signal,
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,

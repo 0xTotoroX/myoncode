@@ -4,6 +4,7 @@
 先读 [阅读入口](../README.md) 区分清单进度；未归档不等于仍在实施，已勾选不等于产品已发布。本文保留各合同的职责定位。2026-10-24 已撤销历史视觉方案对新设计的约束；登录叙事、平面阅读、V3 动效与旧创作说明弹层四份方案已移入 archive，固定外观条款不再作为活动合同。
 
 成员清单
+import-follow-up-documents/: Markdown/TXT、XLSX、CSV/TSV 随访导入闭环；原件不入库，日期依据/来源/重复审核、事务与读回，实际进度以其中 tasks.md 为准。
 integrate-ai-native-workspace/: 首轮接入的未完成能力清单，保留显式患者选择与人工确认后事务保存；旧首页规定已归档，整体结构已采纳，实施证据统一见 docs/design/INTEGRATION.md。
 complete-saas-user-workflows/: 十部分任务书下的化验审核、失败恢复、完整导出、诊断脱敏、捐赠原子状态、Demo 与云端验收合同；正式布局以已采纳任务结构为准，云端/真实服务待办继续保留。
 self-host-supabase/: 自建后端准备已整合；SMTP/OAuth、当前 schema/functions 验收与正式切换仍待完成。

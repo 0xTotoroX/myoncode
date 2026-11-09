@@ -19,7 +19,7 @@ begin
     ('follow_up_visits', true, true, true), ('profiles', true, true, false),
     ('record_shares', true, false, false), ('usage_events', false, false, false),
     ('plans', false, false, false), ('subscriptions', false, false, false),
-    ('donations', false, false, false)
+    ('donations', false, false, false), ('follow_up_import_receipts', false, false, false)
   ) as permissions(table_name, can_insert, can_update, can_delete) loop
     foreach action in array array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'] loop
       expected := case action when 'SELECT' then true when 'INSERT' then entry.can_insert
@@ -43,6 +43,9 @@ begin
     ('patient_record_document(uuid)', true, false),
     ('persist_patient_record(uuid,jsonb,uuid)', true, false),
     ('save_lab_report_batch(jsonb,jsonb,boolean)', true, false),
+    ('import_follow_up_visits(uuid,uuid,jsonb)', true, false),
+    ('valid_follow_up_sources(jsonb)', true, false),
+    ('follow_up_content_digest(date,text,text,text,text,text,date,text)', true, false),
     ('dashboard_recent_abnormal_readings()', true, false),
     ('dashboard_next_follow_up()', true, false), ('consume_usage(text)', true, false),
     ('delete_own_account()', true, false), ('get_shared_patient_record(text)', true, true),

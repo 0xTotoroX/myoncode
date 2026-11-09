@@ -8,10 +8,10 @@ import init, * as anydoc from '@firecrawl/anydoc-wasm'
 import wasmUrl from '@firecrawl/anydoc-wasm/anydoc_wasm_bg.wasm?url'
 import { parseDocumentBytes } from './document-plan'
 
-self.onmessage = async (event: MessageEvent<ArrayBuffer>) => {
+self.onmessage = async (event: MessageEvent<{ bytes: ArrayBuffer; fileName: string }>) => {
   try {
     await init({ module_or_path: wasmUrl })
-    const plan = parseDocumentBytes(anydoc, new Uint8Array(event.data))
+    const plan = parseDocumentBytes(anydoc, new Uint8Array(event.data.bytes), event.data.fileName)
     self.postMessage({ ok: true, plan })
   } catch (error) {
     self.postMessage({ ok: false, code: (error as { code?: string }).code ?? 'malformed' })

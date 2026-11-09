@@ -21,6 +21,6 @@ export async function parseDocument(file: File, signal?: AbortSignal): Promise<D
       else reject(Object.assign(new Error('Document could not be completely parsed.'), { code: event.data.code }))
     }
     worker.onerror = () => { finish(); reject(Object.assign(new Error('Document parser could not be loaded.'), { code: 'parserUnavailable' })) }
-    worker.postMessage(bytes, [bytes])
+    worker.postMessage({ bytes, fileName: file.name }, [bytes])
   })
 }

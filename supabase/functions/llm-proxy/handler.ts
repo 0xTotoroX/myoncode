@@ -41,7 +41,7 @@ const corsHeaders = {
 }
 
 const DEFAULT_LLM_PROVIDER: ChatProvider = 'deepseek'
-const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
+const DEFAULT_REQUEST_TIMEOUT_MS = 90_000
 const CLAUDE_BASE_URL = 'https://api.anthropic.com/v1'
 const DEEPSEEK_BASE_URL = 'https://api.deepseek.com'
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta'
@@ -604,7 +604,7 @@ async function fetchUpstream(
 
     return jsonResponse(200, { model: providerRequest.model, text })
   } catch (error) {
-    if (isTimeoutError(error)) {
+    if (abortController.signal.aborted || isTimeoutError(error)) {
       logger.warn('upstream_request_timeout', { provider })
       return errorResponse(504, 'LLMTimeoutError', `${provider} API request timed out.`)
     }

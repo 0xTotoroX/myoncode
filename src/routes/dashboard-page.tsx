@@ -24,6 +24,7 @@ import { loadDashboardData, type DashboardData } from '@/lib/dashboard-data'
 export function selectedPatientHref(id: string, task: string | null) {
   const patient = encodeURIComponent(id)
   if (task === 'labs') return `/add?patient=${patient}&task=labs`
+  if (task === 'follow-ups') return `/add?patient=${patient}&task=follow-ups`
   if (task === 'metrics') return `/analytics/${patient}`
   if (task === 'symptoms') return `/record/${patient}/side-effects#new-entry`
   if (task === 'follow-up' || task === 'followup') return `/record/${patient}/follow-up`

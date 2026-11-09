@@ -7,6 +7,8 @@
 
 # MyOncode 发布前检查清单
 
+2026-11-09增量：随访资料导入实施及目标数据库追加迁移见[临床工作流手册](clinical-workflow-release.md)。上海通知邮箱已接通，正式恢复邮件与用户改密进入本机总览已验，SPF/DKIM/DMARC均通过但邮件落入垃圾邮件，详见[认证手册](authentication.md)。新版前端未发布。以下2026-10-27段落保留历史范围，不覆盖本次明确授权的后端配套更新。
+
 ## 当前入口（2026-10-27）
 
 当前仓库是 `Documents/Projects/myoncode`。用户授权连续完成正式接入准备、虚构病例全流程及依赖/验收收尾；不修改线上配置、不推送、不发布。手机号与微信暂停。Pearl 配色、材质和 Dock 不变；设计阶段见 [INTEGRATION](../design/INTEGRATION.md)，认证协议和配置只维护在[认证手册](authentication.md)。

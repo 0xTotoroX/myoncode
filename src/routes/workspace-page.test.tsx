@@ -125,7 +125,10 @@ describe('WorkspacePage report shell', () => {
     expect(markup).toContain('maxLength="8000"')
     expect(markup).toContain('上传病历 / 检验报告')
     expect(markup).toContain('type="file"')
-    expect(markup).toContain('accept="image/jpeg,image/png,image/gif,image/webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.doc,.docx"')
+    const accepted = markup.match(/accept="([^"]+)"/)?.[1].split(',') ?? []
+    expect(accepted).toEqual(expect.arrayContaining(['image/jpeg', 'application/pdf', '.docx', '.xlsx', '.csv', '.tsv', '.md', '.txt']))
+    expect(accepted).not.toContain('.zip')
+    expect(accepted).not.toContain('.dcm')
     expect(markup).not.toContain('data-input-tool="voice-input"')
     expect(markup).not.toContain('0 / 8000')
   })
