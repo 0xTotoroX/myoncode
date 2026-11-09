@@ -131,12 +131,12 @@ function workerHarness(buildAssets: Array<{ url: string }> = []) {
     }),
     addAll: vi.fn<(requests: Request[]) => Promise<void>>().mockResolvedValue(undefined),
   }
-  const response = (url: string, body = 'public shell'): Response => {
-    const value = new Response(body, { headers: { 'Content-Type': 'text/html' } })
+  const response = (url: string, body = 'public shell', contentType = 'text/html'): Response => {
+    const value = new Response(body, { headers: { 'Content-Type': contentType } })
     Object.defineProperties(value, {
       url: { value: url },
       type: { value: 'basic' },
-      clone: { value: () => response(url, body) },
+      clone: { value: () => response(url, body, contentType) },
     })
     return value
   }
@@ -212,6 +212,16 @@ describe('shipped service worker navigation behavior', () => {
     expect(worker.cache.put).not.toHaveBeenCalled()
     worker.fetch.mockRejectedValueOnce(new TypeError('offline'))
     expect((await worker.request('/'))?.status).toBe(503)
+  })
+
+  it.each([['js', 'text/javascript'], ['css', 'text/css']])('preserves cached %s when a deployment returns an HTML fallback for the old asset', async (extension, contentType) => {
+    const worker = workerHarness()
+    const path = `/assets/previous-build.${extension}`
+    worker.entries.set(worker.origin + path, worker.response(worker.origin + path, 'previous build asset', contentType))
+    worker.fetch.mockResolvedValue(worker.response(worker.origin + path, '<html>new application shell</html>'))
+    expect(await (await worker.request(path, 'cors'))?.text()).toBe('previous build asset')
+    expect(await (await worker.request(path, 'cors'))?.text()).toBe('previous build asset')
+    expect(worker.cache.put).not.toHaveBeenCalled()
   })
 
   it('does not cache static requests with query data or intercept API requests', () => {

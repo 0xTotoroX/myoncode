@@ -79,8 +79,15 @@ async function cacheCoreAssets() {
   await cache.addAll(CORE_ASSETS.map((path) => new Request(new URL(path, self.location.origin), { cache: 'reload' })))
 }
 
-function canCacheResponse(response) {
-  return response && response.ok && response.type === 'basic'
+function canCacheResponse(request, response) {
+  if (!response || !response.ok || response.type !== 'basic') return false
+  const path = new URL(request.url).pathname
+  const type = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()
+  // SPA fallbacks can return 200 HTML for an asset removed by a newer deployment.
+  // Never replace the controlling build's cached scripts/styles with that page.
+  if (/\.m?js$/.test(path)) return ['text/javascript', 'application/javascript', 'application/x-javascript'].includes(type)
+  if (/\.css$/.test(path)) return type === 'text/css'
+  return type !== 'text/html' || path === '/' || path === '/index.html'
 }
 
 async function staleWhileRevalidate(request) {
@@ -88,7 +95,7 @@ async function staleWhileRevalidate(request) {
   const cached = await cache.match(request)
   const network = fetch(request)
     .then((response) => {
-      if (canCacheResponse(response)) {
+      if (canCacheResponse(request, response)) {
         cache.put(request, response.clone())
       }
 
