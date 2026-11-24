@@ -15,14 +15,21 @@ docker exec "$restore_container" createdb -U "$restore_user" -T template0 "$test
 trap cleanup EXIT
 docker exec "$restore_container" psql -U "$restore_user" -d "$test_db" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS public; CREATE SCHEMA auth; CREATE SCHEMA storage; CREATE SCHEMA extensions; CREATE EXTENSION pgcrypto WITH SCHEMA extensions; CREATE EXTENSION "uuid-ossp" WITH SCHEMA extensions;'
 for section in pre-data data post-data; do
-  flags=()
+  flags=(--section="$section" --schema=auth --schema=public --schema=storage)
   if [ "$section" = data ]; then flags+=(--disable-triggers); fi
-  docker exec -i "$restore_container" pg_restore -U "$restore_user" -d "$test_db" --exit-on-error --no-owner --section="$section" --schema=auth --schema=public --schema=storage "${flags[@]}" < "$archive_path"
+  docker exec -i "$restore_container" pg_restore -U "$restore_user" -d "$test_db" --exit-on-error --no-owner "${flags[@]}" < "$archive_path"
 done
-restore_counts=$(docker exec "$restore_container" psql -U "$restore_user" -d "$test_db" -At -c "SELECT json_build_object('users',(SELECT count(*) FROM auth.users),'patients',(SELECT count(*) FROM public.patients),'treatment_lines',(SELECT count(*) FROM public.treatment_lines),'lab_results',(SELECT count(*) FROM public.lab_results),'lab_report_batches',(SELECT count(*) FROM public.lab_report_batches),'side_effects',(SELECT count(*) FROM public.side_effects),'follow_up_visits',(SELECT count(*) FROM public.follow_up_visits));")
+restore_counts=$(docker exec "$restore_container" psql -X -U "$restore_user" -d "$test_db" -At -v ON_ERROR_STOP=1 -c "SELECT json_build_object('users',(SELECT count(*) FROM auth.users),'patients',(SELECT count(*) FROM public.patients),'treatment_lines',(SELECT count(*) FROM public.treatment_lines),'lab_results',(SELECT count(*) FROM public.lab_results),'lab_report_batches',(SELECT count(*) FROM public.lab_report_batches),'side_effects',(SELECT count(*) FROM public.side_effects),'follow_up_visits',(SELECT count(*) FROM public.follow_up_visits));")
 printf '%s\n' "$restore_counts"
-if [ -n "${RESTORE_EXPECTED_COUNTS:-}" ] && [ "$restore_counts" != "$RESTORE_EXPECTED_COUNTS" ]; then
-  printf 'Restored row counts differ from the supplied backup-time counts.\n' >&2
-  exit 1
+if [ -n "${RESTORE_EXPECTED_COUNTS:-}" ]; then
+  counts_match=$(docker exec -i "$restore_container" psql -X -U "$restore_user" -d "$test_db" -At -v ON_ERROR_STOP=1 \
+    -v "observed_counts=$restore_counts" -v "expected_counts=$RESTORE_EXPECTED_COUNTS" <<'SQL'
+SELECT :'observed_counts'::jsonb = :'expected_counts'::jsonb;
+SQL
+  )
+  if [ "$counts_match" != t ]; then
+    printf 'Restored row counts differ from the supplied backup-time counts.\n' >&2
+    exit 1
+  fi
 fi
 printf 'Auth/public/storage archive restored successfully in disposable database.\n'
