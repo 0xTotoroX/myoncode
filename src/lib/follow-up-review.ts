@@ -26,8 +26,13 @@ export function deduplicateFollowUps(rows: FollowUpDraft[]) {
   }
   return [...unique.values()]
 }
+function examKey(visit: FollowUpVisitInput) {
+  const exam = clean(visit.examination)
+  return exam ? JSON.stringify([visit.visitedOn, visit.dateBasis ?? 'visit', exam]) : null
+}
 export function sameFollowUpExam(a: FollowUpVisitInput, b: FollowUpVisitInput) {
-  return a.visitedOn === b.visitedOn && (a.dateBasis ?? 'visit') === (b.dateBasis ?? 'visit') && Boolean(clean(a.examination)) && clean(a.examination) === clean(b.examination)
+  const key = examKey(a)
+  return key !== null && key === examKey(b)
 }
 export function mergeFollowUpDrafts(a: FollowUpDraft, b: FollowUpDraft): FollowUpDraft {
   if (!sameFollowUpExam(a, b)) throw new Error('Only the same date and examination can be merged.')
@@ -48,6 +53,31 @@ export function followUpDraftIssue(row: FollowUpVisitInput & { sources?: FollowU
   if (row.sources && (row.sources.length > 40 || row.sources.some(source => !source.name.trim() || source.name.trim().length > 240 || source.section.length > 240 || /[\\/]|^[A-Za-z]+:/.test(source.name) || /(^[\\/]|[A-Za-z]+:\/\/)/.test(source.section)))) return '来源名称无效或过长，请缩短文件名后重新选择文件'
   return null
 }
-export function compareFollowUps(rows: FollowUpDraft[], existing: FollowUpVisit[]) {
-  return rows.map(row => ({ row, exact: existing.find(visit => followUpKey(visit) === followUpKey(row)), similar: existing.filter(visit => sameFollowUpExam(visit, row) && followUpKey(visit) !== followUpKey(row)) }))
+export function compareFollowUps<T extends FollowUpDraft & { include: boolean }>(rows: T[], existing: FollowUpVisit[]) {
+  const savedKeys = new Set<string>()
+  const savedByExam = new Map<string, Set<string>>()
+  for (const visit of existing) {
+    const key = followUpKey(visit)
+    savedKeys.add(key)
+    const exam = examKey(visit)
+    if (exam === null) continue
+    const group = savedByExam.get(exam)
+    if (group) group.add(key)
+    else savedByExam.set(exam, new Set([key]))
+  }
+
+  const drafts = rows.map(row => ({ row, key: followUpKey(row), exam: examKey(row) }))
+  const selectedByExam = new Map<string, typeof drafts>()
+  for (const item of drafts) {
+    if (!item.row.include || item.exam === null) continue
+    const group = selectedByExam.get(item.exam)
+    if (group) group.push(item)
+    else selectedByExam.set(item.exam, [item])
+  }
+  return drafts.map(({ key, exam }) => {
+    const saved = exam === null ? undefined : savedByExam.get(exam)
+    const mergeTarget = exam === null ? undefined : selectedByExam.get(exam)?.find(item => item.key !== key)?.row
+    const differentSaved = Boolean(saved && (saved.size > 1 || !saved.has(key)))
+    return { exact: savedKeys.has(key), hasDifference: differentSaved || Boolean(mergeTarget), mergeTarget }
+  })
 }

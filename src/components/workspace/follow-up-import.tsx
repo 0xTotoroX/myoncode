@@ -4,21 +4,21 @@
  * [POS]: 添加资料中的随访入口；原件只保留在当前内存，Demo 使用合成资料。
  * [PROTOCOL]: 变更时同步 workspace/AGENTS.md。
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button, NativeInput, NativeSelect, NativeTextarea } from '@/design-system'
 import { useLocale } from '@/lib/locale'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { usePageExitGuard } from '@/lib/workspace/session'
 import { MEDICAL_DOCUMENT_TYPES, MAX_DOCUMENT_BYTES } from '@/lib/documents/document-plan'
-import { readMedicalDocument } from '@/lib/documents/read-medical-document'
+import { readMedicalDocument, type MedicalDocumentResult } from '@/lib/documents/read-medical-document'
 import { extractFollowUpDocument } from '@/lib/follow-up-import'
-import { compareFollowUps, deduplicateFollowUps, FOLLOW_UP_DATE_LABELS, followUpDraftIssue, followUpKey, mergeFollowUpDrafts, sameFollowUpExam, type FollowUpDraft } from '@/lib/follow-up-review'
+import { compareFollowUps, deduplicateFollowUps, FOLLOW_UP_DATE_LABELS, followUpDraftIssue, followUpKey, mergeFollowUpDrafts, type FollowUpDraft } from '@/lib/follow-up-review'
 import { importFollowUpVisits, loadFollowUpVisits, type FollowUpDateBasis, type FollowUpVisit } from '@/lib/follow-up-storage'
 import type { PatientRecord } from '@/types/patient'
 import './intake.css'
 
-type Job = { id: string; name: string; file?: File; text?: string; state: 'queued' | 'reading' | 'done' | 'error'; error?: string; unresolved: string[] }
+type Job = { id: string; name: string; file?: File; document?: MedicalDocumentResult; text?: string; state: 'queued' | 'reading' | 'done' | 'error'; error?: string; unresolved: string[] }
 type ReviewRow = FollowUpDraft & { include: boolean; acceptedDifference: boolean }
 type Receipt = Awaited<ReturnType<typeof importFollowUpVisits>>
 type Props = { record: PatientRecord | null; disabled: boolean; onActiveChange: (active: boolean) => void; onSaved: (patientId: string) => void }
@@ -60,10 +60,9 @@ function PatientFollowUpImport({ record, disabled, onActiveChange, onSaved }: Pr
     return () => { current = false }
   }, [patientId, demoSession])
   const selected = rows.filter(row => row.include)
-  const comparisons = compareFollowUps(rows, existing ?? [])
-  const hasDifference = (row: ReviewRow) => Boolean(comparisons.find(item => item.row.id === row.id)?.similar.length || rows.some(other => other.include && other.id !== row.id && sameFollowUpExam(row, other) && followUpKey(row) !== followUpKey(other)))
+  const comparisons = useMemo(() => compareFollowUps(rows, existing ?? []), [rows, existing])
   const unresolved = jobs.flatMap(job => job.unresolved.map(section => `${job.name} · ${section}`))
-  const blocked = disabled || busy || !existing || !selected.length || selected.length > 200 || jobs.some(job => job.state !== 'done') || selected.some(row => followUpDraftIssue(row) || (hasDifference(row) && !row.acceptedDifference)) || (unresolved.length > 0 && !acknowledged)
+  const blocked = disabled || busy || !existing || !selected.length || selected.length > 200 || jobs.some(job => job.state !== 'done') || rows.some((row, index) => row.include && (followUpDraftIssue(row) || (comparisons[index].hasDifference && !row.acceptedDifference))) || (unresolved.length > 0 && !acknowledged)
   const locked = disabled || busy || Boolean(submitted)
   function setActive(value: boolean) { active.current = value; onActiveChange(value) }
   function updateRow(id: string, patch: Partial<ReviewRow>) {
@@ -83,14 +82,18 @@ function PatientFollowUpImport({ record, disabled, onActiveChange, onSaved }: Pr
       if (!alive.current || controller.signal.aborted) break
       setJobs(current => current.map(item => item.id === job.id ? { ...item, state: 'reading', error: undefined } : item))
       try {
-        const document = await readMedicalDocument(job.file!, { signal: controller.signal })
+        const document = job.document ?? await readMedicalDocument(job.file!, { signal: controller.signal })
+        if (!alive.current || controller.signal.aborted) break
+        if (!job.document) {
+          setJobs(current => current.map(item => item.id === job.id ? { ...item, file: undefined, document, text: document.text } : item))
+        }
         const extracted = await extractFollowUpDocument(document, job.name, { signal: controller.signal })
         if (!alive.current || controller.signal.aborted) break
         setRows(current => deduplicateFollowUps([...current, ...extracted.visits]).map(row => {
           const previous = current.find(item => item.id === row.id)
           return { ...row, include: previous?.include ?? true, acceptedDifference: false }
         }))
-        setJobs(current => current.map(item => item.id === job.id ? { ...item, text: document.text, state: 'done', unresolved: extracted.unresolved } : item))
+        setJobs(current => current.map(item => item.id === job.id ? { ...item, document: undefined, state: 'done', unresolved: extracted.unresolved } : item))
       } catch (failure) {
         if (!alive.current || controller.signal.aborted) break
         const message = failure instanceof Error && failure.message ? failure.message : (zh ? '读取失败，请重试。' : 'Reading failed. Retry this file.')
@@ -129,7 +132,7 @@ function PatientFollowUpImport({ record, disabled, onActiveChange, onSaved }: Pr
     for (const item of result) {
       const saved = data.find(visit => visit.id === item.id)
       const original = expected.find(row => row.id === item.input_id)
-      if (!saved || !original || followUpKey(saved) !== followUpKey(original) || original.sources.some(source => !saved.sources?.some(kept => kept.name === source.name && kept.section === source.section))) throw new Error(zh ? '保存后的记录与核对内容不一致，请重新读取或查看随访记录。' : 'Saved records differ from the review. Read again or open visit history.')
+      if (!saved || saved.patientId !== patientId || !original || followUpKey(saved) !== followUpKey(original) || original.sources.some(source => !saved.sources?.some(kept => kept.name === source.name && kept.section === source.section))) throw new Error(zh ? '保存后的记录与核对内容不一致，请重新读取或查看随访记录。' : 'Saved records differ from the review. Read again or open visit history.')
     }
     if (!alive.current) return
     setExisting(data); setComplete(true); setActive(false)
@@ -171,9 +174,7 @@ function PatientFollowUpImport({ record, disabled, onActiveChange, onSaved }: Pr
     {rows.length > 0 && <div className="space-y-5"><h2 ref={reviewHeading} tabIndex={-1}>{zh ? `核对随访 · 已选 ${selected.length} / ${rows.length} 条` : `Review visits · ${selected.length} / ${rows.length} selected`}</h2>
       {rows.map((row, index) => {
         const issue = followUpDraftIssue(row)
-        const exact = comparisons[index]?.exact
-        const similar = hasDifference(row)
-        const mergeTarget = rows.find(other => other.include && other.id !== row.id && sameFollowUpExam(other, row))
+        const { exact, hasDifference, mergeTarget } = comparisons[index]
         return <article key={row.id} className="border-t border-[var(--border)] pt-5 space-y-3">
           <label><input type="checkbox" checked={row.include} disabled={locked} onChange={event => updateRow(row.id, { include: event.target.checked })}/>{zh ? `导入第 ${index + 1} 条` : `Include visit ${index + 1}`}</label>
           <p className="text-sm text-[var(--muted)]">{row.sources.map(source => [source.name, source.section].filter(Boolean).join(' · ')).join('；')}</p>
@@ -185,7 +186,7 @@ function PatientFollowUpImport({ record, disabled, onActiveChange, onSaved }: Pr
             </label>)}
           </fieldset>
           {row.include && issue && <p role="alert">{issue}</p>}
-          {row.include && similar && !complete && <div className="space-y-2"><p>{zh ? '同日同项目还有不同内容，请对照原文。' : 'Another visit has the same date and examination but different content. Compare the sources.'}</p>
+          {row.include && hasDifference && !complete && <div className="space-y-2"><p>{zh ? '同日同项目还有不同内容，请对照原文。' : 'Another visit has the same date and examination but different content. Compare the sources.'}</p>
             {mergeTarget && <Button isDisabled={locked} onPress={() => { try { const merged = mergeFollowUpDrafts(mergeTarget, row); setRows(current => current.filter(item => item.id !== row.id).map(item => item.id === mergeTarget.id ? { ...merged, include: true, acceptedDifference: false } : item)); setError(null) } catch (failure) { setError((failure as Error).message) } }}>{zh ? '合并本批同日同项目记录' : 'Merge matching visit in this batch'}</Button>}
             <label><input type="checkbox" checked={row.acceptedDifference} disabled={locked} onChange={event => updateRow(row.id, { acceptedDifference: event.target.checked })}/>{zh ? '已核对差异，保留为独立记录' : 'Reviewed differences; keep as a separate visit'}</label>
           </div>}

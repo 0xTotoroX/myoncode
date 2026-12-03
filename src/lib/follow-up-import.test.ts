@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { deduplicateFollowUps, followUpDraftIssue, followUpKey, mergeFollowUpDrafts, sameFollowUpExam } from './follow-up-review'
+import { compareFollowUps, deduplicateFollowUps, followUpDraftIssue, followUpKey, mergeFollowUpDrafts, sameFollowUpExam } from './follow-up-review'
 import { extractFollowUpDocument, followUpsFromTable, followUpTextChunks, intakeText } from './follow-up-import'
 import type { MedicalDocumentResult } from './documents/read-medical-document'
 const llm = vi.hoisted(() => vi.fn())
@@ -8,6 +8,19 @@ const draft = { id: 'one', visitedOn: '2026-09-01', examination: 'CT', conclusio
 const document = (text: string): MedicalDocumentResult => ({ text, strategy: 'parse', timings: { parseMs: 0, inspectMs: 0, ocrMs: 0, totalMs: 0, ocrRequests: 0 } })
 beforeEach(() => vi.resetAllMocks())
 describe('follow-up review safety', () => {
+  it('compares exact, conflicting and excluded drafts using the same date, basis and normalized exam', () => {
+    const first = { ...draft, include: true }
+    const same = { ...first, id: 'same', examination: 'ＣＴ' }
+    const changed = { ...first, id: 'changed', conclusion: '不同所见' }
+    const excluded = { ...changed, id: 'excluded', include: false }
+    const saved = { ...draft, patientId: 'synthetic' }
+    const comparisons = compareFollowUps([first, same, excluded, changed], [saved])
+    expect(comparisons[0]).toMatchObject({ exact: true, hasDifference: true, mergeTarget: changed })
+    expect(comparisons[3]).toMatchObject({ exact: false, hasDifference: true, mergeTarget: first })
+    expect(compareFollowUps([first, excluded], [saved])[0]).toEqual({ exact: true, hasDifference: false, mergeTarget: undefined })
+    expect(compareFollowUps([first], [{ ...saved, dateBasis: 'report' }])[0].hasDifference).toBe(false)
+    expect(compareFollowUps([first], [saved, { ...saved, conclusion: '不同所见' }])[0].hasDifference).toBe(true)
+  })
   it('does not equate decimals, negations, dates or different examinations', () => {
     expect(followUpKey(draft)).not.toBe(followUpKey({ ...draft, conclusion: '结节12mm，未增大。' }))
     expect(followUpKey(draft)).not.toBe(followUpKey({ ...draft, conclusion: '结节1.2mm，增大。' }))
