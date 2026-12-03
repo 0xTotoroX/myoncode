@@ -4,6 +4,7 @@
  * [POS]: routes 的登录逻辑测试文件，约束 /login 容器调用 Supabase Auth 时的参数、反馈文案、模式跳转与 Google OAuth 分支。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { copy, getCopy } from '@/lib/copy'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -119,7 +120,7 @@ describe('login page auth logic', () => {
     })
     expect(auth.signInWithPassword).not.toHaveBeenCalled()
     expect(result).toEqual({
-      feedback: { message: '如果该邮箱已注册，我们会发送重置邮件。', tone: 'success' },
+      feedback: { message: getCopy(copy.authFeedback.resetSent, 'zh'), tone: 'success' },
       nextMode: 'login',
     })
   })
@@ -164,7 +165,7 @@ describe('login page auth logic', () => {
 it('accepts a user awaiting email confirmation and uses the public confirmation route', async () => {
   const auth = createAuthClient({ signUp: vi.fn().mockResolvedValue({ data: { user: { id: 'pending-user' }, session: null }, error: null }) })
   const result = await submitEmailAuth({ auth, email: 'pending@example.com', password: 'secret-password', mode: 'sign-up', signUpRedirectTo: 'https://firefly.test/auth/callback' })
-  expect(result).toEqual({ clearPassword: true, confirmationEmail: 'pending@example.com', feedback: { message: '注册请求已提交，请查收确认邮件后登录。', tone: 'success' }, nextMode: 'login' })
+  expect(result).toEqual({ clearPassword: true, confirmationEmail: 'pending@example.com', feedback: { message: getCopy(copy.authFeedback.signUpPending, 'zh'), tone: 'success' }, nextMode: 'login' })
   expect(auth.signUp).toHaveBeenCalledWith({ email: 'pending@example.com', password: 'secret-password', options: { emailRedirectTo: 'https://firefly.test/auth/callback' } })
 })
 

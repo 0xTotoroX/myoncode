@@ -5,6 +5,7 @@
  * [POS]: routes 的登录恢复集成回归，覆盖路由替换与认证动作结果的接线。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { copy, getCopy } from '@/lib/copy'
 import type { LoginPageViewProps } from '@/components/login-page-view'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -95,7 +96,7 @@ describe('explicit authentication success navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: '注册' }))
     fillCredentials()
     fireEvent.click(screen.getByRole('button', { name: '提交' }))
-    await screen.findByText('注册请求已提交，请查收确认邮件后登录。')
+    await screen.findByText(getCopy(copy.authFeedback.signUpPending, 'zh'))
     expect(screen.queryByText('整理页面')).toBeNull()
     expect(screen.getByTestId('mode').textContent).toBe('login')
     expect((screen.getByLabelText('密码') as HTMLInputElement).value).toBe('')
