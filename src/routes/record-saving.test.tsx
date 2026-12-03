@@ -26,7 +26,7 @@ vi.mock('./record-page.view', () => ({ RecordPageContent: (props: ComponentProps
   <button onClick={() => void props.onCommitField?.({ section: 'basicInfo', field: 'age' }, '63')}>改年龄</button>
   <button onClick={() => props.onExport('pdf')}>打开预览</button>
   <button onClick={props.onRetrySave}>重试保存</button>
-  <button onClick={() => props.onChartEditingChange(false)}>完成编辑</button>
+  <button onClick={() => props.onChartEditingChange(!props.isChartEditing)}>{props.isChartEditing ? '完成编辑' : '编辑病历'}</button>
   <Link to="/record/b">另一病历</Link>
 </> }))
 import { RecordPage } from './record-page'
@@ -58,13 +58,46 @@ it('serializes rapid edits and renders both saved values', async () => {
   expect(mocks.save).toHaveBeenLastCalledWith(expect.objectContaining({ basicInfo: expect.objectContaining({ name: '新姓名', age: 63 }) }), 'owner-a')
   expect(JSON.parse(screen.getByLabelText('record').textContent!)).toMatchObject({ basicInfo: { name: '新姓名', age: 63 } })
 })
+it('finishes editing on the first request once the last field is saved', async () => {
+  const last = deferred()
+  mocks.save.mockImplementationOnce(() => last.promise)
+  render(page())
+  await waitFor(() => expect(screen.getByLabelText('record').textContent).toContain('原姓名'))
+  fireEvent.click(screen.getByText('编辑病历'))
+  fireEvent.click(screen.getByText('改姓名'))
+  fireEvent.click(screen.getByText('完成编辑'))
+  expect(screen.queryByText('编辑病历')).toBeNull()
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce())
+  await act(async () => last.resolve(mocks.save.mock.calls[0][0]))
+  expect(screen.queryByText('完成编辑')).toBeNull()
+  expect(screen.getByLabelText('record').textContent).toContain('新姓名')
+})
+it('keeps editing if the user moves to another field while finishing', async () => {
+  const first = deferred()
+  mocks.save.mockImplementationOnce(() => first.promise)
+  render(page())
+  await waitFor(() => expect(screen.getByLabelText('record').textContent).toContain('原姓名'))
+  fireEvent.click(screen.getByText('编辑病历'))
+  fireEvent.click(screen.getByText('改姓名'))
+  const finish = screen.getByText('完成编辑')
+  finish.focus()
+  fireEvent.click(finish)
+  screen.getByText('改年龄').focus()
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce())
+  await act(async () => first.resolve(mocks.save.mock.calls[0][0]))
+  expect(screen.getByLabelText('save').textContent).toBe('saved')
+  expect(screen.queryByText('编辑病历')).toBeNull()
+})
 it('retains a failed edit through a later success and retries without rolling that success back', async () => {
   const first = deferred(); mocks.save.mockImplementationOnce(() => first.promise)
   render(page()); await waitFor(() => expect(screen.getByLabelText('record').textContent).toContain('原姓名'))
+  fireEvent.click(screen.getByText('编辑病历'))
   fireEvent.click(screen.getByText('改姓名')); fireEvent.click(screen.getByText('改年龄'))
+  fireEvent.click(screen.getByText('完成编辑'))
   await act(async () => first.reject(new Error('offline')))
   await waitFor(() => expect(mocks.save).toHaveBeenCalledTimes(2))
   await waitFor(() => expect(screen.getByLabelText('save').textContent).toBe('error'))
+  expect(screen.queryByText('编辑病历')).toBeNull()
   expect(JSON.parse(screen.getByLabelText('record').textContent!)).toMatchObject({ basicInfo: { name: '原姓名', age: 63 } })
   fireEvent.click(screen.getByText('完成编辑'))
   fireEvent.click(screen.getByText('打开预览'))

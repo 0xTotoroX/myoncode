@@ -120,11 +120,15 @@ function RecordEditToolbar({
       ) : null}
       {saveState.status === 'error' && onRetrySave ? <Button onPress={onRetrySave}>{locale === 'zh' ? '重试保存' : 'Retry save'}</Button> : null}
       <Button
-        isDisabled={saveState.status === 'saving' || saveState.status === 'error'}
+        isDisabled={saveState.status === 'error' || (!isChartEditing && saveState.status === 'saving')}
+        preventFocusOnPress={isChartEditing}
         aria-label={isChartEditing ? activeLabel : inactiveLabel}
         aria-pressed={isChartEditing}
-
-        onPress={() => onChartEditingChange(!isChartEditing)}
+        onPress={event => {
+          // 在按下与松开之间保持布局稳定；确认后移开字段焦点，触发其保存。
+          if (isChartEditing && event.target instanceof HTMLElement) event.target.focus({ preventScroll: true })
+          onChartEditingChange(!isChartEditing)
+        }}
         type="button"
       >
         {isChartEditing ? activeLabel : inactiveLabel}

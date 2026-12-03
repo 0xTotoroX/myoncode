@@ -337,6 +337,20 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
     await handleCommitEdits(parseRecordRangeEdits(target, value))
   }
 
+  async function handleChartEditingChange(editing: boolean) {
+    if (!editing) {
+      const queue = editQueueRef.current
+      if (queue?.pending) {
+        const finishControl = document.activeElement
+        await queue.settled
+        // 等待期间切换了病历或回到字段继续输入时，保留当前编辑。
+        if (queue !== editQueueRef.current || queue.pending || document.activeElement !== finishControl) return
+      }
+      if (failedEditsRef.current.size) return
+    }
+    setIsChartEditing(editing)
+  }
+
   function openExportPreview() {
     const record = getEditableRecord()
     if (!record || editQueueRef.current?.pending || saveState.status === 'error' || isChartEditing) return
@@ -480,7 +494,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
             exportState={exportState}
             isChartEditing={isChartEditing}
             locale={locale}
-            onChartEditingChange={(editing) => { if (!editing && (failedEditsRef.current.size || editQueueRef.current?.pending)) return; setIsChartEditing(editing) }}
+            onChartEditingChange={handleChartEditingChange}
             onRetrySave={() => void handleCommitEdits([...failedEditsRef.current.values()])}
             onRetryLoad={() => { setRecordLoadState({ error: null, isLoading: true, record: null, recordId: id }); setLoadAttempt((attempt) => attempt + 1) }}
             onClinicalAnalyze={handleClinicalAnalyze}
