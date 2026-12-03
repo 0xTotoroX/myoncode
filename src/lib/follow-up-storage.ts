@@ -118,19 +118,33 @@ export async function importFollowUpVisits(patientId: string, visits: Array<Foll
 export async function loadFollowUpVisits(patientId: string): Promise<FollowUpVisit[]> {
   ensureBrowserOnline()
   const supabase = requireClient()
-  const { data, error } = await supabase
-    .from('follow_up_visits')
-    .select(VISIT_COLUMNS)
-    .eq('patient_id', patientId)
-    .order('visited_on', { ascending: false })
-    .order('created_at', { ascending: false })
-    .returns<FollowUpVisitRow[]>()
+  type HistoryRow = FollowUpVisitRow & { created_at: string }
+  let cursor: HistoryRow | undefined
+  let pageSize = 1000
+  const visits: FollowUpVisit[] = []
 
-  if (!error) {
-    return (data ?? []).map(mapRow)
+  for (;;) {
+    // Page on creation time and ID so editing the clinical date cannot move a visit across the cursor.
+    let query = supabase.from('follow_up_visits')
+      .select(`${VISIT_COLUMNS}, created_at`, cursor ? {} : { count: 'exact' })
+      .eq('patient_id', patientId)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(pageSize)
+    if (cursor) {
+      query = query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`)
+    }
+    const { data, error, count } = await query.returns<HistoryRow[]>()
+    if (error) throw new FollowUpStorageError(error.message || 'Could not load follow-up visits.')
+    const rows = data ?? []
+    visits.push(...rows.map(mapRow))
+    if (!rows.length || (!cursor && count === rows.length) || (cursor && rows.length < pageSize)) break
+    // PostgREST may enforce a lower limit than the client requested.
+    pageSize = rows.length
+    cursor = rows[rows.length - 1]
   }
-
-  throw new FollowUpStorageError(error.message || 'Could not load follow-up visits.')
+  // Stable sort preserves the database's creation order for visits on the same date.
+  return visits.sort((left, right) => right.visitedOn.localeCompare(left.visitedOn))
 }
 
 export async function createFollowUpVisit(patientId: string, input: FollowUpVisitInput): Promise<FollowUpVisit> {

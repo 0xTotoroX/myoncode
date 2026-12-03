@@ -19,7 +19,7 @@ password-recovery.ts: 用独立内存 AuthClient 将改密绑定到回调身份�
 profile-settings.ts: 档案读写与注销，仅缺少可选 profiles 表时允许读取降级。
 account-data-export.ts: 按当前身份分页导出账号数据，排除密钥和分享 hash。
 side-effect-storage.ts: 当前用户的症状 CRUD、日期和写入结果校验。
-follow-up-storage.ts: 随访 CRUD、日期依据/项目/来源读回，所有者绑定的批量事务导入及日期顺序校验。
+follow-up-storage.ts: 随访 CRUD、按稳定游标跨 API 行数上限读回日期依据/项目/来源，所有者绑定的批量事务导入及日期顺序校验。
 follow-up-review.ts: 无服务副作用的随访校验、精确去重、来源合并、人工合并与已有记录比较；Demo 共用。
 follow-up-import.ts · follow-up-import.test.ts: 文件文字/结构化表格生成待核对随访，区分检查/采样/报告日期，保留原值与来源；长文按3000字符分段，能容纳的日期标题段保持完整，未处理部分显式反馈。
 dashboard-data.ts: 计数与最新指标/随访聚合，保留各分区错误。

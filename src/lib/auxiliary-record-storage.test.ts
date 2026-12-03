@@ -22,7 +22,7 @@ beforeEach(() => {
   getUser.mockResolvedValue({ data: { user: { id: 'owner-1' } }, error: null })
   response = { data: { id: 'entry-1', patient_id: 'patient-1', visited_on: '2026-09-12', occurred_on: '2026-09-12' }, error: null }
   const builder = {
-    delete: () => builder, eq: () => builder, order: () => builder, select: () => builder,
+    delete: () => builder, limit: () => builder, eq: () => builder, order: () => builder, select: () => builder,
     insert: (payload: unknown) => { insert(payload); return builder },
     update: (payload: unknown) => { update(payload); return builder },
     single: () => Promise.resolve(response), maybeSingle: () => Promise.resolve(response), returns: () => Promise.resolve(response),
