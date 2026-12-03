@@ -169,24 +169,28 @@ export function RecordPageContent({
   if (!ganttRecord) return <RecordUnavailableDossier
     isLoading={activeRecordLoadState.isLoading} onRetry={onRetryLoad} locale={locale}
     message={activeRecordLoadState.isLoading ? labels[locale].loadingRecord : activeRecordLoadState.error ?? labels[locale].missingRecord}/>
+  const editToolbar = <RecordEditToolbar isChartEditing={isChartEditing} locale={locale}
+    onChartEditingChange={onChartEditingChange} onRetrySave={onRetrySave} saveState={saveState}/>
   if (treatmentMode) return <>
     <WorkspaceHeading title={locale === 'zh' ? '治疗' : 'Treatment'} trailing={<div className="treatment-heading-actions">
-      <RecordEditToolbar isChartEditing={isChartEditing} locale={locale} onChartEditingChange={onChartEditingChange} onRetrySave={onRetrySave} saveState={saveState}/>
+      {editToolbar}
       <Link className="intake-link" to={productPath(`/add?patient=${encodeURIComponent(ganttRecord.id ?? '')}`)}>{locale === 'zh' ? '补充资料' : 'Add information'}</Link>
     </div>}/>
     <TreatmentWorkspace key={ganttRecord.id} record={ganttRecord} locale={locale} isEditable={isChartEditing} onCommitField={onCommitField} onCommitRange={onCommitRange}/>
   </>
   return <>
-    <WorkspaceHeading title={<EditableTextValue ariaLabel={locale === 'zh' ? '编辑姓名' : 'Edit name'} isEditable={isChartEditing} target={{ section: 'basicInfo', field: 'name' }} onCommitField={onCommitField}>{ganttRecord.basicInfo?.name || (locale === 'zh' ? '病历' : 'Patient record')}</EditableTextValue>}
-      trailing={ganttRecord.id && <Link className="intake-link" to={productPath(`/add?patient=${encodeURIComponent(ganttRecord.id)}`)}>{locale === 'zh' ? '补充资料' : 'Add information'}</Link>}/>
-    <p className="record-context">{[ganttRecord.basicInfo?.tumorType, ganttRecord.basicInfo?.stage].filter(Boolean).join(' · ')}</p>
+    <header className="record-heading">
+      <WorkspaceHeading title={<EditableTextValue ariaLabel={locale === 'zh' ? '编辑姓名' : 'Edit name'} isEditable={isChartEditing} target={{ section: 'basicInfo', field: 'name' }} onCommitField={onCommitField}>{ganttRecord.basicInfo?.name || (locale === 'zh' ? '病历' : 'Patient record')}</EditableTextValue>}
+        trailing={<>
+          {editToolbar}
+          {ganttRecord.id && <Link className="intake-link" to={productPath(`/add?patient=${encodeURIComponent(ganttRecord.id)}`)}>{locale === 'zh' ? '补充资料' : 'Add information'}</Link>}
+        </>}/>
+      <p className="record-context">{[ganttRecord.basicInfo?.tumorType, ganttRecord.basicInfo?.stage].filter(Boolean).join(' · ')}</p>
+    </header>
     <ContentTabs label={locale === 'zh' ? '病历详情视图切换' : 'Record detail view switch'} value={viewMode}
       onChange={value => onViewModeChange(value as RecordViewMode)}
       items={(['dossier', 'table', 'gantt'] as const).map(id => ({ id, label: switchCopy[locale][id] }))}
-      trailing={<div className="record-actions">
-        <RecordEditToolbar isChartEditing={isChartEditing} locale={locale} onChartEditingChange={onChartEditingChange} onRetrySave={onRetrySave} saveState={saveState}/>
-        <Button isDisabled={isChartEditing || saveState.status === 'saving' || saveState.status === 'error' || exportState.isExporting} onPress={() => onExport('pdf')}>{locale === 'zh' ? '导出预览' : 'Export preview'}</Button>
-      </div>}>
+      trailing={<Button isDisabled={isChartEditing || saveState.status === 'saving' || saveState.status === 'error' || exportState.isExporting} onPress={() => onExport('pdf')}>{locale === 'zh' ? '导出预览' : 'Export preview'}</Button>}>
       <div className="record-view" data-active-page={viewMode}>
         {viewMode === 'gantt' ? <TreatmentGanttView isEditable={isChartEditing} locale={locale} onCommitField={onCommitField} onCommitRange={onCommitRange} record={ganttRecord}/> :
         viewMode === 'table' ? <TimelineTable disabled={!isChartEditing} onCommitField={onCommitField} record={ganttRecord} theme={theme}/> : <>

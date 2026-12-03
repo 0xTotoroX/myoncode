@@ -176,7 +176,7 @@ describe('RecordPage responsive dossier shell', () => {
   it('exposes a compact page-level editing toggle', () => {
     const markup = renderRecord('dark')
 
-    expect(markup).toContain('编辑病历')
+    expect(markup.match(/aria-label="编辑病历"/g)).toHaveLength(1)
     expect(markup).toContain('aria-pressed="false"')
     expect(markup).not.toContain('当前病历：乳腺癌')
     expect(markup).not.toContain('当前病历：未命名病历')
@@ -304,7 +304,7 @@ describe('RecordPage responsive dossier shell', () => {
     expect(ganttMarkup).toContain('contenteditable="true"')
   })
 
-  it('shows record edit save status in the shared toolbar', () => {
+  it('keeps the single finish control and save feedback in the patient header', () => {
     const markup = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/record/demo']}>
         <RecordPageContent
@@ -327,8 +327,11 @@ describe('RecordPage responsive dossier shell', () => {
       </MemoryRouter>,
     )
 
-    expect(markup).toContain('保存中...')
-    expect(markup).toContain('role="status"')
+    const header = markup.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0]
+    expect(header).toContain('aria-label="编辑姓名"')
+    expect(header).toContain('aria-label="完成编辑"')
+    expect(header).toContain('role="status">保存中...')
+    expect(markup.match(/aria-label="完成编辑"/g)).toHaveLength(1)
   })
 
   it('converts edited date ranges into field-level record patches', () => {

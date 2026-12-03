@@ -4,6 +4,8 @@
 .record-document-header { display:flex; align-items:start; justify-content:space-between; gap:24px; padding-bottom:24px; }
 .record-document-header h1 { font-size:30px; font-weight:600; }
 .record-document-header p { margin-top:12px; }
+.record-heading { overflow-wrap:anywhere; }
+.record-heading .pearl-workspace-heading { flex-wrap:wrap; }
 .record-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 .record-actions a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); }
 .record-sections { display:flex; gap:24px; overflow:auto; padding:0 2px 12px; margin-bottom:20px; border-bottom:1px solid var(--border); }
