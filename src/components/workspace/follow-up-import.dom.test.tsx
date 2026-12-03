@@ -1,8 +1,10 @@
 /** @vitest-environment happy-dom */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { ChatError, type Message } from '@/lib/llm'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
-const mocks = vi.hoisted(() => ({ read: vi.fn(), extract: vi.fn(), load: vi.fn(), save: vi.fn() }))
+const mocks = vi.hoisted(() => ({ chat: vi.fn(), read: vi.fn(), extract: vi.fn(), load: vi.fn(), save: vi.fn() }))
+vi.mock(import('@/lib/llm'), async original => ({ ...await original(), chat: mocks.chat }))
 vi.mock('@/lib/locale', () => ({ useLocale: () => ({ locale: 'zh' }) }))
 vi.mock('@/lib/documents/read-medical-document', () => ({ readMedicalDocument: mocks.read }))
 vi.mock('@/lib/follow-up-import', () => ({ extractFollowUpDocument: mocks.extract }))
@@ -66,6 +68,53 @@ it('shows the original and retries extraction without repeating a successful fil
   expect(mocks.extract).toHaveBeenCalledTimes(2)
   expect(mocks.extract.mock.calls[1][0]).toBe(mocks.extract.mock.calls[0][0])
   expect(mocks.save).not.toHaveBeenCalled()
+})
+it('retains a multi-part report after a mid-file 504 and waits for human confirmation on retry', async () => {
+  const { extractFollowUpDocument } = await vi.importActual<typeof import('@/lib/follow-up-import')>('@/lib/follow-up-import')
+  const sections = ['01', '02', '03'].map(day => `# 2026-09-${day} 合成随访\n\n${'合成观察记录。'.repeat(300)}`)
+  const original = sections.join('\n')
+  mocks.read.mockResolvedValue({ text: original })
+  mocks.extract.mockImplementation(extractFollowUpDocument)
+  let timedOut = false
+  const prompts: string[] = []
+  mocks.chat.mockImplementation(async (messages: Message[]) => {
+    const prompt = messages[0].content
+    prompts.push(prompt)
+    const index = sections.findIndex(section => prompt.includes(section))
+    expect(index).toBeGreaterThanOrEqual(0)
+    if (index === 1 && !timedOut) {
+      timedOut = true
+      throw new ChatError('LLMTimeoutError', 'Model request timed out.', 504)
+    }
+    return JSON.stringify({ visits: [{ visitedOn: `2026-09-0${index + 1}`, examination: '合成检查', conclusion: `合成所见 ${index + 1}` }] })
+  })
+  const { options } = mount()
+  fireEvent.change(screen.getByLabelText('选择随访文件'), { target: { files: [new File([original], 'synthetic-long.md')] } })
+  await screen.findByText('Model request timed out.')
+  fireEvent.click(screen.getByText('查看提取原文'))
+  expect(screen.getByText('查看提取原文').parentElement?.querySelector('pre')?.textContent).toBe(original)
+  expect(screen.queryByLabelText('检查日期 1')).toBeNull()
+  expect(saveButton().disabled).toBe(true)
+  expect(mocks.save).not.toHaveBeenCalled()
+  expect(prompts).toHaveLength(2)
+  fireEvent.click(screen.getByRole('button', { name: '重试此文件' }))
+  await screen.findByRole('heading', { name: '核对随访 · 已选 3 / 3 条' })
+  expect(mocks.read).toHaveBeenCalledTimes(1)
+  expect(prompts.slice(2, 4)).toEqual(prompts.slice(0, 2))
+  expect(prompts).toHaveLength(5)
+  expect(mocks.save).not.toHaveBeenCalled()
+  expect(options.onSaved).not.toHaveBeenCalled()
+
+  fireEvent.change(screen.getByLabelText('所见与结论 2'), { target: { value: '人工核对后的合成所见' } })
+  expect(mocks.save).not.toHaveBeenCalled()
+  mocks.save.mockImplementationOnce(async (_patientId, rows: Array<typeof draft>) => {
+    mocks.load.mockResolvedValue(rows.map(row => ({ ...row, patientId: patient.id })))
+    return rows.map(row => ({ id: row.id, input_id: row.id, status: 'inserted' }))
+  })
+  fireEvent.click(saveButton())
+  await screen.findByText('保存并读回核对完成：3 条新增，0 条已存在或重试确认。')
+  expect(mocks.save).toHaveBeenCalledTimes(1)
+  expect(mocks.save.mock.calls[0][1][1].conclusion).toBe('人工核对后的合成所见')
 })
 it('requires readback under the reviewed patient even when the clinical fields match', async () => {
   mount(); await upload()
