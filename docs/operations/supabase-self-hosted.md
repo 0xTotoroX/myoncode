@@ -88,9 +88,17 @@ Supabase 的唯一宿主端口为 `127.0.0.1:54321`。独立 `myoncode-proxy` Ca
 
 `/var/backups/firefly/<UTC timestamp>/` 保留 14 天完整备份集：数据库 custom archive、敏感角色定义、运行配置/函数/Storage 文件、SHA256 和 archive 目录。所有备份按私有数据保管，不提交 Git。
 
-手动执行 `systemctl start firefly-backup.service`，检查 `Result`、`ExecMainStatus` 与 journal。`firefly-check-restore <database.dump>` 在本轮新建的临时数据库恢复 auth/public/storage 并查询数量，退出时只删除成功创建的测试库。
+手动执行 `systemctl start firefly-backup.service`，检查 `Result`、`ExecMainStatus` 与 journal。`firefly-check-restore <database.dump>` 在本轮新建的临时数据库恢复 auth/public/storage，从归档重放这三个 schema 的授权，再验证 authenticated 角色可调用 `auth.uid()`。七类计数由恢复账号查询。退出时只删除本次成功创建的测试库。
+
+在独立验收环境，先在恢复端校验备份集的 SHA-256，并在专用实例准备归档依赖的角色和扩展。设置 `RESTORE_DB_CONTAINER`、`RESTORE_DB_USER` 指向该实例。可用 `RESTORE_EXPECTED_COUNTS` 传入备份时的七类计数 JSON，用 `RESTORE_VERIFY_SQL` 指向本机自备的受信 SQL 文件。该文件由恢复账号在同一临时库内执行，可切换普通角色验证本人可读、跨账号隔离和匿名分享，用 SQL 断言让差异返回非零。对象文件须解包读回，对照恢复库中的对象标识与源文件摘要。
 
 数据库导出和 Storage 打包不是一个原子快照。存在上传对象时，必须协调停写或一致快照，不能仅靠这个脚本声称文件与数据库完全一致。定期将完整备份集送到独立存储，并演练固定上游版本、角色、数据库和 runtime 的整机恢复。临时数据库恢复成功不等于整机灾难恢复完成。
+
+### 2026-12-03 合成恢复实测
+
+从 `f0b930f` 的 20 份迁移建立 macOS 原生 PostgreSQL 17.6 合成源库，关闭源库后，在同一台 Mac 的 OrbStack Linux VM 内恢复到无网络、独立初始化的 PostgreSQL 17.6 实例。两端内核和数据库系统标识不同。两个合成账号、两份病历及关联记录共 11 张表的行数和内容 SHA-256 逐表一致，合成对象文件解包后的摘要与恢复库的元数据相符。源库使用最小 Auth 替身和合成对象元数据；本轮覆盖宿主到 VM 的恢复，独立物理主机、完整 Auth/Storage 服务启动及生产备份集另验。
+
+原脚本会在七类计数吻合时报告成功，即使登录角色已失去 auth schema 的使用权。修复后，在同一恢复库实测本人读回病历、治疗、化验、症状、随访和导入回执，另一账号只读到自己的病历，匿名直读被拒，有效分享可读。最小 Data API 授权检查通过。计数不一致或读回 SQL 断言失败都会返回非零，本次两种失败均已验证临时库清理。
 
 ## 历史完整数据迁移方案（当前不执行）
 

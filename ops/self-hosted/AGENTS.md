@@ -11,7 +11,7 @@
 - frontend.env.example: 显式自建预览的公开 Vite 变量模板。
 - egress.example.yml: 内部 HTTP 出口到既有 SOCKS5 上游的无凭据示例。
 - backup.sh: 私有数据库、角色和 runtime 备份及完成集保留规则。
-- check-restore.sh: 在本轮创建的临时数据库验证archive恢复与七类计数；可选隔离容器/用户和期望计数，始终只删除本次临时库。
+- check-restore.sh: 在新建的临时库恢复 auth/public/storage 及其 schema 授权，检查登录角色和七类计数，可传期望计数及受信的 SQL 读回断言；仅删除本次创建的库。
 - firefly-backup.service: root 权限的备份单次任务。
 - firefly-backup.timer: 每日备份与错过补跑。
 - freeze-source.sql: 正式切换窗口内对旧库安装事务化阻写 trigger。
