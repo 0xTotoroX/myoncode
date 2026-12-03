@@ -2,6 +2,7 @@
 > L2 | 父级: [AGENTS.md](../AGENTS.md)
 
 成员清单
+20261203031749_idempotent_manual_follow_up.sql: 手工新增随访的 owner RPC 与内部草稿回执；相同请求读回，内容变更要求确认编辑，已删除记录保留回执。
 20261203025423_narrow_follow_up_duplicate_lookup.sql: 导入先用患者和随访日期筛选，再核对完整内容；回执重试跳过内容比对，相同来源保留原随访行。
 20261109075003_reviewed_follow_up_import.sql: 随访日期依据、检查项目、短来源标记和仅本人可读的导入回执；患者锁下精确去重、来源合并、事务批量保存与重试，拒绝文件载荷/路径字段。
 20261002161000_data_api_grants.sql: 显式 Data API 表/列/RPC 授权；未登录仅可读取分享 RPC，账本保持客户端只读，不依赖自动暴露配置。

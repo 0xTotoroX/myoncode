@@ -28,7 +28,7 @@ record-page.test.tsx: 档案/表格/Gantt 三视图、完整字段及逐线资�
 shared-record-page.tsx: 公开只读分享页，对应 /share/:code，通过授权码状态加载单份 PatientRecord，复用 RecordDossier 但禁用编辑、导出和 AI 分析动作，页面根节点只消费 route reveal
 shared-record-page.test.tsx: 分享页源码合同测试，约束 /share/:code 公开装配、授权码加载、过期/撤销/错误反馈与只读能力边界
 
-follow-up-page.tsx: Pearl复诊准备、就诊历史与无外围白卡的表单；按检查/采样/报告/就诊日期依据展示项目和来源，携带患者进入文件导入；上下文AI问题可采用/撤销到草稿，原随访状态、校验、重试、删除和患者隔离保留。
+follow-up-page.tsx: Pearl复诊准备、就诊历史与无外围白卡的表单；按检查/采样/报告/就诊日期依据展示项目和来源，携带患者进入文件导入；上下文AI问题可采用/撤销到草稿，手工新增草稿按患者复用请求编号，已保存草稿改动须核对确认后编辑；保留随访状态、校验与删除。
 
 follow-up-page.dom.test.tsx: 随访编辑、日期逆序、读取/写入失败、删除确认与患者切换的 DOM 回归
 

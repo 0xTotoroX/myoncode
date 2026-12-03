@@ -10,9 +10,10 @@ const getUser = vi.fn()
 const insert = vi.fn()
 const update = vi.fn()
 const from = vi.fn()
+const rpc = vi.fn()
 let response: { data: unknown; error: { code?: string; message: string } | null }
 
-vi.mock('@/lib/supabase', () => ({ hasSupabaseEnv: true, getSupabaseClient: () => ({ auth: { getUser }, from }) }))
+vi.mock('@/lib/supabase', () => ({ hasSupabaseEnv: true, getSupabaseClient: () => ({ auth: { getUser }, from, rpc }) }))
 
 import { createFollowUpVisit, deleteFollowUpVisit, loadFollowUpVisits, setFollowUpStatus, updateFollowUpVisit } from './follow-up-storage'
 import { createSideEffect, deleteSideEffect, loadSideEffects, updateSideEffect } from './side-effect-storage'
@@ -28,6 +29,7 @@ beforeEach(() => {
     single: () => Promise.resolve(response), maybeSingle: () => Promise.resolve(response), returns: () => Promise.resolve(response),
   }
   from.mockReturnValue(builder)
+  rpc.mockReturnValue(builder)
 })
 
 const visit = { visitedOn: '2026-09-12', conclusion: ' Updated ' }
@@ -35,10 +37,23 @@ const symptom = { occurredOn: '2026-09-12', severity: 'mild' as const, symptom: 
 
 describe('auxiliary record writes', () => {
   it('creates visits and symptoms with the authenticated owner and selected patient', async () => {
-    await createFollowUpVisit('patient-1', visit)
+    await createFollowUpVisit('patient-1', visit, 'entry-1')
     await createSideEffect('patient-1', symptom)
-    expect(insert).toHaveBeenNthCalledWith(1, expect.objectContaining({ patient_id: 'patient-1', user_id: 'owner-1', conclusion: 'Updated' }))
-    expect(insert).toHaveBeenNthCalledWith(2, expect.objectContaining({ patient_id: 'patient-1', user_id: 'owner-1', symptom: 'Fatigue' }))
+    expect(rpc).toHaveBeenCalledWith('create_manual_follow_up_visit', {
+      draft_id: 'entry-1', expected_owner_id: 'owner-1', target_patient_id: 'patient-1',
+      entry: expect.objectContaining({ conclusion: 'Updated', visited_on: visit.visitedOn }),
+    })
+    expect(insert).toHaveBeenCalledTimes(1)
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ patient_id: 'patient-1', user_id: 'owner-1', symptom: 'Fatigue' }))
+  })
+  it.each([['MV001', 'changed'], ['MV002', 'deleted']])('passes recovery reason %s to the form', async (code, reason) => {
+    response = { data: null, error: { code, message: 'Previously submitted' } }
+    await expect(createFollowUpVisit('patient-1', visit, 'entry-1')).rejects.toMatchObject({ reason })
+    expect(insert).not.toHaveBeenCalled()
+  })
+  it('requires a matching visit and patient in the creation acknowledgement', async () => {
+    response = { data: { id: 'entry-1', patient_id: 'other-patient' }, error: null }
+    await expect(createFollowUpVisit('patient-1', visit, 'entry-1')).rejects.toThrow('Could not save')
   })
   it('edits mutable fields without rewriting owner or patient identity', async () => {
     await updateFollowUpVisit('entry-1', visit)
@@ -58,7 +73,7 @@ describe('auxiliary record writes', () => {
   })
   it('rejects unauthenticated creates and invalid calendar ranges before writing', async () => {
     getUser.mockResolvedValue({ data: { user: null }, error: null })
-    await expect(createFollowUpVisit('patient-1', visit)).rejects.toThrow('Authentication required')
+    await expect(createFollowUpVisit('patient-1', visit, 'entry-1')).rejects.toThrow('Authentication required')
     await expect(createSideEffect('patient-1', symptom)).rejects.toThrow('Authentication required')
     await expect(updateFollowUpVisit('entry-1', { ...visit, nextVisitOn: '2026-09-01' })).rejects.toThrow('Invalid')
     await expect(updateSideEffect('entry-1', { ...symptom, resolvedOn: '2026-02-30' })).rejects.toThrow('Invalid')

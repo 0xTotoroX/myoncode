@@ -11,7 +11,7 @@ import { useInvalidateSavedPatient } from '@/lib/product-queries'
 import { demoClinicalAnalysisResult } from '@/components/analytics/demo-lab-analytics'
 import '@/components/record/clinical-workflow.css'
 import { useDemoSession, useProductPath } from '@/lib/demo-session'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductLayout } from '@/components/product/product-layout'
 import { PatientAssistant } from '@/components/product/patient-assistant'
@@ -22,7 +22,7 @@ import { RecordLoadFeedback } from '@/components/record/record-load-feedback'
 import { useAsyncResource } from '@/lib/async-resource'
 import { isCalendarDate, localCalendarDate } from '@/lib/calendar-date'
 import { copy, getCopy } from '@/lib/copy'
-import { createFollowUpVisit, deleteFollowUpVisit, loadFollowUpVisits, setFollowUpStatus, updateFollowUpVisit, type FollowUpDateBasis, type FollowUpVisit } from '@/lib/follow-up-storage'
+import { SavedFollowUpDraftError, createFollowUpVisit, deleteFollowUpVisit, loadFollowUpVisits, setFollowUpStatus, updateFollowUpVisit, type FollowUpDateBasis, type FollowUpVisit } from '@/lib/follow-up-storage'
 import { FOLLOW_UP_DATE_LABELS } from '@/lib/follow-up-review'
 import { useLocale } from '@/lib/locale'
 import { loadPatientRecordById } from '@/lib/records/patient-record-storage'
@@ -64,6 +64,14 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
   const invalidateSaved = useInvalidateSavedPatient()
   const analysis = useRecordAnalysis(recordResource.data ?? null, locale, Boolean(demo), demoClinicalAnalysisResult)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const draftId = useRef<string | null>(null)
+  const saving = useRef(false)
+  const mounted = useRef(false)
+  useLayoutEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+  const [recovery, setRecovery] = useState<'unconfirmed' | 'review' | 'deleted' | null>(null)
   const [operation, setOperation] = useState<'save' | 'status' | 'delete' | null>(null)
   const [dateError, setDateError] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -74,10 +82,14 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
   const visits = visitsResource.data ?? []
   const status = recordResource.data?.followUpStatus ?? null
   const baseline = editingId ? visits.find((visit) => visit.id === editingId) : undefined
+  const unavailableDraft = recovery === 'deleted' || (recovery === 'review' && !baseline)
   const dirty = Object.entries(form).some(([key, value]) => value !== (baseline ? key === 'dateBasis' ? baseline.dateBasis ?? 'visit' : baseline[key as keyof FollowUpVisit] ?? '' : blankVisit()[key as keyof ReturnType<typeof blankVisit>]))
-  usePageExitGuard(dirty, Boolean(operation))
+  usePageExitGuard(dirty || Boolean(recovery), Boolean(operation))
 
   function resetForm() {
+    draftId.current = null
+    setRecovery(null)
+    setError(null)
     setEditingId(null)
     setAdoption(null)
     setAdoptionError(null)
@@ -86,6 +98,8 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
   }
 
   function startEdit(visit: FollowUpVisit) {
+    draftId.current = null
+    setRecovery(null)
     setAdoption(null)
     setEditingId(visit.id)
     setForm({ visitedOn: visit.visitedOn, dateBasis: visit.dateBasis ?? 'visit', nextVisitOn: visit.nextVisitOn ?? '', examination: visit.examination ?? '', location: visit.location ?? '', doctor: visit.doctor ?? '', conclusion: visit.conclusion ?? '', nextPlan: visit.nextPlan ?? '' })
@@ -96,24 +110,47 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
   }
 
   async function handleSave() {
-    if (!ready || operation) return
+    if (!ready || operation || saving.current || unavailableDraft) return
     const invalid = !isCalendarDate(form.visitedOn) || Boolean(form.nextVisitOn && (!isCalendarDate(form.nextVisitOn) || form.nextVisitOn < form.visitedOn))
     setDateError(invalid)
     if (invalid) return
+    saving.current = true
     setOperation('save')
     setError(null)
     setFeedback(null)
     try {
       if (editingId) await (demo ? demo.session.updateVisit : updateFollowUpVisit)(editingId, form)
-      else await (demo ? demo.session.createVisit : createFollowUpVisit)(patientId, form)
+      else if (demo) await demo.session.createVisit(patientId, form)
+      else {
+        draftId.current ??= crypto.randomUUID()
+        await createFollowUpVisit(patientId, form, draftId.current)
+      }
+      if (!mounted.current) return
       resetForm()
       setFeedback(getCopy(copy.followUp.savedFeedback, locale))
       invalidateSaved(patientId)
       visitsResource.reload()
-    } catch {
-      setError(getCopy(copy.followUp.saveFailedFeedback, locale))
+    } catch (failure) {
+      if (!mounted.current) return
+      if (failure instanceof SavedFollowUpDraftError && draftId.current) {
+        if (failure.reason === 'changed') {
+          setEditingId(draftId.current)
+          setRecovery('review')
+          setError(locale === 'zh' ? '上次提交已保存。请核对下方就诊记录，再确认是否保存草稿中的修改。' : 'Your previous submission was saved. Review the visit history before confirming your changes.')
+        } else {
+          setRecovery('deleted')
+          setError(locale === 'zh' ? '上次保存的随访已删除。若要另记一次，请清空草稿后重新填写。' : 'The saved visit was deleted. To record a separate visit, clear this draft and start again.')
+        }
+        visitsResource.reload()
+      } else if (!editingId && !demo) {
+        setRecovery('unconfirmed')
+        setError(locale === 'zh' ? '保存结果未确认。可以用这份草稿重试。' : 'Save unconfirmed. You can retry this draft.')
+      } else {
+        setError(getCopy(copy.followUp.saveFailedFeedback, locale))
+      }
     } finally {
-      setOperation(null)
+      saving.current = false
+      if (mounted.current) setOperation(null)
     }
   }
 
@@ -170,13 +207,15 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
         <Link className="intake-link" to={productPath(`/record/${patientId}`)}>{locale === 'zh' ? '查看病历' : 'Read record'}</Link>
       </div>}/>
       {feedback && <p role="status">{feedback}</p>}
-      {error && <p className="error-banner" role="alert">{error}</p>}
+      {error && <p className="error-banner" role="alert">{ready && recovery === 'review' && !baseline
+        ? (locale === 'zh' ? '就诊记录中已找不到这次随访。请取消编辑后重新核对。' : 'This visit is no longer in the history. Cancel editing and check the record.')
+        : error}</p>}
       {!ready ? <RecordLoadFeedback isLoading={loading} message={getCopy(recordResource.error || !recordResource.data ? copy.clinicalWorkflow.recordUnavailable : copy.followUp.loadFailedFeedback, locale)} onRetry={() => { recordResource.reload(); visitsResource.reload() }}/> : <>
         <VisitPreparation patientId={patientId} record={recordResource.data!} visits={visits}/>
-        <VisitQuestions locale={locale} {...analysis} error={adoptionError ?? analysis.error} disabled={Boolean(operation)} adoptedQuestions={analysis.result?.followUpQuestions.filter(question => form.nextPlan.includes(question))} onAnalyze={demo ? undefined : analysis.analyze} onAdopt={adoptQuestion}/>
+        <VisitQuestions locale={locale} {...analysis} error={adoptionError ?? analysis.error} disabled={Boolean(operation) || unavailableDraft} adoptedQuestions={analysis.result?.followUpQuestions.filter(question => form.nextPlan.includes(question))} onAnalyze={demo ? undefined : analysis.analyze} onAdopt={adoptQuestion}/>
         <form id="new-entry" className="clinical-form" noValidate onSubmit={event => { event.preventDefault(); void handleSave() }}>
           <h2 ref={formHeading} tabIndex={-1}>{getCopy(editingId ? copy.clinicalWorkflow.editVisit : copy.followUp.formTitle, locale)}</h2>
-          <fieldset className="pearl-field-grid" disabled={Boolean(operation)}>
+          <fieldset className="pearl-field-grid" disabled={Boolean(operation) || unavailableDraft}>
             <label>{locale === 'zh' ? '日期依据' : 'Date basis'}<NativeSelect value={form.dateBasis} onChange={event => setForm({ ...form, dateBasis: event.target.value as FollowUpDateBasis })}>{Object.entries(FOLLOW_UP_DATE_LABELS).map(([key, label]) => <option key={key} value={key}>{label[locale]}</option>)}</NativeSelect></label>
             {FIELDS.map(field => <label className={field.type === 'textarea' ? 'pearl-field-wide' : ''} key={field.key} htmlFor={`visit-${field.key}`}>
               {field.key === 'visitedOn' ? FOLLOW_UP_DATE_LABELS[form.dateBasis][locale] : field.key === 'nextPlan' ? (locale === 'zh' ? '下次安排与待问问题' : 'Next steps and questions') : getCopy(field.label, locale)}
@@ -188,9 +227,10 @@ function FollowUpPatientPage({ patientId, isSigningOut, onSignOut, userIsAnonymo
               }
             </label>)}
           </fieldset>
-          {adoption && <Button kind="ghost" isDisabled={Boolean(operation) || form.nextPlan !== adoption.after} onPress={() => { setForm({ ...form, nextPlan: adoption.before }); setAdoption(null) }}>{locale === 'zh' ? '撤销采用' : 'Undo adoption'}</Button>}
+          {adoption && <Button kind="ghost" isDisabled={Boolean(operation) || unavailableDraft || form.nextPlan !== adoption.after} onPress={() => { setForm({ ...form, nextPlan: adoption.before }); setAdoption(null) }}>{locale === 'zh' ? '撤销采用' : 'Undo adoption'}</Button>}
           {dateError && <p className="error-banner" id="visit-date-error" role="alert">{getCopy(copy.clinicalWorkflow.invalidDate, locale)}</p>}
-          <div className="pearl-actions"><Button tint="#879D96" data-testid="follow-up-save-button" isDisabled={Boolean(operation)} type="submit">{getCopy(operation === 'save' ? copy.followUp.savingButton : copy.followUp.saveButton, locale)}</Button>
+          <div className="pearl-actions"><Button tint="#879D96" data-testid="follow-up-save-button" isDisabled={Boolean(operation) || unavailableDraft} type="submit">{recovery === 'review' && !operation ? (locale === 'zh' ? '确认保存修改' : 'Confirm changes') : getCopy(operation === 'save' ? copy.followUp.savingButton : copy.followUp.saveButton, locale)}</Button>
+            {recovery === 'deleted' && <Button isDisabled={Boolean(operation)} onPress={resetForm}>{locale === 'zh' ? '清空草稿' : 'Clear draft'}</Button>}
             {editingId && <Button isDisabled={Boolean(operation)} onPress={resetForm}>{getCopy(copy.followUp.cancelButton, locale)}</Button>}
           </div>
         </form>

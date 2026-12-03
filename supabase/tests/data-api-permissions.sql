@@ -32,6 +32,12 @@ begin
       end if;
     end loop;
   end loop;
+  foreach action in array array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'] loop
+    if has_table_privilege('authenticated', 'public.manual_follow_up_receipts', action)
+      or has_table_privilege('anon', 'public.manual_follow_up_receipts', action) then
+      raise exception 'Manual draft receipts exposed to client role';
+    end if;
+  end loop;
   for entry in select attname from pg_attribute
     where attrelid = 'public.record_shares'::regclass and attnum > 0 and not attisdropped loop
     if has_column_privilege('authenticated', 'public.record_shares', entry.attname, 'UPDATE')
@@ -44,6 +50,7 @@ begin
     ('persist_patient_record(uuid,jsonb,uuid)', true, false),
     ('save_lab_report_batch(jsonb,jsonb,boolean)', true, false),
     ('import_follow_up_visits(uuid,uuid,jsonb)', true, false),
+    ('create_manual_follow_up_visit(uuid,uuid,uuid,jsonb)', true, false),
     ('valid_follow_up_sources(jsonb)', true, false),
     ('follow_up_content_digest(date,text,text,text,text,text,date,text)', true, false),
     ('dashboard_recent_abnormal_readings()', true, false),
@@ -68,7 +75,7 @@ begin
   end if;
 end $$;
 
-insert into auth.users(id) values ('b0000000-0000-4000-8000-000000000001');
+insert into auth.users(id) values ('b0000000-0000-4000-8000-000000000001'), ('b0000000-0000-4000-8000-000000000002');
 set local role authenticated;
 set local request.jwt.claim.sub = 'b0000000-0000-4000-8000-000000000001';
 -- UUID defaults, triggers and real conflict updates must work without sequence or
@@ -89,6 +96,60 @@ insert into public.side_effects(patient_id, symptom, occurred_on)
   values('b0000000-0000-4000-8000-000000000011', 'Synthetic symptom', '2026-10-02');
 insert into public.follow_up_visits(patient_id, visited_on)
   values('b0000000-0000-4000-8000-000000000011', '2026-10-02');
+-- A manual draft is identified by its request ID, including after a later edit or deletion.
+do $$
+declare
+  patient uuid := 'b0000000-0000-4000-8000-000000000011';
+  draft uuid := 'b0000000-0000-4000-8000-000000000021';
+  second_draft uuid := 'b0000000-0000-4000-8000-000000000022';
+  entry jsonb := '{"visited_on":"2026-10-02","conclusion":"Synthetic manual visit"}';
+  saved public.follow_up_visits;
+begin
+  saved := public.create_manual_follow_up_visit(patient,auth.uid(),draft,entry);
+  if saved.id is distinct from draft then raise exception 'Manual create failed'; end if;
+  update public.follow_up_visits set conclusion='Edited in visit history' where id=draft;
+  saved := public.create_manual_follow_up_visit(patient,auth.uid(),draft,entry);
+  if saved.id is distinct from draft or saved.conclusion is distinct from 'Edited in visit history' then
+    raise exception 'Replay changed the stored visit';
+  end if;
+  begin
+    perform public.create_manual_follow_up_visit(patient,auth.uid(),draft,entry || '{"conclusion":"Changed draft"}');
+    raise exception 'Changed retry was accepted';
+  exception when sqlstate 'MV001' then null; end;
+  if (select conclusion from public.follow_up_visits where id=draft) is distinct from 'Edited in visit history' then
+    raise exception 'Changed draft overwrote a later edit';
+  end if;
+  delete from public.follow_up_visits where id=draft;
+  begin
+    perform public.create_manual_follow_up_visit(patient,auth.uid(),draft,entry);
+    raise exception 'Retry resurrected a deleted visit';
+  exception when sqlstate 'MV002' then null; end;
+  begin
+    perform public.create_manual_follow_up_visit(patient,auth.uid(),second_draft,entry || '{"next_visit_on":"2026-10-01"}');
+    raise exception 'Invalid date order accepted';
+  exception when check_violation then null; end;
+  saved := public.create_manual_follow_up_visit(patient,auth.uid(),second_draft,entry);
+  if saved.id is distinct from second_draft then raise exception 'Failed insert consumed its draft'; end if;
+end $$;
+set local request.jwt.claim.sub = 'b0000000-0000-4000-8000-000000000002';
+select public.persist_patient_record(auth.uid(), '{"basicInfo":{"name":"Second synthetic patient"},"treatmentLines":[]}',
+  'b0000000-0000-4000-8000-000000000012');
+do $$
+declare
+  draft uuid := 'b0000000-0000-4000-8000-000000000022';
+  entry jsonb := '{"visited_on":"2026-10-02","conclusion":"Synthetic manual visit"}';
+begin
+  begin
+    perform public.create_manual_follow_up_visit('b0000000-0000-4000-8000-000000000011',auth.uid(),draft,entry);
+    raise exception 'Second account used the first patient';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.create_manual_follow_up_visit('b0000000-0000-4000-8000-000000000012',auth.uid(),draft,entry);
+    raise exception 'Receipt rebound to a different patient';
+  exception when insufficient_privilege then null; end;
+  if exists(select 1 from public.follow_up_visits) then raise exception 'Manual draft crossed account'; end if;
+end $$;
+set local request.jwt.claim.sub = 'b0000000-0000-4000-8000-000000000001';
 select * from public.dashboard_recent_abnormal_readings();
 select * from public.dashboard_next_follow_up();
 select public.consume_usage('llm_chat');
@@ -118,6 +179,9 @@ reset role;
 do $$ begin
   if exists(select 1 from public.patients where id = 'b0000000-0000-4000-8000-000000000011') then
     raise exception 'Deletion failed under explicit grants';
+  end if;
+  if exists(select 1 from public.manual_follow_up_receipts where patient_id='b0000000-0000-4000-8000-000000000011') then
+    raise exception 'Manual draft receipt survived account deletion';
   end if;
 end $$;
 rollback;

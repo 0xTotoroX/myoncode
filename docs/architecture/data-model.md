@@ -20,6 +20,7 @@
 | lab_results | id；patient_id → patients；batch_id 可空 | 仅本人患者的增删改查；写批次 RPC 同时校验归属 | 患者删除级联；批次单独删除解除 batch_id |
 | side_effects | id；user_id、patient_id；line_id 可空 | 本人且患者属于本人；治疗线必须属于同一患者 | 注销/患者删除级联；治疗线删除解除 line_id |
 | follow_up_visits | id；user_id、patient_id | 本人且患者属于本人的增删改查 | 注销/患者删除级联 |
+| manual_follow_up_receipts | request_id、patient_id、visit_id、initial_digest | 客户端无表权限；仅手工新增 RPC 写入首次请求摘要 | 患者删除级联；随访删除后保留空关联 |
 | follow_up_import_receipts | input_id；user_id、patient_id、visit_id | 本人只读；只由导入事务写入请求摘要与关联，不存原件 | 注销/患者删除级联；单条随访删除后保留空关联，防止迟到重试重新创建 |
 | profiles | user_id → auth.users | 本人读取、创建与更新；无直接删除策略 | 自动建档；注销级联 |
 | llm_provider_settings | id；user_id 唯一 | 本人增删改查；产品经 Edge Function 加解密 | 注销级联；导出排除 ciphertext/IV |
@@ -35,6 +36,7 @@
 
 - `persist_patient_record` 保持治疗线身份，整份保存事务成功或回滚。初次保存可带草稿生成的 `create_request_id`：同一请求重试返回已保存记录，不重复创建或覆盖后续编辑；显式 `record.id` 仍按已有记录更新。旧两参数调用兼容。移除仍被症状引用的治疗线必须按现有合同处理，不使用先删后建刷新全部 ID。
 - 化验批次保存 RPC 同时写审核事实与结果；重复替换使用已确认的批次，不跨患者覆盖。
+- `create_manual_follow_up_visit` 核对发起账号并锁定本人患者，在同一事务创建随访和草稿回执。同编号、同内容重试读回当前记录；已保存草稿的内容变更返回 `MV001`，由用户核对后通过原编辑路径保存；记录已删除返回 `MV002`。不同草稿编号可记录内容相同的独立就诊。
 - `import_follow_up_visits` 将最多200条已确认随访整批事务保存；锁定本人患者后比较完整事实与日期依据，相同事实只合并来源。回执使同一请求重试不新增、不覆盖后续编辑、不恢复已删除随访。`date_basis` 区分检查、采样、报告和就诊日期；`sources` 只允许有长度限制的文件名/章节标签，不接受路径、链接或额外原件字段。其他检验可保留为原文随访报告，不自动变成 `lab_results` 的可计算指标。
 - 公开分享通过授权码 hash 的受控只读 RPC 返回白名单字段；原来允许凭活跃分享直接读取患者表的策略已移除。输出不含 owner ID、hash 或源文件字段，但患者姓名仍属于经授权分享的病历内容，不能称为匿名化。
 - `consume_usage` 将额度判断与预占放在数据库中处理并发；只允许 authenticated 调用，并从 `auth.uid()` 取本人身份，不接受任意用户 ID 或额度。Edge Function 使用调用者的 token 执行它；直接调用也只能在限额内消耗自己的次数。短时间与滚动 30 天窗口分别控制。

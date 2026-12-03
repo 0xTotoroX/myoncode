@@ -43,6 +43,15 @@ export class FollowUpStorageError extends Error {
   }
 }
 
+export class SavedFollowUpDraftError extends FollowUpStorageError {
+  readonly reason: 'changed' | 'deleted'
+
+  constructor(reason: 'changed' | 'deleted') {
+    super(reason === 'changed' ? 'Original draft already saved.' : 'Saved visit no longer available.')
+    this.reason = reason
+  }
+}
+
 type FollowUpVisitRow = {
   date_basis: FollowUpDateBasis
   examination: string | null
@@ -147,7 +156,7 @@ export async function loadFollowUpVisits(patientId: string): Promise<FollowUpVis
   return visits.sort((left, right) => right.visitedOn.localeCompare(left.visitedOn))
 }
 
-export async function createFollowUpVisit(patientId: string, input: FollowUpVisitInput): Promise<FollowUpVisit> {
+export async function createFollowUpVisit(patientId: string, input: FollowUpVisitInput, draftId: string): Promise<FollowUpVisit> {
   ensureBrowserOnline()
   const supabase = requireClient()
   const row = toEditableRow(input)
@@ -155,13 +164,13 @@ export async function createFollowUpVisit(patientId: string, input: FollowUpVisi
 
   if (authError || !authData.user) throw new FollowUpStorageError('Authentication required.')
 
-  const { data, error } = await supabase
-    .from('follow_up_visits')
-    .insert({ ...row, patient_id: patientId, user_id: authData.user.id })
-    .select(VISIT_COLUMNS)
-    .single<FollowUpVisitRow>()
+  const { data, error } = await supabase.rpc('create_manual_follow_up_visit', {
+    target_patient_id: patientId, expected_owner_id: authData.user.id, draft_id: draftId, entry: row,
+  }).select(VISIT_COLUMNS).single<FollowUpVisitRow>()
 
-  if (error || !data) {
+  if (error?.code === 'MV001') throw new SavedFollowUpDraftError('changed')
+  if (error?.code === 'MV002') throw new SavedFollowUpDraftError('deleted')
+  if (error || data?.id !== draftId || data.patient_id !== patientId) {
     throw new FollowUpStorageError(error?.message || 'Could not save the follow-up visit.')
   }
 
