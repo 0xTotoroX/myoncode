@@ -9,6 +9,10 @@
 
 2026-11-09增量：随访资料导入实施及目标数据库追加迁移见[临床工作流手册](clinical-workflow-release.md)。上海通知邮箱已接通，正式恢复邮件与用户改密进入本机总览已验，SPF/DKIM/DMARC均通过但邮件落入垃圾邮件，详见[认证手册](authentication.md)。新版前端未发布。以下2026-10-27段落保留历史范围，不覆盖本次明确授权的后端配套更新。
 
+## 2026-12-03 免费 Web 候选的本机告警验收
+
+告警使用本机 HTTPS 回环接收端、候选的 CSP 和 Chromium 实际请求。在同源接收路径及同源 Sentry envelope 两种配置下，各收到窗口异常、未处理的 Promise 拒绝、React 上报入口各一包。接收端检查请求路径、头和正文，未见植入的病历、凭据、查询参数、Cookie 或 Referer；Demo 路径零包。修复后总览和治疗页分别记录为 `/home` 和 `/record/:id/treatment`。正式接收服务及值班通知投递仍待验收。
+
 ## 当前入口（2026-10-27）
 
 当前仓库是 `Documents/Projects/myoncode`。用户授权连续完成正式接入准备、虚构病例全流程及依赖/验收收尾；不修改线上配置、不推送、不发布。手机号与微信暂停。Pearl 配色、材质和 Dock 不变；设计阶段见 [INTEGRATION](../design/INTEGRATION.md)，认证协议和配置只维护在[认证手册](authentication.md)。

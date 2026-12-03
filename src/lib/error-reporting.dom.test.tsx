@@ -33,6 +33,21 @@ describe('error reporting', () => {
     expect(sender).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['/home', '/home'],
+    ['/patients', '/patients'],
+    ['/follow-up', '/follow-up'],
+    ['/add', '/add'],
+    ['/record/private-id/treatment', '/record/:id/treatment'],
+    ['/record/private-id/private-subpath', '/unknown'],
+  ])('reports the fixed route for %s', (path, expected) => {
+    vi.stubEnv('VITE_ERROR_REPORT_URL', endpoints[0])
+    window.history.replaceState(null, '', path + '?token=private')
+    const sender = vi.fn().mockResolvedValue(new Response())
+    reportError(new Error(), sender)
+    expect(JSON.parse(sentBody(sender)).location).toBe(expected)
+  })
+
   it.each(endpoints)('never includes clinical text or credentials in requests to %s', (endpoint) => {
     vi.stubEnv('VITE_ERROR_REPORT_URL', endpoint)
     window.history.replaceState(null, '', '/share/secret-share-code?token=secret-token#secret-hash')

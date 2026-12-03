@@ -22,7 +22,7 @@ const ERROR_CLASSES = new Set([
 ])
 const STATIC_ROUTES = new Set([
   '/', '/login', '/auth/callback', '/auth/reset-password', '/privacy', '/demo', '/demo/record', '/demo/analytics',
-  '/models', '/dashboard', '/app', '/analytics', '/donate', '/settings',
+  '/home', '/patients', '/follow-up', '/add', '/models', '/dashboard', '/app', '/analytics', '/donate', '/settings',
 ])
 
 export function sentryEnvelopeUrlFromDsn(dsn: string) {
@@ -42,6 +42,7 @@ function routeTemplate() {
   if (/^\/share\/[^/]+$/.test(pathname)) return '/share/:code'
   if (/^\/analytics\/[^/]+$/.test(pathname)) return '/analytics/:id'
   if (/^\/record\/[^/]+$/.test(pathname)) return '/record/:id'
+  if (/^\/record\/[^/]+\/treatment$/.test(pathname)) return '/record/:id/treatment'
   if (/^\/record\/[^/]+\/follow-up$/.test(pathname)) return '/record/:id/follow-up'
   if (/^\/record\/[^/]+\/side-effects$/.test(pathname)) return '/record/:id/side-effects'
   return '/unknown'
