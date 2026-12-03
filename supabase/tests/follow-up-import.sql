@@ -11,7 +11,7 @@ do $$
 declare
   patient uuid := 'f0000000-0000-4000-8000-000000000011';
   entry jsonb := '{"id":"f0000000-0000-4000-8000-000000000021","visited_on":"2026-09-01","examination":"CT","conclusion":"1.2mm，未增大","sources":[{"name":"synthetic.xlsx","section":"影像"}]}';
-  duplicate jsonb; result jsonb; before_count integer;
+  duplicate jsonb; result jsonb; before_count integer; previous_row tid;
 begin
   result := public.import_follow_up_visits(patient, auth.uid(), jsonb_build_array(entry));
   if result#>>'{0,status}' <> 'inserted' then raise exception 'First import failed'; end if;
@@ -21,6 +21,14 @@ begin
   result := public.import_follow_up_visits(patient, auth.uid(), jsonb_build_array(duplicate));
   if result#>>'{0,status}' <> 'duplicate' or (select count(*) from public.follow_up_visits where patient_id=patient) <> 1
     or (select jsonb_array_length(sources) from public.follow_up_visits where patient_id=patient) <> 2 then raise exception 'Source merge duplicated clinical facts'; end if;
+  -- A new request for a source already attached still gets a receipt, without rewriting the visit.
+  select ctid into previous_row from public.follow_up_visits where id=(entry->>'id')::uuid;
+  result := public.import_follow_up_visits(patient, auth.uid(), jsonb_build_array(
+    jsonb_set(entry, '{id}', '"f0000000-0000-4000-8000-000000000027"')));
+  if result#>>'{0,status}' <> 'duplicate'
+    or (select ctid from public.follow_up_visits where id=(entry->>'id')::uuid) is distinct from previous_row
+    or not exists(select 1 from public.follow_up_import_receipts where input_id='f0000000-0000-4000-8000-000000000027')
+    then raise exception 'Repeated source rewrote the visit or lost its new receipt'; end if;
   -- A decimal point and a different examination remain separate clinical facts.
   perform public.import_follow_up_visits(patient, auth.uid(), jsonb_build_array(jsonb_set(jsonb_set(entry, '{id}', '"f0000000-0000-4000-8000-000000000023"'), '{conclusion}', '"12mm，未增大"')));
   perform public.import_follow_up_visits(patient, auth.uid(), jsonb_build_array(jsonb_set(jsonb_set(entry, '{id}', '"f0000000-0000-4000-8000-000000000024"'), '{examination}', '"MRI"')));
