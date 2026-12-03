@@ -189,7 +189,7 @@ export function RecordPageContent({
           {shareState && onCreateShare && onCopyShareUrl && onRevokeShare && <RecordSharePanel locale={locale} onCopyCreatedUrl={onCopyShareUrl} onCreateShare={onCreateShare} onRevokeShare={onRevokeShare} previewNotice={sharePreviewNotice} state={shareState}/>}
           <RecordDossier clinicalAnalysisState={clinicalAnalysisState} exportError={exportState.error} exportFormat={exportState.format}
             isEditable={isChartEditing} isExportDisabled={isChartEditing || saveState.status === 'saving' || saveState.status === 'error'}
-            hideActions hideHeading hideAnalysis isExporting={exportState.isExporting} locale={locale}
+            hideActions hideHeading hideAnalysis linkableSections isExporting={exportState.isExporting} locale={locale}
             onCommitField={onCommitField} onCommitRange={onCommitRange} onClinicalAnalyze={demoRoute ? undefined : onClinicalAnalyze}
             onExport={onExport} record={ganttRecord} recordRef={recordRef}/>
         </>}

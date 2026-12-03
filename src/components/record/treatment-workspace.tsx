@@ -5,7 +5,8 @@
  * [PROTOCOL]: 接口或职责变化时同步目录AGENTS.md。
  */
 import { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { useProductPath } from '@/lib/demo-session'
 import { Card, ContentTabs } from '@/design-system'
 import type { Locale } from '@/lib/locale'
 import type { PatientFieldTarget, PatientRangeTarget, PatientRecord } from '@/types/patient'
@@ -22,6 +23,7 @@ export function TreatmentWorkspace({ record, locale, isEditable, onCommitField, 
   onCommitRange: (target: PatientRangeTarget, value: string) => Promise<void> | void
 }) {
   const { hash } = useLocation()
+  const productPath = useProductPath()
   const [view, setView] = useState('stages')
   const [selection, setSelection] = useState({ hash, stage: '' })
   const entries = getRecordTimelineEntries(record, locale)
@@ -37,6 +39,7 @@ export function TreatmentWorkspace({ record, locale, isEditable, onCommitField, 
           items={entries.map(entry => ({ id: entry.index, label: entry.subtitle }))}>
           <Card tone="reading" className="record-reading treatment-detail" key={selected.index}>
             <TimelineNode entry={selected} isEditable={isEditable} onCommitField={onCommitField} onCommitRange={onCommitRange}/>
+            {record.id && <Link className="intake-link" to={productPath(`/record/${encodeURIComponent(record.id)}#record-stage-${selected.index}`)}>{locale === 'zh' ? '在病历中查看此阶段' : 'View this stage in the record'}</Link>}
           </Card>
         </ContentTabs>
       </div>}

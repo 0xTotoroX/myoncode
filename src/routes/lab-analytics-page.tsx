@@ -69,7 +69,10 @@ export function LabAnalyticsPage({ isSigningOut, onSignOut, userIsAnonymous, use
 
         <div className="product-page">
 
-          <WorkspaceHeading title={locale === 'zh' ? '指标' : 'Results'} trailing={record && labResults.length > 0 && <Link className="intake-link" to={productPath(`/add?patient=${encodeURIComponent(id)}&task=labs`)}>{locale === 'zh' ? '上传化验报告' : 'Upload lab report'}</Link>} />
+          <WorkspaceHeading title={locale === 'zh' ? '指标' : 'Results'} trailing={record && labResults.length > 0 && <div className="pearl-actions">
+            <Link className="intake-link" to={productPath(`/record/${encodeURIComponent(id)}#record-labs`)}>{locale === 'zh' ? '查看病历中的化验' : 'View labs in the record'}</Link>
+            <Link className="intake-link" to={productPath(`/add?patient=${encodeURIComponent(id)}&task=labs`)}>{locale === 'zh' ? '上传化验报告' : 'Upload lab report'}</Link>
+          </div>} />
           <LabAnalyticsDashboard
             isLoading={resource.isLoading}
             labResults={labResults}

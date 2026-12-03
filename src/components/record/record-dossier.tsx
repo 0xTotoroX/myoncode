@@ -4,8 +4,8 @@
  * [POS]: 连续阅读与纸张共用内容组件；编辑队列和服务仍由路由负责。
  * [PROTOCOL]: 接口或职责变化时同步本头部和目录AGENTS.md。
  */
-import { useId, type RefObject } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useId, type RefObject } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Button, Card } from '@/design-system'
 import { useProductPath } from '@/lib/demo-session'
 import type { Locale } from '@/lib/locale'
@@ -20,7 +20,7 @@ import './reading.css'
 
 export function RecordDossier({ clinicalAnalysisState, exportError, exportFormat, isEditable, isExportDisabled,
   isExporting, locale, onCommitField, onCommitRange, onClinicalAnalyze, onExport, record, recordRef,
-  hideActions = false, hideHeading = false, hideAnalysis = false,
+  hideActions = false, hideHeading = false, hideAnalysis = false, linkableSections = false,
 }: {
   clinicalAnalysisState: ClinicalAnalysisPanelState
   exportError: string | null
@@ -38,10 +38,21 @@ export function RecordDossier({ clinicalAnalysisState, exportError, exportFormat
   hideActions?: boolean
   hideHeading?: boolean
   hideAnalysis?: boolean
+  linkableSections?: boolean
 }) {
   const productPath = useProductPath()
   const text = labels[locale]
-  const prefix = useId()
+  const instanceId = useId()
+  const prefix = linkableSections ? 'record' : instanceId
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!linkableSections || !hash.startsWith('#record-')) return
+    const target = document.getElementById(hash.slice(1))
+    if (target && recordRef.current?.contains(target)) {
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'start' })
+    }
+  }, [hash, linkableSections, record?.id, recordRef])
   const sectionId = (section: string) => `${prefix}-${section}`
   const entries = record ? getRecordTimelineEntries(record, locale) : getTimelineEntries(locale)
   const metrics = record ? getRecordSummaryMetrics(record, locale) : summaryMetrics[locale]
@@ -80,15 +91,15 @@ export function RecordDossier({ clinicalAnalysisState, exportError, exportFormat
               document.getElementById(event.currentTarget.value)?.scrollIntoView({ block: 'start' }); event.currentTarget.value = ''
             }}>
               <option disabled value="">{locale === 'zh' ? '选择治疗阶段' : 'Choose a stage'}</option>
-              {entries.map((entry, index) => <option key={entry.index} value={sectionId(`stage-${index}`)}>{entry.subtitle} · {entry.railDate ?? entry.timeframe}</option>)}
+              {entries.map(entry => <option key={entry.index} value={sectionId(`stage-${entry.index}`)}>{entry.subtitle} · {entry.railDate ?? entry.timeframe}</option>)}
             </select>
           </label>}
         </div>
-        {entries.map((entry, index) => <div className="record-section" id={sectionId(`stage-${index}`)} data-export-block data-export-timeline key={entry.index}>
+        {entries.map(entry => <div className="record-section" id={sectionId(`stage-${entry.index}`)} tabIndex={-1} data-export-block data-export-timeline key={entry.index}>
           <TimelineNode entry={entry} isEditable={isEditable} onCommitField={onCommitField} onCommitRange={onCommitRange}/>
         </div>)}
       </section>
-      {hasLabs && record && <div className="record-section" id={sectionId('labs')}><LabTrendsTable locale={locale} record={record}/></div>}
+      {hasLabs && record && <div className="record-section" id={sectionId('labs')} tabIndex={-1}><LabTrendsTable locale={locale} record={record}/></div>}
       {showAnalysis && <div className="record-section" id={sectionId('analysis')}><ClinicalAnalysisPanel disabled={!record} locale={locale} onAnalyze={record ? onClinicalAnalyze : undefined} state={clinicalAnalysisState}/></div>}
       <section className="record-section" id={sectionId('notes')}><h2>{text.clinicalNotes}</h2>
         <p className="record-prose"><EditableTextValue ariaLabel={locale === 'zh' ? '编辑临床备注' : 'Edit clinical notes'} isEditable={isEditable} onCommitField={onCommitField} target={record ? { field: 'clinicalNotes', section: 'record' } : undefined}>{clinicalNotes}</EditableTextValue></p>

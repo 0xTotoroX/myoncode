@@ -12,7 +12,7 @@ record-copy.ts: 病例详情静态文案模块，提供无装饰性认证状态�
 record-line-labels.ts: 治疗线中文线别命名工具，把 lineNumber 归一成一线/二线治疗或英文 Line N Therapy，供 demo 与真实记录派生共享
 record-timeline-time.ts: 病例详情时间显示 facade，提供 rail 日期、含 ongoing 终点的时间段与 PFS 标签命名入口，真实日期解析和 PFS 口径委托 src/lib/records/timeline-duration
 record-derived.ts: PatientRecord 展示派生层，把真实病历转换为含癌种、身高、体重、BMI的概要指标，以及带字段保存/日期范围 target 的 BL/Ln 标记、补充资料、rail 时间段与每线 PFS 紧凑时间线条目，避免基础信息重复进入 timeline
-record-dossier.tsx: 连续阅读档案，按概要、各治疗阶段及所属证据、完整指标表和备注排序；章节/阶段定位，分析只按场景展示已有结果；导出标记排除阅读工具，返回工作区携带当前 patient id
+record-dossier.tsx: 连续阅读档案，按概要、各治疗阶段及所属证据、完整指标表和备注排序。患者页支持从指标和治疗直达对应章节，导出及分享副本使用各自的章节 ID；导出标记排除阅读工具。
 record-dossier-sections.tsx: 可编辑字段、概要与连续治疗阶段展示；日期只呈现一次，阶段证据不汇入全局摘要，保留原字段/范围提交。
 reading.css: 病历连续正文、概要与阶段排版；18px/1.95阅读，稳定Pearl底面；纸张模式独立浅色，保留导出标记。
 record-dossier.test.tsx: 章节锚点、阶段跳转、导出排除与不可用状态回归。
