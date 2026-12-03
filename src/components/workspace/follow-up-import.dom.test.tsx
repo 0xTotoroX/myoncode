@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({ chat: vi.fn(), read: vi.fn(), extract: vi.fn()
 vi.mock(import('@/lib/llm'), async original => ({ ...await original(), chat: mocks.chat }))
 vi.mock('@/lib/locale', () => ({ useLocale: () => ({ locale: 'zh' }) }))
 vi.mock('@/lib/documents/read-medical-document', () => ({ readMedicalDocument: mocks.read }))
-vi.mock('@/lib/follow-up-import', () => ({ extractFollowUpDocument: mocks.extract }))
+vi.mock(import('@/lib/follow-up-import'), async original => ({ ...await original(), extractFollowUpDocument: mocks.extract }))
 vi.mock('@/lib/follow-up-storage', () => ({ loadFollowUpVisits: mocks.load, importFollowUpVisits: mocks.save }))
 import { FollowUpImport } from './follow-up-import'
 const patient = { id: 'patient-a', basicInfo: { name: '合成患者' }, treatmentLines: [] }
@@ -90,7 +90,7 @@ it('retains a multi-part report after a mid-file 504 and waits for human confirm
   })
   const { options } = mount()
   fireEvent.change(screen.getByLabelText('选择随访文件'), { target: { files: [new File([original], 'synthetic-long.md')] } })
-  await screen.findByText('Model request timed out.')
+  expect((await screen.findByRole('alert')).textContent).toMatch(/第 2 段（共 3 段）.*模型响应超时.*重试此文件.*从本段继续/)
   fireEvent.click(screen.getByText('查看提取原文'))
   expect(screen.getByText('查看提取原文').parentElement?.querySelector('pre')?.textContent).toBe(original)
   expect(screen.queryByLabelText('检查日期 1')).toBeNull()
@@ -100,8 +100,9 @@ it('retains a multi-part report after a mid-file 504 and waits for human confirm
   fireEvent.click(screen.getByRole('button', { name: '重试此文件' }))
   await screen.findByRole('heading', { name: '核对随访 · 已选 3 / 3 条' })
   expect(mocks.read).toHaveBeenCalledTimes(1)
-  expect(prompts.slice(2, 4)).toEqual(prompts.slice(0, 2))
-  expect(prompts).toHaveLength(5)
+  expect(prompts[2]).toBe(prompts[1])
+  expect(prompts[3]).toContain(sections[2])
+  expect(prompts).toHaveLength(4)
   expect(mocks.save).not.toHaveBeenCalled()
   expect(options.onSaved).not.toHaveBeenCalled()
 
@@ -115,6 +116,59 @@ it('retains a multi-part report after a mid-file 504 and waits for human confirm
   await screen.findByText('保存并读回核对完成：3 条新增，0 条已存在或重试确认。')
   expect(mocks.save).toHaveBeenCalledTimes(1)
   expect(mocks.save.mock.calls[0][1][1].conclusion).toBe('人工核对后的合成所见')
+})
+async function interruptedFile() {
+  const { extractFollowUpDocument } = await vi.importActual<typeof import('@/lib/follow-up-import')>('@/lib/follow-up-import')
+  const text = [1, 2].map(i => `# 合成段 ${i}\n\n${'随访'.repeat(900)}`).join('\n')
+  mocks.extract.mockImplementation(extractFollowUpDocument)
+  mocks.read.mockResolvedValue({ text })
+  const requests: number[] = []
+  const response = (part: number) => JSON.stringify({ visits: [{ visitedOn: `2026-09-0${part}`, examination: '合成检查', conclusion: '合成所见' }] })
+  mocks.chat.mockImplementation(async (messages: Message[]) => {
+    const part = Number(messages[0].content.match(/# 合成段 (\d)/)?.[1])
+    requests.push(part)
+    if (requests.length === 2) throw new ChatError('LLMTimeoutError', 'Model request timed out.', 504)
+    return response(part)
+  })
+  const select = () => fireEvent.change(screen.getByLabelText('选择随访文件'), { target: { files: [new File([text], 'same.md')] } })
+  const view = mount()
+  select()
+  await screen.findByRole('button', { name: '重试此文件' })
+  return { ...view, requests, select, response }
+}
+
+it.each(['new file', 'discard', 'switch patient'])('starts at the first segment for %s even with identical bytes and filename', async action => {
+  const { options, rerender, requests, select } = await interruptedFile()
+  if (action === 'discard') fireEvent.click(screen.getByRole('button', { name: '放弃本批草稿' }))
+  if (action === 'switch patient') rerender(<MemoryRouter><FollowUpImport {...options} record={{ ...patient, id: 'patient-b' }}/></MemoryRouter>)
+  if (action !== 'new file') expect(screen.queryByRole('button', { name: '重试此文件' })).toBeNull()
+  select()
+  await screen.findByRole('heading', { name: '核对随访 · 已选 2 / 2 条' })
+  expect(requests).toEqual([1, 2, 1, 2])
+  expect(mocks.read).toHaveBeenCalledTimes(2)
+  if (action === 'new file') expect(saveButton().disabled).toBe(true)
+  expect(mocks.save).not.toHaveBeenCalled()
+})
+
+it('drops the validated prefix on cancellation and ignores a late response', async () => {
+  const { requests, response } = await interruptedFile()
+  let finish!: (text: string) => void
+  mocks.chat.mockImplementationOnce((messages: Message[]) => {
+    expect(messages[0].content).toContain('# 合成段 2')
+    requests.push(2)
+    return new Promise<string>(resolve => { finish = resolve })
+  })
+  fireEvent.click(screen.getByRole('button', { name: '重试此文件' }))
+  await waitFor(() => expect(requests).toEqual([1, 2, 2]))
+  fireEvent.click(screen.getByRole('button', { name: '取消处理' }))
+  await act(async () => finish(response(2)))
+  expect((await screen.findByRole('alert')).textContent).toContain('从头提取')
+  expect(screen.queryByLabelText('检查日期 1')).toBeNull()
+  expect(saveButton().disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: '重试此文件' }))
+  await screen.findByRole('heading', { name: '核对随访 · 已选 2 / 2 条' })
+  expect(requests).toEqual([1, 2, 2, 1, 2])
+  expect(mocks.save).not.toHaveBeenCalled()
 })
 it('requires readback under the reviewed patient even when the clinical fields match', async () => {
   mount(); await upload()

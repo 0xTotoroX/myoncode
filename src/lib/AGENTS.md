@@ -22,7 +22,7 @@ account-data-export.ts: 按当前身份分页导出账号数据，排除密钥�
 side-effect-storage.ts: 当前用户的症状 CRUD、日期和写入结果校验。
 follow-up-storage.ts: 随访 CRUD、按稳定游标跨 API 行数上限读回日期依据/项目/来源，绑定所有者的手工草稿幂等创建、批量事务导入及日期顺序校验。
 follow-up-review.ts: 无服务副作用的随访校验、精确去重、来源合并、人工合并；按日期依据、项目和内容索引对比已有及本批记录；Demo 共用。
-follow-up-import.ts · follow-up-import.test.ts: 文件文字/结构化表格生成待核对随访，区分检查/采样/报告日期，保留原值与来源；长文按3000字符分段，能容纳的日期标题段保持完整，未处理部分显式反馈。
+follow-up-import.ts · follow-up-import.test.ts: 文件文字/结构化表格生成待核对随访，区分检查/采样/报告日期，保留原值与来源；长文按3000字符分段，能容纳的日期标题段保持完整，仅在当前任务内保留通过解析校验的段，失败返回段号与继续入口。
 dashboard-data.ts: 计数与最新指标/随访聚合，保留各分区错误。
 
 提取与记录输出

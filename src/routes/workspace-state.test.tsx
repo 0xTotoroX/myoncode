@@ -89,6 +89,37 @@ it('discards an old account extraction before any persistence call', async () =>
   expect(mocks.save).not.toHaveBeenCalled()
   expect((screen.getByLabelText('患者资料') as HTMLTextAreaElement).value).toBe('')
 })
+it('drops interrupted visit-file progress across accounts even for the same patient id and file', async ({ onTestFinished }) => {
+  const llm = await import('@/lib/llm')
+  const storage = await import('@/lib/follow-up-storage')
+  onTestFinished(() => { vi.restoreAllMocks() })
+  vi.spyOn(storage, 'loadFollowUpVisits').mockResolvedValue([])
+  const saveVisits = vi.spyOn(storage, 'importFollowUpVisits').mockResolvedValue([])
+  const requests: number[] = []
+  vi.spyOn(llm, 'chat').mockImplementation(async messages => {
+    const part = Number(messages[0].content.match(/# 合成段 (\d)/)?.[1])
+    requests.push(part)
+    if (requests.length === 2) throw new llm.ChatError('LLMTimeoutError', 'Model request timed out.', 504)
+    return JSON.stringify({ visits: [{ visitedOn: `2026-09-0${part}`, examination: '合成检查', conclusion: '合成所见' }] })
+  })
+  mocks.byId.mockResolvedValue({ id: 'record-a', basicInfo: { name: '合成患者' }, treatmentLines: [] })
+  const text = [1, 2].map(i => `# 合成段 ${i}\n\n${'随访'.repeat(900)}`).join('\n')
+  mocks.ocr.mockResolvedValue({ text })
+  const view = renderWorkspace('/add?task=follow-ups&patient=record-a')
+  const select = () => fireEvent.change(screen.getByLabelText('选择随访文件'), { target: { files: [new File([text], 'same.md')] } })
+  await screen.findByText('当前患者：合成患者')
+  select()
+  await screen.findByRole('button', { name: '重试此文件' })
+  mocks.user = { id: 'another-user' }
+  view.rerender(<WorkspacePage />)
+  await screen.findByText('当前患者：合成患者')
+  expect(screen.queryByRole('button', { name: '重试此文件' })).toBeNull()
+  expect(screen.queryByText('查看提取原文')).toBeNull()
+  select()
+  await screen.findByRole('heading', { name: '核对随访 · 已选 2 / 2 条' })
+  expect(requests).toEqual([1, 2, 1, 2])
+  expect(saveVisits).not.toHaveBeenCalled()
+})
 it('blocks a second follow-up while the first model request is pending', async () => {
   const record = { id: 'record-a', basicInfo: { name: 'Original' }, treatmentLines: [] }
   mocks.byId.mockResolvedValue(record)

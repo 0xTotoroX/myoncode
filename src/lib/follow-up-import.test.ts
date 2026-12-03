@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { compareFollowUps, deduplicateFollowUps, followUpDraftIssue, followUpKey, mergeFollowUpDrafts, sameFollowUpExam } from './follow-up-review'
-import { extractFollowUpDocument, followUpsFromTable, followUpTextChunks, intakeText } from './follow-up-import'
+import { extractFollowUpDocument, FollowUpChunkError, followUpsFromTable, followUpTextChunks, intakeText } from './follow-up-import'
 import type { MedicalDocumentResult } from './documents/read-medical-document'
 const llm = vi.hoisted(() => vi.fn())
-vi.mock('./llm', () => ({ chat: llm }))
+vi.mock(import('./llm'), async original => ({ ...await original(), chat: llm }))
 const draft = { id: 'one', visitedOn: '2026-09-01', examination: 'CT', conclusion: '结节1.2mm，未增大。', sources: [{ name: 'notes.md', section: '' }] }
 const document = (text: string): MedicalDocumentResult => ({ text, strategy: 'parse', timings: { parseMs: 0, inspectMs: 0, ocrMs: 0, totalMs: 0, ocrRequests: 0 } })
 beforeEach(() => vi.resetAllMocks())
@@ -80,6 +80,27 @@ describe('file extraction', () => {
     const controller = new AbortController(); controller.abort()
     await expect(extractFollowUpDocument(document('synthetic'), 'notes.md', { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' })
     expect(llm).toHaveBeenCalledTimes(1)
+  })
+  it('retries the whole invalid segment and preserves only validated earlier results across failures', async () => {
+    const text = [1, 2, 3].map(i => `# 段 ${i}\n\n${'合成'.repeat(900)}`).join('\n')
+    const row = { visitedOn: '2026-09-01', examination: '合成检查' }
+    llm.mockResolvedValueOnce('{"visits":[]}')
+      .mockResolvedValueOnce(JSON.stringify({ visits: [{ ...row, conclusion: '不应保留' }, {}] }))
+      .mockResolvedValueOnce(JSON.stringify({ visits: [{ ...row, conclusion: '核对这一条' }] }))
+      .mockRejectedValueOnce(new Error('temporary'))
+      .mockResolvedValueOnce('{"visits":[]}')
+    async function failed(attempt: Promise<unknown>, part: number) {
+      const error: unknown = await attempt.catch(cause => cause)
+      if (!(error instanceof FollowUpChunkError)) throw new Error('Expected a failed segment')
+      expect([error.part, error.total]).toEqual([part, 3])
+      return error
+    }
+    const first = await failed(extractFollowUpDocument(document(text), 'report.md'), 2)
+    const second = await failed(first.retry({}), 3)
+    const result = await second.retry({})
+    expect(llm.mock.calls.map(([messages]) => messages[0].content.match(/# 段 (\d)/)[1])).toEqual(['1','2','2','3','3'])
+    expect(result.visits.map(visit => visit.conclusion)).toEqual(['核对这一条'])
+    expect(result.unresolved).toEqual(['片段 1', '片段 3'])
   })
   it('carries the current heading to subsequent chunks while retaining all paragraphs', () => {
     const chunks = followUpTextChunks('# 2026-09-01 CT\n\n' + 'A'.repeat(60) + '\n\n' + 'B'.repeat(60), 100)

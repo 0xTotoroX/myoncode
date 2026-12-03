@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 共用文件读取、随访提取/核对规则、事务存储与当前患者。
- * [OUTPUT]: 多文件随访核对，逐文件重试、差异确认、原子保存与独立读回。
+ * [OUTPUT]: 多文件随访核对，同一文件任务从失败段重试、差异确认、原子保存与独立读回。
  * [POS]: 添加资料中的随访入口；原件只保留在当前内存，Demo 使用合成资料。
  * [PROTOCOL]: 变更时同步 workspace/AGENTS.md。
  */
@@ -12,13 +12,14 @@ import { useDemoSession, useProductPath } from '@/lib/demo-session'
 import { usePageExitGuard } from '@/lib/workspace/session'
 import { MEDICAL_DOCUMENT_TYPES, MAX_DOCUMENT_BYTES } from '@/lib/documents/document-plan'
 import { readMedicalDocument, type MedicalDocumentResult } from '@/lib/documents/read-medical-document'
-import { extractFollowUpDocument } from '@/lib/follow-up-import'
+import { getExtractionFailureMessage } from '@/lib/extraction'
+import { extractFollowUpDocument, FollowUpChunkError } from '@/lib/follow-up-import'
 import { compareFollowUps, deduplicateFollowUps, FOLLOW_UP_DATE_LABELS, followUpDraftIssue, followUpKey, mergeFollowUpDrafts, type FollowUpDraft } from '@/lib/follow-up-review'
 import { importFollowUpVisits, loadFollowUpVisits, type FollowUpDateBasis, type FollowUpVisit } from '@/lib/follow-up-storage'
 import type { PatientRecord } from '@/types/patient'
 import './intake.css'
 
-type Job = { id: string; name: string; file?: File; document?: MedicalDocumentResult; text?: string; state: 'queued' | 'reading' | 'done' | 'error'; error?: string; unresolved: string[] }
+type Job = { id: string; name: string; file?: File; document?: MedicalDocumentResult; text?: string; state: 'queued' | 'reading' | 'done' | 'error'; error?: string; chunkError?: FollowUpChunkError; unresolved: string[] }
 type ReviewRow = FollowUpDraft & { include: boolean; acceptedDifference: boolean }
 type Receipt = Awaited<ReturnType<typeof importFollowUpVisits>>
 type Props = { record: PatientRecord | null; disabled: boolean; onActiveChange: (active: boolean) => void; onSaved: (patientId: string) => void }
@@ -80,14 +81,16 @@ function PatientFollowUpImport({ record, disabled, onActiveChange, onSaved }: Pr
     const controller = new AbortController(); abort.current = controller
     for (const job of pending) {
       if (!alive.current || controller.signal.aborted) break
-      setJobs(current => current.map(item => item.id === job.id ? { ...item, state: 'reading', error: undefined } : item))
+      setJobs(current => current.map(item => item.id === job.id ? { ...item, state: 'reading', error: undefined, chunkError: undefined } : item))
       try {
         const document = job.document ?? await readMedicalDocument(job.file!, { signal: controller.signal })
         if (!alive.current || controller.signal.aborted) break
         if (!job.document) {
           setJobs(current => current.map(item => item.id === job.id ? { ...item, file: undefined, document, text: document.text } : item))
         }
-        const extracted = await extractFollowUpDocument(document, job.name, { signal: controller.signal })
+        const extracted = job.chunkError
+          ? await job.chunkError.retry({ signal: controller.signal })
+          : await extractFollowUpDocument(document, job.name, { signal: controller.signal })
         if (!alive.current || controller.signal.aborted) break
         setRows(current => deduplicateFollowUps([...current, ...extracted.visits]).map(row => {
           const previous = current.find(item => item.id === row.id)
@@ -96,13 +99,22 @@ function PatientFollowUpImport({ record, disabled, onActiveChange, onSaved }: Pr
         setJobs(current => current.map(item => item.id === job.id ? { ...item, document: undefined, state: 'done', unresolved: extracted.unresolved } : item))
       } catch (failure) {
         if (!alive.current || controller.signal.aborted) break
+        if (failure instanceof FollowUpChunkError) {
+          setJobs(current => current.map(item => item.id === job.id ? { ...item, state: 'error', chunkError: failure } : item))
+          continue
+        }
         const message = failure instanceof Error && failure.message ? failure.message : (zh ? '读取失败，请重试。' : 'Reading failed. Retry this file.')
         setJobs(current => current.map(item => item.id === job.id ? { ...item, state: 'error', error: message } : item))
       }
     }
     operation.current = false
     if (alive.current) {
-      if (controller.signal.aborted) setJobs(current => current.map(item => ['queued', 'reading'].includes(item.state) ? { ...item, state: 'error', error: zh ? '处理已取消，可重试。' : 'Cancelled. You can retry.' } : item))
+      if (controller.signal.aborted) {
+        const message = zh ? '处理已取消。重试此文件将从头提取。' : 'Cancelled. Retry this file to start from the beginning.'
+        setJobs(current => current.map(item => item.chunkError || item.state === 'queued' || item.state === 'reading'
+          ? { ...item, state: 'error', chunkError: undefined, error: message }
+          : item))
+      }
       setBusy(false); reviewHeading.current?.focus()
     }
   }
@@ -165,6 +177,9 @@ function PatientFollowUpImport({ record, disabled, onActiveChange, onSaved }: Pr
     {readError && <div role="alert"><p>{zh ? '已有随访读取失败，保存前须重试核对重复项。' : 'Could not read existing visits. Retry before saving.'}</p><Button isDisabled={busy} onPress={() => void reload()}>{zh ? '重试读取已有随访' : 'Retry existing visits'}</Button></div>}
     {jobs.length > 0 && <ul className="space-y-3" aria-label={zh ? '文件处理结果' : 'File results'}>{jobs.map(job => <li key={job.id} className="break-words">
       <p>{job.name} · {job.state === 'done' ? (zh ? '已读取' : 'Read') : job.state === 'error' ? (zh ? '未完成' : 'Incomplete') : (zh ? '处理中' : 'Processing')}</p>
+      {job.chunkError && <p role="alert">{zh ? `第 ${job.chunkError.part} 段（共 ${job.chunkError.total} 段）：` : `Part ${job.chunkError.part} of ${job.chunkError.total}: `}
+        {getExtractionFailureMessage(job.chunkError.cause, locale, 'initial')}
+        {zh ? '点“重试此文件”从本段继续。' : ' Choose “Retry file” to continue from this part.'}</p>}
       {job.error && <p role="alert">{job.error}</p>}
       {job.state === 'error' && <div className="pearl-actions"><Button isDisabled={locked} onPress={() => void processFiles([job])}>{zh ? '重试此文件' : 'Retry file'}</Button><Button isDisabled={locked} kind="ghost" onPress={() => excludeFile(job.id)}>{zh ? '排除此文件' : 'Exclude file'}</Button></div>}
       {job.text && <details><summary>{zh ? '查看提取原文' : 'Read extracted text'}</summary><pre className="whitespace-pre-wrap break-words text-sm">{job.text}</pre></details>}
