@@ -20,5 +20,6 @@ export function PublicProductLayout({ children, actions, className = '' }: { chi
     <a href="/privacy">{zh ? '隐私与资料处理' : 'Privacy & data'}</a>
     <SourceLicenseLink locale={locale}/>
     <a href="mailto:ghibli1024@gmail.com" referrerPolicy="no-referrer">{zh ? '联系与反馈' : 'Contact'}</a>
+    <div className="product-filing"><a href="https://beian.miit.gov.cn/" referrerPolicy="no-referrer">浙ICP备2026085466号-1</a></div>
   </>}>{children}</PublicLayout>
 }

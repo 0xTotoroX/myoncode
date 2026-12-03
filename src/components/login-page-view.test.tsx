@@ -56,6 +56,7 @@ describe('public login content', () => {
     expect(markup).toContain('知见')
     expect(markup).toContain('href="/privacy"')
     expect(markup).toContain('href="/source/index.html"')
+    expect(markup).toMatch(/<footer\b[^>]*>[\s\S]*?<a href="https:\/\/beian\.miit\.gov\.cn\/"[^>]*>浙ICP备2026085466号-1<\/a>/)
     expect(markup).toContain('href="/demo/home"')
   })
   it('uses signup and reset modes without creating duplicate credential fields', () => {

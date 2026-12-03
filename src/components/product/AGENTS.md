@@ -11,7 +11,7 @@ patient-assistant.tsx：当前患者对话、输入/发送/重试、报告/模�
 
 [PROTOCOL]: 入口与契约变化时同步本地图。
 
-- public-layout.tsx：公开页的品牌/本地偏好与Pearl PublicLayout适配，不读账号/患者。
+- public-layout.tsx：公开页的品牌、本地偏好与 Pearl PublicLayout 适配；页脚展示本站已核实的工信部备案查询入口，不读账号或患者。
 - account.css：账户分区、模型/用量与数据操作排列；颜色/材质消费Pearl。
 
 - product-layout.dom.test.tsx：主目的地、患者上下文、添加、账户退出、精简菜单、焦点恢复和 Demo 偏好隔离。
