@@ -16,6 +16,37 @@
 
 **已做升级与回退演练（隔离 PostgreSQL 17.6）。** 先应用 11 月的 20 份迁移，写入一份合成随访和导入回执。在同一事务中应用两份 12 月迁移并故意触发失败后，原导入函数、权限、记录和回执均保留，手工回执表也随事务回滚。随后正常升级，重试 11 月的请求返回原记录，12 月手工草稿连续提交两次只新增一条。回退时使用升级前保存的 `pg_get_functiondef` 恢复旧导入函数，核对 `proacl` 与原值一致；两个时期的请求仍可重试，三张表的内容摘要均未改变，另一账号读到零条。演练容器未接入网络且已移除。本机复跑入口为 `python3 output/rc-20261203/upgrade-existing.py`，结果为同目录的 `upgrade-existing.json`。
 
+<details>
+<summary>上海变更获准后如何确认备份、留存旧函数并回退</summary>
+
+1. 在发布窗口执行 `systemctl start firefly-backup.service`，用 `journalctl -u firefly-backup.service` 找到这次完成日志中的备份目录。备份脚本遇到已有任务持锁时会跳过，服务退出码也会是 0。核对目录时间，在该目录运行 `sha256sum -c SHA256SUMS`，确认数据库归档、角色和运行配置三项均通过。若已有任务正在备份，等待其完成并核对实际产生的备份集。
+2. **应用两份迁移前**在发布机的私有目录内运行下列命令。保留生成的目录路径，随同站点的旧部署版本记入发布记录。
+
+```sh
+umask 077
+cutover_dir=$(mktemp -d ./myoncode-cutover.XXXXXXXX)
+release_psql() {
+  docker exec -i firefly-db psql -X -v ON_ERROR_STOP=1 -U supabase_admin -d postgres "$@"
+}
+import_fn="public.import_follow_up_visits(uuid,uuid,jsonb)"
+import_acl="SELECT proacl::text FROM pg_proc WHERE oid = '$import_fn'::regprocedure"
+release_psql -At -c "SELECT pg_get_functiondef('$import_fn'::regprocedure) || ';'" > "$cutover_dir/import-before.sql" &&
+  release_psql -At -c "$import_acl" > "$cutover_dir/import-before.acl" &&
+  test -s "$cutover_dir/import-before.sql" && test -s "$cutover_dir/import-before.acl"
+```
+
+3. 仅当导入函数需要回退且数据库回退另获批准时，在同一终端运行下列命令。它在一个事务中恢复现场留存的定义并刷新 PostgREST，保留手工创建接口、两个时期的回执以及发布后写入的随访。随后用上面的合成账号场景复验重试和读回。
+
+```sh
+release_psql --single-transaction -f - -c "NOTIFY pgrst, 'reload schema'" < "$cutover_dir/import-before.sql" &&
+  release_psql -At -c "$import_acl" > "$cutover_dir/import-after.acl" &&
+  cmp "$cutover_dir/import-before.acl" "$cutover_dir/import-after.acl"
+```
+
+留存及回退命令已在隔离的 PostgreSQL 17.6 中执行，使用测试容器和角色。旧导入函数及其权限恢复，升级前后的随访和回执内容一致，其他账号读到零条。上海备份服务和实际产物须在获准窗口核对。
+
+</details>
+
 2026-11-09增量：随访资料导入实施及目标数据库追加迁移见[临床工作流手册](clinical-workflow-release.md)。上海通知邮箱已接通，正式恢复邮件与用户改密进入本机总览已验，SPF/DKIM/DMARC均通过但邮件落入垃圾邮件，详见[认证手册](authentication.md)。新版前端未发布。以下2026-10-27段落保留历史范围，不覆盖本次明确授权的后端配套更新。
 
 ## 2026-12-03 免费 Web 候选的本机告警验收
@@ -75,7 +106,7 @@ node scripts/preview-clinical-workflow.mjs --provider-env /absolute/private/prov
 
 备份恢复默认目标仍为 `firefly-db`，**正式库执行必须另有授权**。本机可通过 `RESTORE_DB_CONTAINER` 和 `RESTORE_DB_USER=supabase_admin` 指向本轮隔离库，再运行 `ops/self-hosted/check-restore.sh <synthetic.dump>`；可传 `RESTORE_EXPECTED_COUNTS` 对比备份时七类计数。必须使用有权恢复角色默认权限的账号；普通 `postgres` 在 Supabase 镜像不一定是超级用户。脚本只删除本次成功创建的临时库，失败也清理，不覆盖原库。
 
-## 上海只读现状与未来启用顺序
+## 2026-10-27 上海只读快照与当时的启用计划
 
 - 公网对应源码修订仍为 `172f5c6`；当前本地改造尚未发布。上海 Auth2.196.0、PostgREST14.17、PostgreSQL17.6.1.136、Edge1.76.2 健康；SMTP 和自定义邮件模板未配置。匿名/手机 provider 原开关未动。
 - 已核对9个关键 RPC 的定义摘要、13类表 RLS 及开关，与本机迁移结果一致；10个已部署函数源文件与仓库同名文件摘要一致。这不是完整权限/所有服务的上线验收。
