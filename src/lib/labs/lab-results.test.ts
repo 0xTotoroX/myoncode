@@ -134,6 +134,7 @@ describe('lab trend analytics helpers', () => {
           { category: 'tumor-marker', itemCode: 'cea', itemName: 'CEA', testDate: '2026-05-01', value: 6.2 },
         ],
         'cea',
+        'tumor-marker',
       ),
     ).toMatchObject({
       itemCode: 'cea',

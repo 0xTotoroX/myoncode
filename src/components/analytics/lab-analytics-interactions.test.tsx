@@ -36,6 +36,17 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks() })
 
 describe('analytics navigation', () => {
+  it('keeps equal item codes in different report categories on separate charts', () => {
+    renderAnalytics([
+      { category: 'blood-routine', itemCode: 'local', itemName: '项目甲', testDate: '2026-01-01', value: 1 },
+      { category: 'blood-biochemistry', itemCode: 'local', itemName: '项目乙', testDate: '2026-02-02', value: 2 },
+    ])
+    const dates = () => within(screen.getByTestId('lab-chart-equivalent-table')).getAllByRole('button').map(button => button.textContent)
+    expect(dates()).toEqual(['2026-01-01'])
+    fireEvent.click(screen.getByRole('button', { name: '血生化' }))
+    expect(dates()).toEqual(['2026-02-02'])
+  })
+
   it('selects a rise alert and clears its highlight when changing category', async () => {
     const { container } = renderAnalytics()
     screen.getByRole('button', { name: '查看 肿瘤标志物 CA15-3 趋势图并标出连续上涨段' }).focus()

@@ -82,7 +82,9 @@ function groupByItem(readings: LabResult[]) {
 
   for (const reading of readings) {
     const key = `${reading.category}:${reading.itemCode}`
-    groups.set(key, [...(groups.get(key) ?? []), reading])
+    const group = groups.get(key)
+    if (group) group.push(reading)
+    else groups.set(key, [reading])
   }
 
   return groups
@@ -145,32 +147,13 @@ export function classifyLabReading(reading: LabResult): Exclude<LabTrendStatus, 
   return 'normal'
 }
 
-function countLatestConsecutiveHigh(readings: LabResult[]) {
-  let count = 0
-
-  for (const reading of [...readings].reverse()) {
-    if (classifyLabReading(reading) !== 'high') {
-      break
-    }
-
-    count += 1
-  }
-
-  return count
-}
-
-function latestReading(readings: LabResult[]) {
-  const dated = sortByDate(readings)
-  return dated.at(-1) ?? readings.at(-1)
-}
-
 export function buildLabTrendRows(readings: LabResult[]): LabTrendRow[] {
-  return [...groupByItem(readings).entries()]
-    .map(([, group]) => {
-      const latest = latestReading(group)!
+  return [...groupByItem(readings).values()]
+    .map((group) => {
       const dated = sortByDate(group)
+      const latest = dated.at(-1) ?? group[group.length - 1]
       const latestStatus = classifyLabReading(latest)
-      const persistentHigh = dated.length > 1 && countLatestConsecutiveHigh(dated) >= 2
+      const persistentHigh = latestStatus === 'high' && dated.length > 1 && classifyLabReading(dated[dated.length - 2]) === 'high'
       const status: LabTrendStatus = persistentHigh ? 'persistent-high' : latestStatus
 
       return {
@@ -208,10 +191,10 @@ function toChartPoint(reading: LabResult): LabChartPoint {
   }
 }
 
-export function buildLabChartSeries(readings: LabResult[], itemCode: string): LabChartSeries {
-  const matched = readings.filter((reading) => reading.itemCode === itemCode)
+export function buildLabChartSeries(readings: LabResult[], itemCode: string, category: LabResultCategory): LabChartSeries {
+  const matched = readings.filter((reading) => reading.itemCode === itemCode && reading.category === category)
   const dated = sortByDate(matched)
-  const latest = latestReading(matched)
+  const latest = dated.at(-1) ?? matched.at(-1)
 
   return {
     itemCode,

@@ -35,7 +35,8 @@ export function useLabAnalytics(labResults: LabResult[]) {
     : activeRows
   const selectedPool = visibleRows.length > 0 ? visibleRows : activeRows
   const selectedRow = selectedPool.find((row) => row.itemCode === selectedItemCode) ?? selectedPool.find((row) => row.itemCode === defaultItemByCategory[activeCategory]) ?? selectedPool[0]
-  const series = buildLabChartSeries(labResults, selectedRow?.itemCode ?? '')
+  const chartItemCode = selectedRow?.itemCode ?? ''
+  const series = useMemo(() => buildLabChartSeries(labResults, chartItemCode, activeCategory), [labResults, chartItemCode, activeCategory])
   const maxPointLimit = Math.max(series.points.length, 1)
   const effectivePointLimit = Math.min(selectedPointLimit, maxPointLimit)
   const latestSeriesYear = series.points.at(-1)?.date.slice(0, 4)
@@ -44,7 +45,7 @@ export function useLabAnalytics(labResults: LabResult[]) {
   const highlightedRiseDates = highlightedRiseWindow && highlightedRiseWindow.itemCode === selectedRow?.itemCode ? highlightedRiseWindow.dates : []
   const abnormalCount = abnormalReadings.length
   const missingReferenceCount = abnormalSummaries.reduce((sum, summary) => sum + summary.missingReferenceCount, 0)
-  const coveredCount = new Set(labResults.map((reading) => `${reading.category}:${reading.itemCode}`)).size
+  const coveredCount = trendRows.length
   const hasData = labResults.length > 0
 
   function selectCategory(category: LabResultCategory) {
@@ -62,10 +63,11 @@ export function useLabAnalytics(labResults: LabResult[]) {
     setSelectedPointDate(null)
     setHighlightedRiseWindow(null)
 
-    if (!focusChart || typeof window === 'undefined') {
-      return
-    }
+    if (focusChart) focusLatestPoint()
+  }
 
+  function focusLatestPoint() {
+    if (typeof window === 'undefined') return
     window.requestAnimationFrame(() => {
       const chartScroller = chartScrollRef.current
 
@@ -76,7 +78,7 @@ export function useLabAnalytics(labResults: LabResult[]) {
 
   function selectRiseAlert(alert: TumorMarkerRiseAlert) {
     const dates = alert.points.map((point) => point.date)
-    const seriesPoints = buildLabChartSeries(labResults, alert.itemCode).points
+    const seriesPoints = buildLabChartSeries(labResults, alert.itemCode, 'tumor-marker').points
     const firstHighlightIndex = seriesPoints.findIndex((point) => point.date === dates[0])
     const requiredPointLimit = firstHighlightIndex >= 0 ? seriesPoints.length - firstHighlightIndex : dates.length
 
@@ -87,16 +89,7 @@ export function useLabAnalytics(labResults: LabResult[]) {
     setHighlightedRiseWindow({ dates, itemCode: alert.itemCode })
     setSelectedPointLimit((current) => Math.max(current, requiredPointLimit))
 
-    if (typeof window === 'undefined') {
-      return
-    }
-
-    window.requestAnimationFrame(() => {
-      const chartScroller = chartScrollRef.current
-
-      chartScroller?.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      chartScroller?.scrollTo({ behavior: 'smooth', left: chartScroller.scrollWidth })
-    })
+    focusLatestPoint()
   }
 
   return {
