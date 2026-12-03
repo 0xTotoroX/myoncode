@@ -303,7 +303,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
       setSaveState({ error: locale === 'zh' ? '缺少登录用户，无法保存。' : 'Missing signed-in user.', status: 'error' })
       return
     }
-    const queue = editQueueRef.current ?? createRecordEditQueue(record, demoRoute ? (next) => demoSession ? demoSession.saveRecord(next) : Promise.resolve(next) : (next) => persistPatientRecord(next, userId!))
+    const queue = editQueueRef.current ?? createRecordEditQueue(record, demoRoute ? (next) => demoSession ? demoSession.saveRecord(next) : Promise.resolve(next) : (next) => persistPatientRecord({ ...next, labResults: undefined }, userId!))
     editQueueRef.current = queue
     setSaveState({ error: null, status: 'saving' })
     try {

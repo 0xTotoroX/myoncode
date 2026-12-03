@@ -4,6 +4,7 @@
  * [POS]: lib/records 的病历分享边界，隔离 record_shares RPC/CRUD、授权码一次性明文展示和只读 PatientRecord 访问状态。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { newestCreationFirst, readRowsById } from '@/lib/read-rows-by-id'
 import { ensureBrowserOnline } from '@/lib/network-status'
 import { getSupabaseClient } from '@/lib/supabase'
 import type { PatientRecord } from '@/types/patient'
@@ -177,18 +178,13 @@ export async function createRecordShare(patientId: string, expiresAt = getDefaul
 export async function listRecordShares(patientId: string) {
   ensureBrowserOnline()
 
-  const { data, error } = await getSupabaseClient()
+  const supabase = getSupabaseClient()
+  const { data, error } = await readRowsById<RecordShareRow>(firstPage => supabase
     .from('record_shares')
-    .select(RECORD_SHARE_COLUMNS)
-    .eq('patient_id', patientId)
-    .order('created_at', { ascending: false })
-    .returns<RecordShareRow[]>()
-
-  if (error) {
-    throw error
-  }
-
-  return (data ?? []).map(mapShareRow)
+    .select(RECORD_SHARE_COLUMNS, firstPage ? { count: 'exact' } : {})
+    .eq('patient_id', patientId))
+  if (error) throw error
+  return data.sort(newestCreationFirst).map(mapShareRow)
 }
 
 export async function revokeRecordShare(shareId: string, revokedAt = new Date().toISOString()) {

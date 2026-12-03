@@ -109,13 +109,15 @@ export function useWorkspaceController(patientId: string | null) {
     }
   }, [userId, patientId, onLabActiveChange, demoSession])
 
-  async function persistField(record: PatientRecord) {
+  async function persistField(record: PatientRecord, scope: 'fields' | 'reviewed-record' = 'fields') {
     if (demoSession) { const saved = await demoSession.saveRecord(record); baseRecordRef.current = saved; return saved }
     if (!user) {
       throw new Error('Missing authenticated user.')
     }
 
-    const saved = await persistPatientRecord(record, user.id, record.id ? undefined : createRequestIdRef.current)
+    // The RPC replaces lab_results only when the key is present. Field edits never own that collection.
+    const payload = scope === 'fields' ? { ...record, labResults: undefined } : record
+    const saved = await persistPatientRecord(payload, user.id, record.id ? undefined : createRequestIdRef.current)
     baseRecordRef.current = saved
     return saved
   }

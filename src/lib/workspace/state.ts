@@ -50,7 +50,7 @@ export type WorkspaceActionContext = {
   generationRef: MutableRefObject<number>
   createRequestIdRef: MutableRefObject<string | undefined>
   labImportActiveRef: MutableRefObject<boolean>
-  persistField: (record: PatientRecord) => Promise<PatientRecord>
+  persistField: (record: PatientRecord, scope?: 'fields' | 'reviewed-record') => Promise<PatientRecord>
 }
 
 export function getSaveErrorMessage(target: PatientFieldTarget, locale: 'zh' | 'en') {

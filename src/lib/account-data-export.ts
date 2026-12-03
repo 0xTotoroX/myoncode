@@ -4,6 +4,7 @@
  * [POS]: 按稳定 id 分页导出全部用户表；采集到下载持续绑定发起账号，排除密钥密文和分享码 hash。多次读取不代表数据库快照。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { readRowsById, type IdPageQuery } from './read-rows-by-id'
 import { brand } from '@/lib/brand'
 import { ensureBrowserOnline } from '@/lib/network-status'
 import { getUserProfile, ProfileSettingsError } from '@/lib/profile-settings'
@@ -34,48 +35,24 @@ export type AccountDataExport = {
   version: 1
 }
 
-type PageQuery = PromiseLike<{ data: unknown; error: { message: string } | null }> & {
-  gt(column: string, value: string): PageQuery
-  limit(count: number): PageQuery
-  order(column: string, options: { ascending: boolean }): PageQuery
-}
-
-const PAGE_SIZE = 500
 const PATIENT_BATCH_SIZE = 100
-
-async function readAllRows(makeQuery: () => PageQuery, assertIdentity: () => void) {
-  const rows: AccountExportRow[] = []
-  let cursor: string | undefined
-
-  while (true) {
-    assertIdentity()
-    let query = makeQuery().order('id', { ascending: true }).limit(PAGE_SIZE)
-    if (cursor) query = query.gt('id', cursor)
-    const { data, error } = await query
-    assertIdentity()
-    if (error) throw new ProfileSettingsError(error.message || 'Could not collect account data.')
-    if (!Array.isArray(data)) throw new ProfileSettingsError('Invalid account export response.')
-    if (data.length === 0) return rows
-    const nextCursor = (data[data.length - 1] as AccountExportRow).id
-    if (typeof nextCursor !== 'string' || (cursor && nextCursor <= cursor)) {
-      throw new ProfileSettingsError('Account export pagination did not advance.')
-    }
-    rows.push(...data)
-    cursor = nextCursor
-  }
-}
 
 async function collectAccountRows(userId: string, assertIdentity: () => void) {
   const supabase = getSupabaseClient()
+  async function readAllRows(makeQuery: () => IdPageQuery) {
+    const result = await readRowsById<AccountExportRow>(makeQuery, assertIdentity)
+    if (result.error) throw new ProfileSettingsError(result.error.message || 'Could not collect account data.')
+    return result.data
+  }
   const ownedRows = (table: string, columns = '*', ownerColumn = 'user_id') =>
-    readAllRows(() => supabase.from(table).select(columns).eq(ownerColumn, userId), assertIdentity)
+    readAllRows(() => supabase.from(table).select(columns).eq(ownerColumn, userId))
   const patients = await ownedRows('patients')
   const patientIds = patients.map((patient) => String(patient.id))
   const patientRows = async (table: string) => {
     const rows: AccountExportRow[] = []
     for (let start = 0; start < patientIds.length; start += PATIENT_BATCH_SIZE) {
       const ids = patientIds.slice(start, start + PATIENT_BATCH_SIZE)
-      rows.push(...await readAllRows(() => supabase.from(table).select('*').in('patient_id', ids), assertIdentity))
+      rows.push(...await readAllRows(() => supabase.from(table).select('*').in('patient_id', ids)))
     }
     return rows
   }

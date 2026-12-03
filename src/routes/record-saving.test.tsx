@@ -39,6 +39,15 @@ function deferred() {
 }
 function page(userId = 'owner-a') { return <MemoryRouter initialEntries={['/record/a']}><Routes><Route path="/record/:id" element={<RecordPage userId={userId} />} /></Routes></MemoryRouter> }
 beforeEach(() => { vi.clearAllMocks(); mocks.locale = 'zh'; mocks.load.mockImplementation(async (id) => ({ ...initial, id })); mocks.save.mockImplementation(async (record) => record) })
+it('does not replace independent lab readings when saving a patient field', async () => {
+  mocks.load.mockResolvedValue({ ...initial, labResults: [{ id: 'reading-1', itemCode: 'CEA', value: 2 }] })
+  render(page())
+  fireEvent.click(await screen.findByText('改姓名'))
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce())
+  const payload = JSON.parse(JSON.stringify(mocks.save.mock.calls[0][0]))
+  expect(payload.basicInfo.name).not.toBe(initial.basicInfo?.name)
+  expect(payload).not.toHaveProperty('labResults')
+})
 it('serializes rapid edits and renders both saved values', async () => {
   const first = deferred(); mocks.save.mockImplementationOnce(() => first.promise)
   render(page()); await waitFor(() => expect(screen.getByLabelText('record').textContent).toContain('原姓名'))

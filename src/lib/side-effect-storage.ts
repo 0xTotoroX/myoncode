@@ -4,6 +4,7 @@
  * [POS]: 症状 owner CRUD，校验日期/症状并显式提交用户归属，写后确认目标行，读取失败交给页面恢复。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { newestCreationFirst, readRowsById } from './read-rows-by-id'
 import { ensureBrowserOnline } from '@/lib/network-status'
 import { isCalendarDate } from '@/lib/calendar-date'
 import { getSupabaseClient, hasSupabaseEnv } from '@/lib/supabase'
@@ -95,16 +96,12 @@ function toEditableRow(input: SideEffectInput) {
 export async function loadSideEffects(patientId: string): Promise<SideEffectRecord[]> {
   ensureBrowserOnline()
   const supabase = requireClient()
-  const { data, error } = await supabase
+  const { data, error } = await readRowsById<SideEffectRow & { created_at: string }>(firstPage => supabase
     .from('side_effects')
-    .select(SIDE_EFFECT_COLUMNS)
-    .eq('patient_id', patientId)
-    .order('occurred_on', { ascending: false })
-    .order('created_at', { ascending: false })
-    .returns<SideEffectRow[]>()
-
+    .select(`${SIDE_EFFECT_COLUMNS}, created_at`, firstPage ? { count: 'exact' } : {})
+    .eq('patient_id', patientId))
   if (!error) {
-    return (data ?? []).map(mapRow)
+    return data.sort((a, b) => b.occurred_on.localeCompare(a.occurred_on) || newestCreationFirst(a, b)).map(mapRow)
   }
 
   throw new SideEffectStorageError(error.message || 'Could not load side-effect records.')

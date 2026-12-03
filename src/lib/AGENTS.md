@@ -17,6 +17,7 @@ auth.tsx: 认证初始化、会话广播与退出；Demo 可通过 useOptionalAu
 supabase-session-migration.ts: 自建目标的旧会话导入与迁移标记，保留源凭据。
 password-recovery.ts: 用独立内存 AuthClient 将改密绑定到回调身份。
 profile-settings.ts: 档案读写与注销，仅缺少可选 profiles 表时允许读取降级。
+read-rows-by-id.ts: 按不可变主键读取完整集合，首屏可用精确计数收口，短页不视为结束；病历子记录与账号导出复用。
 account-data-export.ts: 按当前身份分页导出账号数据，排除密钥和分享 hash。
 side-effect-storage.ts: 当前用户的症状 CRUD、日期和写入结果校验。
 follow-up-storage.ts: 随访 CRUD、按稳定游标跨 API 行数上限读回日期依据/项目/来源，绑定所有者的手工草稿幂等创建、批量事务导入及日期顺序校验。

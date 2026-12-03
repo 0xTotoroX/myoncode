@@ -5,6 +5,7 @@
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { getSupabaseClient } from '@/lib/supabase'
+import { readRowsById } from '@/lib/read-rows-by-id'
 import { ensureBrowserOnline } from '@/lib/network-status'
 import type { LabReportBatch, LabResult, PatientRecord, TreatmentLine } from '@/types/patient'
 
@@ -202,7 +203,13 @@ async function loadPatientRowWithFallback(query: (columns: string) => PromiseLik
 }
 
 function mapPatientRow(patient: PatientRow, lines: TreatmentLineRow[], labRows: LabResultRow[]): PatientRecord {
-  const labResults = labRows.map(mapLabResultRow)
+  // The share RPC orders by test_date ASC NULLS LAST, then id. Pages already arrive in id order.
+  const labResults = labRows.sort((a, b) => {
+    if (a.test_date === b.test_date) return 0
+    if (a.test_date === null) return 1
+    if (b.test_date === null) return -1
+    return a.test_date < b.test_date ? -1 : 1
+  }).map(mapLabResultRow)
 
   return {
     basicInfo: patient.basic_info ?? undefined,
@@ -215,41 +222,28 @@ function mapPatientRow(patient: PatientRow, lines: TreatmentLineRow[], labRows: 
   }
 }
 
-async function loadPatientChildren(patient: PatientRow) {
+async function loadPatientChildren(patient: PatientRow, ownerId: string) {
   const supabase = getSupabaseClient()
-  const { data: lines, error: linesError } = await supabase
+  const { data: lines, error: linesError } = await readRowsById<TreatmentLineRow>(firstPage => supabase
     .from('treatment_lines')
-    .select('id, line_number, start_date, end_date, regimen, biopsy, immunohistochemistry, genetic_test')
-    .eq('patient_id', patient.id)
-    .order('line_number', { ascending: true })
-    .returns<TreatmentLineRow[]>()
-
-  if (linesError) {
-    throw linesError
-  }
+    .select('id, line_number, start_date, end_date, regimen, biopsy, immunohistochemistry, genetic_test', firstPage ? { count: 'exact' } : {})
+    .eq('patient_id', patient.id))
+  if (linesError) throw linesError
 
   const loadLabRows = (columns: string) =>
-    supabase
-      .from('lab_results')
-      .select(columns)
-      .eq('patient_id', patient.id)
-      .order('test_date', { ascending: true })
-      .returns<LabResultRow[]>()
+    readRowsById<LabResultRow>(firstPage => supabase.from('lab_results')
+      .select(columns, firstPage ? { count: 'exact' } : {})
+      .eq('patient_id', patient.id))
   let { data: labRows, error: labError } = await loadLabRows(LAB_RESULT_COLUMNS_WITH_METADATA)
 
   if (labError && isMissingLabResultMetadataColumnError(labError)) {
     ;({ data: labRows, error: labError } = await loadLabRows(LAB_RESULT_COLUMNS_LEGACY))
   }
 
-  if (labError) {
-    if (isMissingLabResultsTableError(labError)) {
-      return mapPatientRow(patient, lines ?? [], [])
-    }
-
-    throw labError
-  }
-
-  return mapPatientRow(patient, lines ?? [], labRows ?? [])
+  if (labError && !isMissingLabResultsTableError(labError)) throw labError
+  const { data: auth, error: authError } = await supabase.auth.getSession()
+  if (authError || auth.session?.user.id !== ownerId) throw authError ?? new Error('Account changed while reading the patient record.')
+  return mapPatientRow(patient, lines, labRows ?? [])
 }
 
 export async function loadPatientRecordById(recordId: string): Promise<PatientRecord | null> {
@@ -271,7 +265,7 @@ export async function loadPatientRecordById(recordId: string): Promise<PatientRe
       .maybeSingle<PatientRow>(),
   )
 
-  return patient ? loadPatientChildren(patient) : null
+  return patient ? loadPatientChildren(patient, authData.user.id) : null
 }
 
 export async function loadLatestPatientRecord(userId: string) {
@@ -288,7 +282,7 @@ export async function loadLatestPatientRecord(userId: string) {
       .maybeSingle<PatientRow>(),
   )
 
-  return patient ? loadPatientChildren(patient) : null
+  return patient ? loadPatientChildren(patient, userId) : null
 }
 
 export type PatientRecordSummary = {

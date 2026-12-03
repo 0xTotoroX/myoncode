@@ -143,7 +143,7 @@ export async function retryPendingSave(context: WorkspaceActionContext) {
   operationRef.current = operation
   setState((current) => ({ ...current, isSaving: true, error: null }))
   try {
-    const record = await persistField(state.record)
+    const record = await persistField(state.record, 'reviewed-record')
     if (operationRef.current !== operation) return
     const missing = getMissingCriticalFields(record)
     editQueueRef.current = null

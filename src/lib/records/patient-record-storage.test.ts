@@ -256,6 +256,17 @@ describe('patient-record-storage lab result mapping', () => {
   })
 })
 
+function singlePage(data: unknown[] | null, error: { code: string; message: string } | null = null) {
+  const response = { data, error, count: data?.length ?? null }
+  return {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
+    then: (resolve: (page: typeof response) => unknown) => Promise.resolve(response).then(resolve),
+  }
+}
+
 describe('patient-record-storage patient identity', () => {
   it('loads a saved patient and treatment lines when the optional lab_results table is not deployed yet', async () => {
     const patientBuilder = {
@@ -271,40 +282,12 @@ describe('patient-record-storage patient identity', () => {
       })),
       select: vi.fn(() => patientBuilder),
     }
-    const lineBuilder = {
-      eq: vi.fn(() => lineBuilder),
-      order: vi.fn(() => lineBuilder),
-      returns: vi.fn(async () => ({
-        data: [
-          {
-            biopsy: null,
-            end_date: '2023-05',
-            genetic_test: null,
-            immunohistochemistry: null,
-            line_number: 1,
-            regimen: '阿贝西利+氟维司群+亮丙瑞林+地舒单抗',
-            start_date: '2022-10',
-          },
-        ],
-        error: null,
-      })),
-      select: vi.fn(() => lineBuilder),
-    }
-    const labBuilder = {
-      eq: vi.fn(() => labBuilder),
-      order: vi.fn(() => labBuilder),
-      returns: vi.fn(async () => ({
-        data: null,
-        error: {
-          code: 'PGRST205',
-          message: "Could not find the table 'public.lab_results' in the schema cache",
-        },
-      })),
-      select: vi.fn(() => labBuilder),
-    }
+    const lineBuilder = singlePage([{ id: 'line-1', line_number: 1, start_date: '2022-10', end_date: '2023-05', regimen: '阿贝西利+氟维司群+亮丙瑞林+地舒单抗' }])
+    const labBuilder = singlePage(null, { code: 'PGRST205', message: "Could not find the table 'public.lab_results' in the schema cache" })
     const supabase = {
       auth: {
         getUser: vi.fn(async () => ({ data: { user: { id: 'user-1' } }, error: null })),
+        getSession: vi.fn(async () => ({ data: { session: { user: { id: 'user-1' } } }, error: null })),
       },
       from: vi.fn((table: string) => {
         if (table === 'patients') {
@@ -328,7 +311,7 @@ describe('patient-record-storage patient identity', () => {
         },
       ],
     })
-    expect(labBuilder.returns).toHaveBeenCalled()
+    expect(labBuilder.select).toHaveBeenCalled()
   })
 
   it('loads a saved patient when the clinical_notes column is not deployed yet', async () => {
@@ -358,27 +341,12 @@ describe('patient-record-storage patient identity', () => {
         return patientBuilder
       }),
     }
-    const lineBuilder = {
-      eq: vi.fn(() => lineBuilder),
-      order: vi.fn(() => lineBuilder),
-      returns: vi.fn(async () => ({ data: [], error: null })),
-      select: vi.fn(() => lineBuilder),
-    }
-    const labBuilder = {
-      eq: vi.fn(() => labBuilder),
-      order: vi.fn(() => labBuilder),
-      returns: vi.fn(async () => ({
-        data: null,
-        error: {
-          code: 'PGRST205',
-          message: "Could not find the table 'public.lab_results' in the schema cache",
-        },
-      })),
-      select: vi.fn(() => labBuilder),
-    }
+    const lineBuilder = singlePage([])
+    const labBuilder = singlePage(null, { code: 'PGRST205', message: "Could not find the table 'public.lab_results' in the schema cache" })
     const supabase = {
       auth: {
         getUser: vi.fn(async () => ({ data: { user: { id: 'user-1' } }, error: null })),
+        getSession: vi.fn(async () => ({ data: { session: { user: { id: 'user-1' } } }, error: null })),
       },
       from: vi.fn((table: string) => {
         if (table === 'patients') return patientBuilder
@@ -488,5 +456,58 @@ describe('005_lab_report_batches migration', () => {
     expect(labBatchMigrationSql).toContain('create policy lab_report_batches_insert_own')
     expect(labBatchMigrationSql).toContain('create policy lab_report_batches_update_own')
     expect(labBatchMigrationSql).toContain('create policy lab_report_batches_delete_own')
+  })
+})
+
+describe('complete patient children', () => {
+  const patient = 'patient-a'
+  const labRows = [
+    { id: 'a', test_date: null }, { id: 'b', test_date: '2026-10-02' },
+    { id: 'c', test_date: '2026-10-01' }, { id: 'd', test_date: '2026-10-02' },
+  ].map((row, index) => ({ ...row, patient_id: patient, item_code: 'CEA', value: index, unit: 'ng/mL', batch_id: 'batch', reference_low: 0 }))
+  const lines = [{ id: 'a', line_number: 3 }, { id: 'b', line_number: 1 }, { id: 'c', line_number: 2 }]
+
+  function serve(options: { legacy?: boolean; failAfterFirstPage?: boolean; finalOwner?: string } = {}) {
+    const client = createClient('http://localhost:55555', 'test', { auth: { persistSession: false }, global: {
+      fetch: async (input, init) => {
+        const url = new URL(String(input))
+        const q = url.searchParams
+        if (url.pathname.endsWith('/patients')) {
+          expect(q.get('user_id')).toBe('eq.owner-a')
+          return Response.json([{ id: patient, basic_info: {} }])
+        }
+        expect(q.get('patient_id')).toBe('eq.' + patient)
+        expect(q.get('order')).toBe('id.asc')
+        const labs = url.pathname.endsWith('/lab_results')
+        if (labs && options.legacy && q.get('select')?.includes('batch_id')) {
+          return Response.json({ code: '42703', message: 'column lab_results.batch_id does not exist' }, { status: 400 })
+        }
+        const cursor = q.get('id')?.slice(3)
+        if (labs && cursor && options.failAfterFirstPage) {
+          return Response.json({ code: 'P0001', message: 'second page unavailable' }, { status: 400 })
+        }
+        const remaining = (labs ? labRows : lines).filter(row => !cursor || row.id > cursor)
+        const batch = remaining.slice(0, cursor ? 1 : 2)
+        const exact = new Headers(init?.headers).get('Prefer')?.includes('count=exact')
+        return Response.json(batch, { headers: { 'Content-Range': '*/' + (exact ? remaining.length : '*') } })
+      },
+    } })
+    supabaseMocks.getSupabaseClient.mockReturnValue({ from: client.from.bind(client), auth: {
+      getUser: async () => ({ data: { user: { id: 'owner-a' } } }),
+      getSession: async () => ({ data: { session: { user: { id: options.finalOwner ?? 'owner-a' } } } }),
+    } })
+  }
+  it.each([false, true])('reads short pages across ties and null dates, including legacy schema: %s', async legacy => {
+    serve({ legacy })
+    const result = await loadPatientRecordById(patient)
+    expect(result?.treatmentLines.map(line => line.id)).toEqual(['b', 'c', 'a'])
+    expect(result?.labResults?.map(row => row.id)).toEqual(['c', 'b', 'd', 'a'])
+    expect(result?.labResults?.every(row => row.unit === 'ng/mL' && row.patientId === patient && row.referenceLow === 0)).toBe(true)
+  })
+  it('fails the whole record on a later page error or an account change', async () => {
+    serve({ failAfterFirstPage: true })
+    await expect(loadPatientRecordById(patient)).rejects.toMatchObject({ message: 'second page unavailable' })
+    serve({ finalOwner: 'owner-b' })
+    await expect(loadPatientRecordById(patient)).rejects.toThrow('Account changed')
   })
 })
