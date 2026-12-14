@@ -1,10 +1,8 @@
 # Pearl 组件与布局 API
 
-设计入口为 [项目 DESIGN.md](../../DESIGN.md)。本文记录 Pearl 的组件接口、角色映射与用例，不另建 DESIGN 入口。唯一源码在正式仓库 src/design-system/，正式产品、5188 四页/组件预览和 5190 布局预览共同消费；未发布组件包。
+从[项目设计总纲](../../DESIGN.md)查视觉取舍和完整任务。这里记录 Pearl 的公开接口与调用方式。使用正式仓库的[公共导出](../../src/design-system/index.ts)，独立预览另行启动和验收。
 
-2026-10-24 柔白底面与容器层级已同步到根 DESIGN.md；下面按公共接口说明用法。设计演进按根 DESIGN.md 的 RSI 流程，不因模型升级或旧参考重新定义一套样式；正式 Web 与两个独立预览共用此公共入口；完成度以 INTEGRATION 的验证为准。
-
-[组件](http://127.0.0.1:5188/?view=components) · [公共布局](http://127.0.0.1:5188/?view=layouts) · [产品预览](http://127.0.0.1:5190/) · [历史](archive/README.md)
+[任务布局](#公共布局) · [控件](#公共组件) · [图标](#图标按钮) · [表单](#原生表单接入) · [确认与导出](#受控确认与导出弹层) · [接入记录](INTEGRATION.md) · [历史](archive/README.md)
 
 ## 源码职责
 
@@ -19,7 +17,7 @@
 | 局部高光 | `liquid.ts` |
 | 公共导出、主题装配 | `index.ts`、`theme.tsx`、`styles.css` |
 
-正式使用 `@/design-system`；5188 的兼容入口和 5190 的 `@pearl` 均指向正式仓库的同一个 index.ts。源码直接复用，React/React DOM/React Aria 显式去重；不是两份拷贝，也未声明为可独立安装的 npm 包。
+正式代码使用 `@/design-system`。独立预览的兼容入口和 `@pearl` 指向同一份源码。React、React DOM 与 React Aria 显式去重。Pearl 随项目维护，未单独发布 npm 包。
 
 页面可编排内容与局部间距，不能另建主题、覆盖公共布局或从归档导入 CSS。四页 `workflow.css` 只由四页入口装配，组件预览和 5190 不加载它。`pages.css` 只组织产品内容；`comparison.css` 只组织评审双栏。
 
@@ -76,7 +74,7 @@ const panel = useAssistantPanel()
 当前品牌为 `unicorn-sign`。`ProductBrand` 桌面使用32px轮廓与名称，`compact` 使用24px轮廓和44px操作区域；导航事件由宿主管理，避免整页重载丢失草稿。16px和favicon使用同一单色矢量；界面图标跟随主题文字色，favicon跟随浏览器系统主题。光效仅用于可切换的品牌预览，不给小图标增加Canvas或WebGL。
 
 ```tsx
-import { Button, Field, Card, Dialog } from '@pearl'
+import { Button, Field, Card, Dialog } from '@/design-system'
 
 <Field label="检查结果" value={value} onChange={setValue}
   inputMode="decimal" error={error}>
@@ -94,7 +92,17 @@ import { Button, Field, Card, Dialog } from '@pearl'
 </Dialog>
 ```
 
-这些是项目内源码组件，当前依赖 React Aria/Lucide，样式经 `styles.css` 静态装配，避免正式 CSP 下的内联样式表。预览已由本页承担；有新需求时按统一依赖规则评估工具，不把当前未引入的库写成永久禁令。全宿主维持 React 18，Button/Field/TextareaField 使用 forwardRef；正式偏好由 ThemeScope 受控适配，Demo ThemeProvider 仅管理内存。原 Nova/Radix 消费者已完成替换并归档，Demo 模拟数据层不进入真实分支。
+这些是项目内源码组件，当前依赖 React Aria/Lucide，样式经 `styles.css` 静态装配，避免正式 CSP 下的内联样式表。新增工具按[依赖规则](DEPENDENCIES.md)评估。全宿主维持 React 18，Button/Field/TextareaField 使用 forwardRef。正式偏好由 ThemeScope 受控适配，Demo ThemeProvider 仅管理内存。原 Nova/Radix 消费者已完成替换并归档，Demo 模拟数据层不进入真实分支。
+
+### 图标按钮
+
+| 场景 | 组合方式 | 验收 |
+| --- | --- | --- |
+| 导航 | [Navigation](../../src/design-system/navigation.tsx) 接收 `icon`、`label`、`href` 和当前值。由宿主传患者相关路径 | 当前页用 `aria-current="page"` 表明，链接保留原生打开方式 |
+| 收起侧栏、主题、添加报告 | 动作用 `Button`，实际跳转用链接。复用 [布局样式](../../src/design-system/layouts.css) 与图标按钮类，给按钮或链接提供可访问名称 | `.pearl-icon-button` 点击区为 44 × 44px。协作栏头部按钮桌面 36px，手机 44px。标题提示不取代名称 |
+| 请求或保存 | [对话输入](../../src/design-system/assistant.tsx) 保留输入和状态，阻止重复发送。核对页用写明后果的文字按钮 | 忙碌时不丢草稿，完成图形与已确认的结果文字一致，异常可找到恢复入口 |
+
+只共享控件和键盘行为。患者、版本、来源原文及授权由[产品适配](../../src/components/product/patient-assistant.tsx)与工作区负责。视觉规则见[功能图标与动效](../../DESIGN.md#功能图标与动效)。
 
 ## 底面与容器层级
 
@@ -132,14 +140,14 @@ import { Button, Field, Card, Dialog } from '@pearl'
 
 ### 强调色预览
 
-默认不设置任何强调色覆盖，保持 v0.6 深浅主题的原有值。八种预设色值沿用正式产品 `src/lib/accent.ts` 的红/橙/黄/绿/青/蓝/靛/紫；Demo 中独立提供纯派生函数，不运行正式项目代码或读取其偏好。自定义支持浏览器原生取色和 `#RRGGBB` 输入；非法输入保留最后有效颜色，失焦显示错误，修正即恢复。
+默认不覆盖强调色，保持 v0.6 深浅主题的原有值。红、橙、黄、绿、青、蓝、靛、紫八种预设来自[强调色实现](../../src/design-system/accent.ts)。[产品偏好](../../src/lib/accent.ts)与独立预览分别管理选择，共用颜色派生函数。自定义支持浏览器原生取色和 `#RRGGBB` 输入。非法输入保留最后有效颜色，失焦显示错误，修正即恢复。
 
 覆盖限定在预览 `main.accent-scope`：按钮、勾选、开关、导航选中图标、分段选中项和焦点使用强调色。按钮填充与文字颜色分别派生，深浅主题分别调整可读性，并为既有按钮高光留余量。不会改页面背景、卡片渐变、阅读正文、Dock 的背景/模糊/阴影/折射高光。确认状态使用独立 `--status-confirmed` / `--status-confirmed-soft`，警告与错误继续使用既有语义色。
 
 强调色在预览内存中保存，切换主题和编辑示例不重置；离开/重新进入或刷新恢复默认。它不写 URL、localStorage、病例和根级主题。弹窗的阅读面维持基线。色值展示读取实际预览作用域，而非只读取根节点。
 
 ```tsx
-import { deriveAccentStyle } from '@pearl'
+import { deriveAccentStyle } from '@/design-system'
 
 // selectedHex 为已校验的六位 HEX；null 表示默认。
 <main className="accent-scope" data-accent-active={selectedHex ? '' : undefined}
@@ -179,9 +187,9 @@ import { deriveAccentStyle } from '@pearl'
 3. 验证浅深主题、320/390/430px、焦点与错误恢复；对照既有配色和 Dock。
 4. 用户认可后记录采用范围；改变外观另记候选，工程整理不自动冒充新视觉版本。
 
-预览可从 Demo 顶部“组件预览”打开，返回时保留当前页和病例草稿。预览内的修改仅影响示例；刷新仍恢复虚构病例。具体完成证据和真机限制见 [预览历史验证](../../../myoncode-interactive-demo/VALIDATION.md)。
+独立 Demo 的「组件预览」从顶部进入，返回时保留页面与草稿。预览内的修改仅影响示例，刷新后恢复初始内容。正式产品的 `/demo` 按[项目设计总纲](../../DESIGN.md)进入。旧独立预览的记录名为 `myoncode-interactive-demo/VALIDATION.md`。本仓库以[接入记录](INTEGRATION.md)和[当前验收范围](../products/saas-acceptance.md)为准。
 
-React Aria 的受控选择接口与状态约定参考[官方 ToggleButtonGroup 文档](https://react-aria.adobe.com/ToggleButtonGroup)。当前封装保留原语的键盘行为：箭头移动焦点，空格选择；本轮在浏览器中检查。
+受控选择沿用 [React Aria ToggleButtonGroup](https://react-aria.adobe.com/ToggleButtonGroup) 的键盘交互。用方向键移动焦点，空格确认选择，检查焦点与选中项能否区分。
 
 
 ## 玻璃按钮的可选淡色
