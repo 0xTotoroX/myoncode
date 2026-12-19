@@ -23,6 +23,8 @@ demo-mode.logic.ts: 默认虚构病历的兼容读取入口，不接触 Supabase
 demo-mode.logic.test.ts: 默认 fixture 的独立副本读取回归。
 record-page.logic.ts: 病例详情 route 逻辑层，复用 patient-record-storage 的 patients/treatment_lines/lab_results 读取，并保留 active load-state 归一，不导出 React 组件
 record-page.tsx: 真实/演示病历编排，共享字段编辑队列、档案/表格/Gantt、保存屏障后的固定快照预览/导出与患者导航；Demo 保存到内存，AI 和分享只作预览。
+use-record-shares.ts: 按账号和患者管理一次性链接，串行核对列表、创建和撤销，结果不明时先重新读取。
+record-shares.dom.test.tsx: 使用合成分享验证到期、撤销正确的地址、晚到响应、跨账号及未确认结果下的禁用与恢复。
 record-page.view.tsx: 病历三视图与独立治疗阶段浏览；共享原编辑队列、失败反馈和导出。病历姓名可直接编辑，阶段深链接由treatment-workspace承接。
 record-page.test.tsx: 档案/表格/Gantt 三视图、完整字段及逐线资料、Demo 边界、患者导航与导出职责回归。
 shared-record-page.tsx: 公开只读分享页，对应 /share/:code，通过授权码状态加载单份 PatientRecord，复用 RecordDossier 但禁用编辑、导出和 AI 分析动作，页面根节点只消费 route reveal

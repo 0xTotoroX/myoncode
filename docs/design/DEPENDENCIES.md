@@ -60,7 +60,7 @@
 
 领域队列、按身份失效、事务、人工复核、失败恢复、权限、日期选择和可读等价数据必须承接。当前图表预览不等于完整日期/来源交互验收；当前内存 Query 不等于真实请求、鉴权或缓存隔离验收。PDF 页码、失败恢复、资源释放及正式导出另验。
 
-早期候选比较保存在[原依赖评审归档](../../../myoncode-interactive-demo/archive/2026-10-24-before-consolidation/myoncode-interactive-demo/DEPENDENCIES.md)。归档保留原文，当前采用方案以本文为准。
+[迁移前的依赖评审快照](archive/2026-10-24-pearl-product-migration/originals/docs/design/DEPENDENCIES.md.snapshot)保留了各候选的取舍与采用条件。原独立预览的评审记录归档于 `myoncode-interactive-demo/archive/2026-10-24-before-consolidation/`，当前采用方案以本文为准。
 
 正式检查：`npm run check:design` 校验全部 src 的实际导入与依赖职责；`npm run test:design-policy` 验证 provider 替换、未启用候选、层级、重复登记和宿主隔离。两 Demo 的 check 额外校验共享源码、依赖去重和历史摘要。登记、源码和锁文件同批修改；按需项不预装。
 

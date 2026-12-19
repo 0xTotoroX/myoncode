@@ -1,7 +1,7 @@
 /**
  * [INPUT]: react 状态与现有档案/统计/分享展示、Demo 内存会话、真实持久化和字段编辑队列。
  * [OUTPUT]: RecordPage，复用正式病历编辑和导出；Demo 读写内存并展示固定 AI/分享预览。
- * [POS]: 病历页路由编排，真实与演示数据只在服务边界分流。
+ * [POS]: 病历页路由编排，真实与演示数据只在服务边界分流。分享回执与临时链接由 useRecordShares 按账号和病历隔离。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
@@ -25,7 +25,7 @@ import { createRecordEditQueue } from '@/lib/records/record-edit-queue'
 import { persistPatientRecord } from '@/lib/records/patient-record-storage'
 import { useInvalidateSavedPatient } from '@/lib/product-queries'
 import { type PatientRecordEdit } from '@/lib/records/record-editing'
-import { createRecordShare, listRecordShares, revokeRecordShare, type RecordShare } from '@/lib/records/record-sharing'
+import { useRecordShares } from './use-record-shares'
 import { usePageExitGuard } from '@/lib/workspace/session'
 import { deriveAccentStops } from '@/lib/accent'
 import { useTheme } from '@/lib/theme'
@@ -51,17 +51,11 @@ function isPresentValue(value: string) {
   return /^(今|至今|现在|present|ongoing)$/i.test(value.trim())
 }
 
-function getDemoSharePreviewUrl() {
-  if (typeof window === 'undefined' || !window.location?.origin) {
-    return '/demo/record'
-  }
 
-  return `${window.location.origin}/demo/record`
-}
 
 function getDemoSharePreviewState(): RecordSharePanelState {
   return {
-    createdUrl: null,
+    createdLink: null,
     error: null,
     isCreating: false,
     isLoading: false,
@@ -96,8 +90,17 @@ export function parseRecordRangeEdits(target: PatientRangeTarget, value: string)
   return edits
 }
 
-export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, userLabel }: RecordPageProps) {
+export function RecordPage(props: RecordPageProps) {
   const { id = 'demo' } = useParams()
+  const demo = useDemoSession()
+  const demoRoute = useLocation().pathname.startsWith('/demo') || id.trim() === 'demo'
+  // 身份变化时同步卸载旧页面，首帧也不能沿用上一份分享地址、编辑或导出快照。
+  const key = JSON.stringify([props.userId, id, demoRoute, demo?.state.resetVersion])
+  return <PatientRecordPage key={key} {...props} id={id} demoRoute={demoRoute}/>
+}
+
+function PatientRecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, userLabel, id, demoRoute }:
+  RecordPageProps & { id: string; demoRoute: boolean }) {
   const demoSession = useDemoSession()?.session
   const location = useLocation()
   const { locale } = useLocale()
@@ -111,18 +114,11 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
   const [exportPreview, setExportPreview] = useState<{ record: PatientRecord; analysis: ClinicalAnalysisResult | null } | null>(null)
   const exportBusyRef = useRef(false)
   const actionScope = useRef(Symbol())
-  useEffect(() => {
-    actionScope.current = Symbol()
-    exportBusyRef.current = false
-    setExportPreview(null)
-    setExportState({ error: null, format: null, isExporting: false })
-    return () => { actionScope.current = Symbol() }
-  }, [id, userId, demoSession])
+  useEffect(() => () => { actionScope.current = Symbol() }, [])
+
   const editQueueRef = useRef<ReturnType<typeof createRecordEditQueue> | null>(null)
   const failedEditsRef = useRef(new Map<string, PatientRecordEdit>())
   const editVersionsRef = useRef(new Map<string, symbol>())
-  const publicDemoRoute = location.pathname.startsWith('/demo')
-  const demoRoute = publicDemoRoute || id.trim() === 'demo'
   const [recordLoadState, setRecordLoadState] = useState<RecordLoadState>(() => ({
     error: null,
     isLoading: !demoRoute,
@@ -139,29 +135,13 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
   const [isChartEditing, setIsChartEditing] = useState(false)
   const [demoRecord, setDemoRecord] = useState<PatientRecord>(() => demoSession?.getState().records.find((record) => record.id === id) ?? demoLabAnalyticsRecord)
   const [saveState, setSaveState] = useState<RecordSaveState>({ error: null, status: 'idle' })
-  const [shareState, setShareState] = useState<{
-    createdUrl: string | null
-    error: string | null
-    isCreating: boolean
-    isLoading: boolean
-    revokingShareId: string | null
-    shares: RecordShare[]
-  }>({
-    createdUrl: null as string | null,
-    error: null as string | null,
-    isCreating: false,
-    isLoading: false,
-    revokingShareId: null as string | null,
-    shares: [],
-  })
-  usePageExitGuard(isChartEditing || failedEditsRef.current.size > 0, saveState.status === 'saving' || exportState.isExporting)
+
+  usePageExitGuard(isChartEditing || saveState.status === 'error', saveState.status === 'saving' || exportState.isExporting)
 
   useEffect(() => {
     editQueueRef.current = null
     failedEditsRef.current.clear()
     editVersionsRef.current.clear()
-    setIsChartEditing(false)
-    setSaveState({ error: null, status: 'idle' })
     if (demoRoute) {
       let active = true
 
@@ -223,59 +203,8 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
     exportSeenRef.current = true
     setExportPreview({ record: structuredClone(exportRecord), analysis: null })
   }, [location.search, exportRecord])
-  const shareRecordId = demoRoute ? undefined : activeRecordLoadState.record?.id
-  const visibleShareState = demoRoute ? getDemoSharePreviewState() : shareRecordId ? shareState : undefined
-
-  useEffect(() => {
-    if (!shareRecordId) {
-      setShareState({
-        createdUrl: null,
-        error: null,
-        isCreating: false,
-        isLoading: false,
-        revokingShareId: null,
-        shares: [],
-      })
-      return undefined
-    }
-
-    let active = true
-
-    setShareState((current) => ({
-      ...current,
-      error: null,
-      isLoading: true,
-    }))
-
-    void listRecordShares(shareRecordId)
-      .then((shares) => {
-        if (!active) {
-          return
-        }
-
-        setShareState((current) => ({
-          ...current,
-          error: null,
-          isLoading: false,
-          shares,
-        }))
-      })
-      .catch((error: unknown) => {
-        if (!active) {
-          return
-        }
-
-        setShareState((current) => ({
-          ...current,
-          error: isOnlineRequiredError(error) ? getOnlineRequiredMessage(locale) : locale === 'zh' ? '读取分享失败，请稍后重试。' : 'Failed to load shares. Please retry.',
-          isLoading: false,
-        }))
-      })
-
-    return () => {
-      active = false
-    }
-  }, [locale, shareRecordId])
+  const sharing = useRecordShares(userId, demoRoute ? undefined : activeRecordLoadState.record?.id, locale)
+  const visibleShareState = demoRoute ? getDemoSharePreviewState() : sharing.state
 
   function getEditableRecord() {
     return demoRoute ? demoRecord : activeRecordLoadState.record
@@ -394,88 +323,7 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
     } finally { if (scope === actionScope.current) exportBusyRef.current = false }
   }
 
-  function getShareActionError(error: unknown) {
-    if (isOnlineRequiredError(error)) {
-      return getOnlineRequiredMessage(locale)
-    }
 
-    if (error instanceof Error) {
-      return locale === 'zh' ? `分享操作失败：${error.message}` : `Share action failed: ${error.message}`
-    }
-
-    return locale === 'zh' ? '分享操作失败，请稍后重试。' : 'Share action failed. Please retry.'
-  }
-
-  async function handleCreateShare() {
-    if (!shareRecordId || shareState.isCreating) {
-      return
-    }
-
-    const scope = actionScope.current
-    setShareState((current) => ({
-      ...current,
-      error: null,
-      isCreating: true,
-    }))
-
-    try {
-      const created = await createRecordShare(shareRecordId)
-      if (scope !== actionScope.current) return
-
-      setShareState((current) => ({
-        ...current,
-        createdUrl: created.url,
-        error: null,
-        isCreating: false,
-        shares: [created.share, ...current.shares.filter((share) => share.id !== created.share.id)],
-      }))
-    } catch (error) {
-      if (scope !== actionScope.current) return
-      setShareState((current) => ({
-        ...current,
-        error: getShareActionError(error),
-        isCreating: false,
-      }))
-    }
-  }
-
-  function handleCopyShareUrl() {
-    const createdUrl = demoRoute ? getDemoSharePreviewUrl() : shareState.createdUrl
-
-    if (!createdUrl) {
-      return
-    }
-
-    void navigator.clipboard?.writeText(createdUrl)
-  }
-
-  async function handleRevokeShare(shareId: string) {
-    const scope = actionScope.current
-    setShareState((current) => ({
-      ...current,
-      error: null,
-      revokingShareId: shareId,
-    }))
-
-    try {
-      const revokedShare = await revokeRecordShare(shareId)
-      if (scope !== actionScope.current) return
-
-      setShareState((current) => ({
-        ...current,
-        error: null,
-        revokingShareId: null,
-        shares: current.shares.map((share) => (share.id === revokedShare.id ? revokedShare : share)),
-      }))
-    } catch (error) {
-      if (scope !== actionScope.current) return
-      setShareState((current) => ({
-        ...current,
-        error: getShareActionError(error),
-        revokingShareId: null,
-      }))
-    }
-  }
 
   return (
     <ProductLayout patientName={getEditableRecord()?.basicInfo?.name} assistant={getEditableRecord() ? <PatientAssistant record={getEditableRecord()!}/> : undefined} isSigningOut={isSigningOut} onSignOut={onSignOut} userIsAnonymous={userIsAnonymous} userLabel={userLabel ?? (demoRoute ? 'DEMO_MODE' : id)} title={locale === 'zh' ? '病历详情' : 'Record Detail'}>
@@ -498,12 +346,13 @@ export function RecordPage({ isSigningOut, onSignOut, userId, userIsAnonymous, u
             onRetrySave={() => void handleCommitEdits([...failedEditsRef.current.values()])}
             onRetryLoad={() => { setRecordLoadState({ error: null, isLoading: true, record: null, recordId: id }); setLoadAttempt((attempt) => attempt + 1) }}
             onClinicalAnalyze={handleClinicalAnalyze}
-            onCopyShareUrl={handleCopyShareUrl}
+            onCopyShareUrl={sharing.copy}
+            onReloadShares={sharing.reload}
             onCommitField={handleCommitField}
             onCommitRange={handleCommitRange}
-            onCreateShare={handleCreateShare}
+            onCreateShare={sharing.create}
             onExport={openExportPreview}
-            onRevokeShare={(shareId) => void handleRevokeShare(shareId)}
+            onRevokeShare={sharing.revoke}
             onViewModeChange={setRecordViewMode}
             recordRef={recordRef}
             saveState={saveState}

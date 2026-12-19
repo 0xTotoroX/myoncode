@@ -1,5 +1,5 @@
 /**
- * [INPUT]: Pearl页签/控件、病历三视图、原字段编辑和分享/导出回调。
+ * [INPUT]: Pearl页签/控件、病历三视图、原字段编辑、分享核对和导出回调。
  * [OUTPUT]: RecordPageContent与视图/保存/导出状态类型；切换内容保持可访问焦点，保存反馈与动作锁继续生效。
  * [POS]: 病历任务的展示组合；服务、串行队列和分析侧栏由record-page装配。
  * [PROTOCOL]: 依赖、导出或职责变化时同步本头部和目录AGENTS.md。
@@ -51,6 +51,7 @@ type RecordPageContentProps = {
   onRetrySave?: () => void
   onClinicalAnalyze?: () => void
   onCopyShareUrl?: () => void
+  onReloadShares?: () => void
   onCommitField: (target: PatientFieldTarget, value: string) => Promise<void> | void
   onCommitRange: (target: PatientRangeTarget, value: string) => Promise<void> | void
   onCreateShare?: () => void
@@ -150,6 +151,7 @@ export function RecordPageContent({
   onRetryLoad,
   onRetrySave,
   onCopyShareUrl,
+  onReloadShares,
   onCommitField,
   onCommitRange,
   onCreateShare,
@@ -194,7 +196,11 @@ export function RecordPageContent({
       <div className="record-view" data-active-page={viewMode}>
         {viewMode === 'gantt' ? <TreatmentGanttView isEditable={isChartEditing} locale={locale} onCommitField={onCommitField} onCommitRange={onCommitRange} record={ganttRecord}/> :
         viewMode === 'table' ? <TimelineTable disabled={!isChartEditing} onCommitField={onCommitField} record={ganttRecord} theme={theme}/> : <>
-          {shareState && onCreateShare && onCopyShareUrl && onRevokeShare && <RecordSharePanel locale={locale} onCopyCreatedUrl={onCopyShareUrl} onCreateShare={onCreateShare} onRevokeShare={onRevokeShare} previewNotice={sharePreviewNotice} state={shareState}/>}
+          {shareState && onCreateShare && onCopyShareUrl && onRevokeShare && <RecordSharePanel
+            locale={locale} onCopyCreatedUrl={onCopyShareUrl} onReload={onReloadShares}
+            onCreateShare={onCreateShare} onRevokeShare={onRevokeShare}
+            previewNotice={sharePreviewNotice} state={shareState}
+          />}
           <RecordDossier clinicalAnalysisState={clinicalAnalysisState} exportError={exportState.error} exportFormat={exportState.format}
             isEditable={isChartEditing} isExportDisabled={isChartEditing || saveState.status === 'saving' || saveState.status === 'error'}
             hideActions hideHeading hideAnalysis linkableSections isExporting={exportState.isExporting} locale={locale}

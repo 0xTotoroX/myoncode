@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * [INPUT]: 真实 RecordPageContent、虚构病历、Testing Library 与 MemoryRouter。
- * [OUTPUT]: 病历页签键盘导航、患者链接和默认折叠分享的行为合同。
+ * [OUTPUT]: 病历页签键盘导航、患者链接和默认折叠且无临时链接的分享行为。
  * [POS]: routes 的记录阅读导航回归，不调用存储或创建分享。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
@@ -29,7 +29,7 @@ function Page() {
     onCreateShare={() => undefined} onCopyShareUrl={() => undefined} onRevokeShare={() => undefined}
     onChartEditingChange={() => undefined} onExport={() => undefined} onViewModeChange={setViewMode} recordRef={recordRef}
     saveState={{ error: null, status: 'idle' }} theme="light" viewMode={viewMode}
-    shareState={{ createdUrl: null, error: null, isCreating: false, isLoading: false, revokingShareId: null, shares: [] }}
+    shareState={{ createdLink: null, error: null, isCreating: false, isLoading: false, revokingShareId: null, shares: [] }}
   /></MemoryRouter></LocaleProvider>
 }
 

@@ -4,7 +4,7 @@
 成员清单
 types.ts: 病例详情展示类型边界，定义 ExportFormat、带字段保存 target 的 Metric/EvidenceCard、带日期范围 target 的 TimelineEntry 等 UI 数据形状
 ClinicalAnalysisPanel.tsx: Pearl任务分析内容，保留生成入口、加载态、失败态、治疗线摘要、指标趋势摘要、复核关注点、就诊前问题与非诊断免责声明；生成按钮通过截图忽略标记排除导出，侧栏/手机弹层由公共壳负责
-RecordSharePanel.tsx: 默认折叠的分享管理，保留创建、复制、查看、撤销及有效期；用用户可理解的文字解释一次性链接
+RecordSharePanel.tsx: 分享管理默认折叠。只有关联分享仍有效才显示链接、复制和查看入口，到期自动收起，结果不明时提供核对入口。
 LabTrendsTable.tsx: 平面实验室趋势章节，消费 PatientRecord.labResults 并渲染最新值、参考范围、持续增高提示与空态，不额外制造卡片层级
 LabTrendsTable.test.tsx: 实验室趋势表回归测试，约束持续增高高亮、非诊断文本与空态渲染
 demo-record.ts: 统一虚构 fixture 的默认病历兼容导出，供展示派生与测试使用。

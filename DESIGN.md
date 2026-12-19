@@ -152,6 +152,7 @@ Dock 延续局部弧面高光和指针缓动，卡片不复制动态高光。表
 | [总览与任务壳](src/components/product/product-layout.dom.test.tsx) | 总览切到病历，再缩窄到手机。打开 AI，按 Esc 返回 | 总览出现 AI 入口，病历选择丢失，关闭后焦点回不到原处 |
 | [发送与草稿](src/design-system/assistant.dom.test.tsx) · [跨患者会话](src/lib/workspace/assistant-session.dom.test.tsx) | 输入法确认、换行、请求中继续打字，等待时切患者 | 误发送、重复问题、覆盖新输入，或上一患者的回复出现在当前页 |
 | [核对与保存](src/components/product/patient-assistant.dom.test.tsx) | 在核对前后分别改动原记录，再模拟写入失败 | 过期建议被提交，失败后须重新生成，尚未写入便打勾 |
+| [分享链接](src/routes/record-shares.dom.test.tsx) | 创建两次，先撤销较早的一条，再撤销当前链接或等它到期。切换病历时让上次请求晚到 | 已失效的链接还能复制或查看，旧列表覆盖新回执，或撤销一条误伤另一条 |
 | [多份报告](src/components/workspace/lab-report-import.dom.test.tsx) | 同时放入两份报告，让一份失败。另一份保存成功后让刷新失败 | 两份草稿串位、丢失已核对内容，或一次重试写入两次 |
 
 这些是复验入口。DOM 用例检查状态和行为。窄屏排版、层级、焦点位置及遮挡还需在浏览器核对，手机软键盘和原生文件选择器需另做真机验证。
