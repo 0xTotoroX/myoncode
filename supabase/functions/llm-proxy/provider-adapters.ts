@@ -1,9 +1,13 @@
 /**
- * [INPUT]: 依赖 Fetch RequestInit 结构与各 LLM provider 的 REST 请求协议。
- * [OUTPUT]: 对外提供 provider id、preset registry、请求构造、响应文本提取与错误映射工具。
+ * [INPUT]: 依赖 Vercel AI SDK 的 Google、Anthropic 与 OpenAI Compatible provider。
+ * [OUTPUT]: 对外提供 provider id、preset registry、生成入口与错误映射。
  * [POS]: supabase/functions/llm-proxy 的 provider 适配层，被 handler.ts 调用以避免代理核心膨胀。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import { createAnthropic } from 'npm:@ai-sdk/anthropic@3.0.148'
+import { createGoogleGenerativeAI } from 'npm:@ai-sdk/google@3.0.156'
+import { createOpenAICompatible, generateText } from '../_shared/ai-sdk.ts'
+
 export const DEFAULT_DEEPSEEK_MODEL = 'deepseek-v4-flash'
 export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
 export const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-4-5'
@@ -36,42 +40,10 @@ export type ErrorResponse = {
   }
 }
 
-export type ProviderRequest = {
-  init: RequestInit
-  model: string
-  url: string
-}
-
-export type ProviderBuildOptions = {
+export type ProviderOptions = {
   apiKey: string
   baseUrl: string
   model: string
-  responseFormat?: ResponseFormat
-}
-
-type GeminiResponse = {
-  candidates?: Array<{
-    content?: {
-      parts?: Array<{
-        text?: string
-      }>
-    }
-  }>
-}
-
-type OpenAiCompatibleResponse = {
-  choices?: Array<{
-    message?: {
-      content?: string | null
-    }
-  }>
-}
-
-type ClaudeResponse = {
-  content?: Array<{
-    text?: string
-    type?: string
-  }>
 }
 
 export const presetProviders: PresetProvider[] = ['gemini', 'claude', 'openai', 'glm', 'deepseek', 'kimi']
@@ -98,145 +70,50 @@ function collectSystemText(messages: Message[]) {
     .trim()
 }
 
-function toGeminiRequest(messages: Message[]) {
-  const systemInstructionText = collectSystemText(messages)
-  const contents = messages
-    .filter((message) => message.role !== 'system')
-    .map((message) => ({
-      parts: [{ text: message.content }],
-      role: message.role === 'assistant' ? 'model' : 'user',
-    }))
+export function generateProviderText(
+  provider: ChatProvider,
+  messages: Message[],
+  options: ProviderOptions,
+  responseFormat: ResponseFormat | undefined,
+  call: { fetch: typeof globalThis.fetch; signal: AbortSignal },
+) {
+  const config = { apiKey: options.apiKey, baseURL: options.baseUrl, fetch: call.fetch }
+  const settings = { abortSignal: call.signal, maxRetries: 0 }
 
-  if (contents.length === 0) {
-    contents.push({
-      parts: [{ text: systemInstructionText || 'Continue.' }],
-      role: 'user',
+  if (provider === 'gemini' || provider === 'claude') {
+    const system = collectSystemText(messages)
+    const conversation = messages.filter(message => message.role !== 'system')
+    if (provider === 'gemini' && conversation.length === 0) {
+      conversation.push({ role: 'user', content: system || 'Continue.' })
+    }
+    if (system) conversation.unshift({ role: 'system', content: system })
+
+    const model = provider === 'gemini'
+      ? createGoogleGenerativeAI(config).chat(encodeURIComponent(options.model))
+      : createAnthropic(config).messages(options.model)
+
+    return generateText({
+      ...settings,
+      model,
+      messages: conversation,
+      allowSystemInMessages: true,
+      maxOutputTokens: provider === 'claude' ? 4096 : undefined,
     })
   }
 
-  return {
-    contents,
-    systemInstruction: systemInstructionText ? { parts: [{ text: systemInstructionText }] } : undefined,
-  }
-}
-
-function toClaudeRequest(messages: Message[], model: string) {
-  return {
-    max_tokens: 4096,
-    messages: messages
-      .filter((message) => message.role !== 'system')
-      .map((message) => ({
-        content: message.content,
-        role: message.role === 'assistant' ? 'assistant' : 'user',
-      })),
-    model,
-    stream: false,
-    system: collectSystemText(messages) || undefined,
-  }
-}
-
-function toOpenAiCompatibleRequest(messages: Message[], options: ProviderBuildOptions) {
-  const body: Record<string, unknown> = {
+  return generateText({
+    ...settings,
+    model: createOpenAICompatible({ ...config, name: 'openaiCompatible' }).chatModel(options.model),
     messages,
-    model: options.model,
-    stream: false,
-  }
-
-  if (options.responseFormat === 'json_object') {
-    body.response_format = { type: 'json_object' }
-  }
-
-  return body
-}
-
-function buildGeminiUrl(model: string, baseUrl: string) {
-  return `${baseUrl.replace(/\/$/, '')}/models/${encodeURIComponent(model)}:generateContent`
-}
-
-function buildChatCompletionsUrl(baseUrl: string) {
-  return `${baseUrl.replace(/\/$/, '')}/chat/completions`
-}
-
-export function buildProviderRequest(provider: ChatProvider, messages: Message[], options: ProviderBuildOptions): ProviderRequest {
-  if (provider === 'gemini') {
-    return {
-      init: {
-        body: JSON.stringify(toGeminiRequest(messages)),
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': options.apiKey,
-        },
-        method: 'POST',
+    allowSystemInMessages: true,
+    providerOptions: {
+      openaiCompatible: {
+        // Keep the wire option. The caller owns parsing the generated text.
+        ...(responseFormat === 'json_object' ? { response_format: { type: 'json_object' } } : {}),
+        stream: false,
       },
-      model: options.model,
-      url: buildGeminiUrl(options.model, options.baseUrl),
-    }
-  }
-
-  if (provider === 'claude') {
-    return {
-      init: {
-        body: JSON.stringify(toClaudeRequest(messages, options.model)),
-        headers: {
-          'anthropic-version': '2023-06-01',
-          'Content-Type': 'application/json',
-          'x-api-key': options.apiKey,
-        },
-        method: 'POST',
-      },
-      model: options.model,
-      url: `${options.baseUrl.replace(/\/$/, '')}/messages`,
-    }
-  }
-
-  return {
-    init: {
-      body: JSON.stringify(toOpenAiCompatibleRequest(messages, options)),
-      headers: {
-        Authorization: `Bearer ${options.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      method: 'POST',
     },
-    model: options.model,
-    url: buildChatCompletionsUrl(options.baseUrl),
-  }
-}
-
-function extractGeminiText(payload: unknown): string | null {
-  const text = (payload as GeminiResponse)?.candidates?.[0]?.content?.parts
-    ?.map((part) => part?.text ?? '')
-    .join('')
-    .trim()
-
-  return text ? text : null
-}
-
-function extractClaudeText(payload: unknown): string | null {
-  const text = (payload as ClaudeResponse)?.content
-    ?.filter((part) => part?.type === 'text' || typeof part?.text === 'string')
-    .map((part) => part?.text ?? '')
-    .join('')
-    .trim()
-
-  return text ? text : null
-}
-
-function extractOpenAiCompatibleText(payload: unknown): string | null {
-  const text = (payload as OpenAiCompatibleResponse)?.choices?.[0]?.message?.content?.trim()
-  return text ? text : null
-}
-
-export function extractProviderText(provider: ChatProvider, payload: unknown): string | null {
-  if (provider === 'gemini') {
-    return extractGeminiText(payload)
-  }
-
-  if (provider === 'claude') {
-    return extractClaudeText(payload)
-  }
-
-  return extractOpenAiCompatibleText(payload)
+  })
 }
 
 export function mapProviderError(status: number): { name: ErrorCode; status: number } {

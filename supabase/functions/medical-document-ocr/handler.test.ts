@@ -27,7 +27,7 @@ function createEnv(overrides: Record<string, string | undefined> = {}): RuntimeE
   }
 }
 
-function createRequest(body: unknown) {
+function createRequest(body: unknown, signal?: AbortSignal) {
   return new Request('https://edge.test/medical-document-ocr', {
     body: JSON.stringify(body),
     headers: {
@@ -35,6 +35,7 @@ function createRequest(body: unknown) {
       'Content-Type': 'application/json',
     },
     method: 'POST',
+    signal,
   })
 }
 
@@ -83,6 +84,8 @@ describe('medical-document-ocr handler', () => {
     const upstream = calls.filter(call => call.url.includes('/chat/completions'))
     expect(upstream).toHaveLength(1)
     expect(upstream[0].headers?.get('Authorization')).toBe('Bearer deepseek-ocr-secret')
+    expect(upstream[0].body).toMatchObject({ model: 'deepseek-flash', thinking: { type: 'disabled' } })
+    expect(upstream[0].body).not.toHaveProperty('response_format')
     const body = upstream[0].body as { messages: Array<{ content: Array<{ type: string; image_url?: { url: string } }> }> }
     expect(body.messages[0].content.filter(part => part.type === 'image_url').map(part => part.image_url?.url))
       .toEqual(['data:image/png;base64,ZmlsZQ==', 'data:image/jpeg;base64,cGFnZTI='])
@@ -151,17 +154,42 @@ describe('medical-document-ocr handler', () => {
   })
 
   it.each([
-    [new Response('{}', { status: 503 }), 502, 'OCRUpstreamError'],
+    [new Response('{}', { status: 500 }), 502, 'OCRUpstreamError'],
+    [new Response('{}', { status: 429 }), 502, 'OCRUpstreamError'],
+    [new Response('{}', { status: 422 }), 400, 'OCRInvalidRequestError'],
     [deepSeekResponse(null), 502, 'OCRInvalidResponseError'],
     [Response.json({ choices: [{ finish_reason: 'length', message: { content: 'truncated report' } }] }), 502, 'OCRInvalidResponseError'],
   ])('maps DeepSeek failures to stable OCR errors', async (upstreamResponse, status, name) => {
-    const { fetchMock } = createFetchMock(upstreamResponse)
+    const { calls, fetchMock } = createFetchMock(upstreamResponse)
     const handler = createMedicalDocumentOcrHandler({ env: createEnv(), fetch: fetchMock })
     const response = await handler(createRequest({ dataBase64: 'ZmlsZQ==', fileName: 'record.png', mimeType: 'image/png' }))
     const payload = await json(response)
 
     expect(response.status).toBe(status)
     expect(payload.error?.name).toBe(name)
+    expect(calls.filter(call => call.url.includes('/chat/completions'))).toHaveLength(1)
+    expect(calls.filter(call => call.url.includes('/rpc/consume_usage'))).toHaveLength(1)
+  })
+
+  it.each(['deadline', 'caller'])('cancels the single in-flight OCR fetch on %s abort', async (source) => {
+    const { calls, fetchMock } = createFetchMock()
+    const caller = new AbortController()
+    let modelCalls = 0
+    const baseFetch = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation((input, init) => {
+      if (!input.toString().includes('/chat/completions')) return baseFetch(input, init)
+      modelCalls++
+      return new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true })
+        if (source === 'caller') caller.abort('caller canceled')
+      })
+    })
+    const handler = createMedicalDocumentOcrHandler({ env: createEnv(), fetch: fetchMock, timeoutMs: source === 'deadline' ? 20 : 1_000 })
+    const response = await handler(createRequest({ dataBase64: 'ZmlsZQ==', mimeType: 'image/png' }, caller.signal))
+    expect(response.status).toBe(504)
+    expect((await json(response)).error?.name).toBe('OCRTimeoutError')
+    expect(modelCalls).toBe(1)
+    expect(calls.filter(call => call.url.includes('/rpc/consume_usage'))).toHaveLength(1)
   })
 })
 

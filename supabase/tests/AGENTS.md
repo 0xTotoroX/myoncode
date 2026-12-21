@@ -2,6 +2,7 @@
 > L2 | 父级: [AGENTS.md](../AGENTS.md)
 
 成员清单
+ai-sdk-smoke.ts: Deno 离线运行真实 Edge handler 与固定版本 SDK，注入合成身份、额度和直连 provider 响应，分别验证聊天与 OCR 页图/截断。
 follow-up-import.sql: 批量导入去重、来源合并、事务回滚、重试不覆盖后改/不恢复删除记录、短来源约束与跨账号拒绝；全合成数据。
 account-isolation.sql: 逐表 owner/跨账号/未登录与匿名账号隔离、profile 自动建档和注销去向；最小 Auth 替身不代表真实认证验收。
 clinical-workflows.sql: 患者/治疗线归属、症状随访 CRUD、日期约束、最新指标与随访 RPC 的真实数据库行为检查。

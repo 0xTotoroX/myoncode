@@ -9,6 +9,12 @@
     "ignoreDeprecations": "6.0",
 
     "moduleResolution": "bundler",
+    "paths": {
+      "npm:ai@6.0.351": ["../node_modules/ai"],
+      "npm:@ai-sdk/anthropic@3.0.148": ["../node_modules/@ai-sdk/anthropic"],
+      "npm:@ai-sdk/google@3.0.156": ["../node_modules/@ai-sdk/google"],
+      "npm:@ai-sdk/openai-compatible@2.0.96": ["../node_modules/@ai-sdk/openai-compatible"]
+    },
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",

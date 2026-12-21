@@ -14,6 +14,7 @@ import { getManifest } from 'workbox-build'
 import type { Plugin } from 'vite'
 import { pdfjsAssets } from './pdfjs-assets.ts'
 import { sourceDistribution } from './source-distribution.ts'
+import edgeTypes from './tsconfig.supabase-functions.json' with { type: 'json' }
 
 const projectRoot = path.resolve(import.meta.dirname, '..')
 
@@ -52,6 +53,8 @@ export default defineConfig({
     include: ['react', 'react-dom', 'react-aria-components', '@tanstack/react-query', 'react-hook-form', '@hookform/resolvers/zod', 'zod', 'pdfjs-dist', '@firecrawl/anydoc-wasm'],
   },
   test: {
+    alias: Object.fromEntries(Object.entries(edgeTypes.compilerOptions.paths)
+      .map(([specifier, [directory]]) => [specifier, directory.replace('../node_modules/', '')])),
     exclude: [...configDefaults.exclude, 'archive/**', 'work/**', 'output/**'],
     // 默认 node 环境跑源码合同测试；DOM 交互测试用文件头 @vitest-environment happy-dom 按需开启。
     environment: 'node',

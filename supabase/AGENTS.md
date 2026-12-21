@@ -19,6 +19,6 @@ tests/usage-quota.sql: 免费/有效/到期套餐、短时与30天额度、计�
 tests/donation-payments.sql: 服务端专用捐赠 RPC 的状态合并、重复事件、付款事实冲突和注销重放；数据库检查脚本补充两个连接同时收到付款成功与迟到完成的竞争。
 
 法则: 先把数据库边界写死，再让应用层接入，不在前端里偷渡权限逻辑。
-tests/: 隔离 PostgreSQL 中执行的七份合成数据行为检查；具体成员及最小 Auth 替身边界见 tests/AGENTS.md。
+tests/: 隔离 PostgreSQL 的合成数据行为检查和 Deno 的 AI SDK 离线检查，具体成员见 tests/AGENTS.md。
 
 [PROTOCOL]: 结构或契约事实变化时更新本文；仅在父级描述受影响时检查父级 AGENTS.md，已加载且未变化的内容不重读。

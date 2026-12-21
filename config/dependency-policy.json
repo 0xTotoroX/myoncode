@@ -335,6 +335,23 @@
       ],
       "reason": "现有行为回归；测试依赖不进入运行产物。"
     },
+    "edgeFunctionTesting": {
+      "status": "active",
+      "provider": [
+        "ai",
+        "@ai-sdk/anthropic",
+        "@ai-sdk/google",
+        "@ai-sdk/openai-compatible"
+      ],
+      "kind": "tooling",
+      "scopes": [
+        "tooling"
+      ],
+      "hosts": [
+        "product"
+      ],
+      "reason": "Node 类型检查与 Vitest 复用 Supabase Edge Function 的固定版本 AI SDK；生产函数使用 Deno npm 导入。"
+    },
     "pwa": {
       "status": "active",
       "provider": [

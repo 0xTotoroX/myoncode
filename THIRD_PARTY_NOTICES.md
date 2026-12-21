@@ -65,3 +65,14 @@ them or confirm that an independently deployed backend has the same revision.
 ## AnyDoc
 
 `@firecrawl/anydoc-wasm` 0.2.4 用于浏览器 Word 与文字 PDF 解析，采用 MIT。发布包对应 Git 修订为 `42bf1c5ecdde9eb0d96d6bd75a9e6698cf93b14c`；上游原始许可保存在 `LICENSES/anydoc-MIT.txt` 并随构建分发。WASM 和 JS 绑定保留其原有许可，不改授 AGPL。来源：[firecrawl/anydoc](https://github.com/firecrawl/anydoc/tree/42bf1c5ecdde9eb0d96d6bd75a9e6698cf93b14c)。
+
+## Vercel AI SDK (Edge Functions)
+
+The server-only SDK packages `ai` 6.0.351, `@ai-sdk/anthropic` 3.0.148,
+`@ai-sdk/google` 3.0.156 and `@ai-sdk/openai-compatible` 2.0.96 are
+Apache-2.0. Their npm releases retain the upstream notices. The reviewed
+transitive licenses are Apache-2.0, MIT and the BSD-3-Clause option of
+`json-schema` 0.4.0. The npm and Deno lockfiles record the resolved releases.
+The root npm entries support local type checks and tests. Edge Functions
+resolve their own server dependencies through the pinned npm imports.
+The browser bundle has no AI SDK provider imports.

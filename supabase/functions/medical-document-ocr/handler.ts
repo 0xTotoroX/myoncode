@@ -1,14 +1,21 @@
 /**
- * [INPUT]: 依赖 Fetch API、Supabase JWT、原子配额、DeepSeek 多图 API。
+ * [INPUT]: 依赖 Fetch API、Supabase JWT、原子配额、AI SDK 的 OpenAI Compatible provider。
  * [OUTPUT]: 对外提供 createMedicalDocumentOcrHandler、RuntimeEnv 与 medical-document-ocr HTTP 协议。
  * [POS]: supabase/functions/medical-document-ocr 的可测试核心，把鉴权、文件校验、DeepSeek OCR 请求与错误映射收敛在一处。
  * [PROTOCOL]: 依赖、导出或职责变化时更新此头部；仅在模块描述受影响时检查所属模块的 AGENTS.md，已加载且未变化的内容不重读。
  */
+import {
+  APICallError,
+  createModelCall,
+  createOpenAICompatible,
+  generateText,
+  isInvalidModelPayload,
+  isModelAbort,
+} from '../_shared/ai-sdk.ts'
 import { createFunctionLogger } from '../_shared/logger.ts'
 import { consumeUsage } from '../_shared/usage-limits.ts'
 
 const logger = createFunctionLogger('medical-document-ocr')
-
 
 const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -145,91 +152,63 @@ function validateBody(body: RequestBody) {
   return null
 }
 
-function isTimeoutError(error: unknown) {
-  if (error instanceof DOMException) {
-    return error.name === 'AbortError'
-  }
-
-  return error instanceof Error && error.name === 'AbortError'
-}
-
-type DeepSeekResponse = {
-  choices?: Array<{
-    finish_reason?: string
-    message?: {
-      content?: string | null
-    }
-  }>
-}
-
-function toDeepSeekRequest(body: RequestBody, model: string) {
-  const pages = body.mimeType === 'application/pdf' ? body.pages! : [body]
-  return {
-    messages: [{
-      content: [
-        ...pages.flatMap((page, index) => [
-          { type: 'text', text: `Document page ${index + 1}` },
-          { type: 'image_url', image_url: { url: `data:${page.mimeType};base64,${page.dataBase64}` } },
-        ]),
-        { type: 'text', text: 'Extract all readable medical record text from every page in order. Return plain text only. Preserve dates, numbers and units. Do not infer missing content or provide medical advice.' },
-      ],
-      role: 'user',
-    }],
-    model,
-    thinking: { type: 'disabled' },
-  }
-}
-
-function extractDeepSeekText(payload: unknown) {
-  const choice = (payload as DeepSeekResponse)?.choices?.[0]
-  if (choice?.finish_reason === 'length') return null
-  const text = choice?.message?.content?.trim()
-
-  return text ? text : null
-}
-
-async function callDeepSeek(body: RequestBody, config: RuntimeConfig, runtimeFetch: RuntimeFetch, timeoutMs: number) {
-  const abortController = new AbortController()
-  const timeoutId = setTimeout(() => abortController.abort('timeout'), timeoutMs)
+async function callDeepSeek(
+  body: RequestBody,
+  config: RuntimeConfig,
+  runtimeFetch: RuntimeFetch,
+  requestSignal: AbortSignal,
+  timeoutMs: number,
+) {
+  const call = createModelCall(runtimeFetch, requestSignal, timeoutMs)
 
   try {
-    const response = await runtimeFetch(`${config.deepseekBaseUrl.replace(/\/$/, '')}/chat/completions`, {
-      body: JSON.stringify(toDeepSeekRequest(body, config.deepseekOcrModel)),
-      headers: {
-        Authorization: `Bearer ${config.deepseekApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      method: 'POST',
-      signal: abortController.signal,
+    const model = createOpenAICompatible({
+      apiKey: config.deepseekApiKey,
+      baseURL: config.deepseekBaseUrl,
+      name: 'deepseek',
+      fetch: call.fetch,
+    }).chatModel(config.deepseekOcrModel)
+    const pages = body.mimeType === 'application/pdf' ? body.pages! : [body]
+    const result = await generateText({
+      model,
+      abortSignal: call.signal,
+      maxRetries: 0,
+      messages: [{
+        role: 'user',
+        content: [
+          ...pages.flatMap((page, index) => [
+            { type: 'text' as const, text: `Document page ${index + 1}` },
+            { type: 'file' as const, data: page.dataBase64!, mediaType: page.mimeType! },
+          ]),
+          { type: 'text', text: 'Extract all readable medical record text from every page in order. Return plain text only. Preserve dates, numbers and units. Do not infer missing content or provide medical advice.' },
+        ],
+      }],
+      providerOptions: { deepseek: { thinking: { type: 'disabled' } } },
     })
+    call.signal.throwIfAborted()
+    const text = result.text.trim()
 
-    if (!response.ok) {
-      logger.error('ocr_upstream_rejected', { provider: 'deepseek', upstream_status: response.status })
-      return errorResponse(response.status === 400 || response.status === 422 ? 400 : 502, response.status === 400 || response.status === 422 ? 'OCRInvalidRequestError' : 'OCRUpstreamError', 'DeepSeek OCR request failed.')
+    if (text && result.finishReason !== 'length' && result.finishReason !== 'content-filter') {
+      return jsonResponse(200, { model: config.deepseekOcrModel, text })
     }
-
-    const text = extractDeepSeekText(await response.json())
-
-    if (!text) {
-      logger.error('ocr_upstream_invalid_payload', { provider: 'deepseek' })
-      return errorResponse(502, 'OCRInvalidResponseError', 'DeepSeek OCR returned an invalid response payload.')
-    }
-
-    return jsonResponse(200, {
-      model: config.deepseekOcrModel,
-      text,
-    })
   } catch (error) {
-    if (isTimeoutError(error)) {
+    if (isModelAbort(error, call.signal)) {
       logger.warn('ocr_upstream_timeout', { provider: 'deepseek' })
       return errorResponse(504, 'OCRTimeoutError', 'DeepSeek OCR request timed out.')
     }
 
-    logger.error('ocr_upstream_error', { provider: 'deepseek' })
-    return errorResponse(502, 'OCRUpstreamError', 'DeepSeek OCR request failed.')
+    if (!isInvalidModelPayload(error)) {
+      const status = APICallError.isInstance(error) ? error.statusCode : undefined
+      const invalidRequest = status === 400 || status === 422
+      logger.error('ocr_upstream_error', { provider: 'deepseek', upstream_status: status })
+      return errorResponse(invalidRequest ? 400 : 502, invalidRequest ? 'OCRInvalidRequestError' : 'OCRUpstreamError', 'DeepSeek OCR request failed.')
+    }
   } finally {
-    clearTimeout(timeoutId)
+    call.close()
   }
+
+  logger.error('ocr_upstream_invalid_payload', { provider: 'deepseek' })
+  return errorResponse(502, 'OCRInvalidResponseError', 'DeepSeek OCR returned an invalid response payload.')
 }
 
 export function createMedicalDocumentOcrHandler(options: HandlerOptions) {
@@ -292,6 +271,6 @@ export function createMedicalDocumentOcrHandler(options: HandlerOptions) {
       return errorResponse(429, 'OCRRateLimitError', 'OCR request rate limit exceeded.')
     }
 
-    return callDeepSeek(body, config, runtimeFetch, timeoutMs)
+    return callDeepSeek(body, config, runtimeFetch, request.signal, timeoutMs)
   }
 }

@@ -11,8 +11,7 @@ import {
   DEFAULT_GLM_MODEL,
   DEFAULT_KIMI_MODEL,
   DEFAULT_OPENAI_MODEL,
-  buildProviderRequest,
-  extractProviderText,
+  generateProviderText,
   isChatProvider,
   isPresetProvider,
   mapProviderError,
@@ -20,10 +19,10 @@ import {
   type ErrorCode,
   type ErrorResponse,
   type Message,
-  type ProviderBuildOptions,
-  type ProviderRequest,
+  type ProviderOptions,
   type ResponseFormat,
 } from './provider-adapters.ts'
+import { APICallError, createModelCall, isInvalidModelPayload, isModelAbort } from '../_shared/ai-sdk.ts'
 import { createFunctionLogger } from '../_shared/logger.ts'
 import {
   isModelAllowed,
@@ -93,13 +92,6 @@ type RuntimeConfig = {
   providerSettingsEncryptionKey: string
   supabaseAnonKey: string
   supabaseUrl: string
-}
-
-type ProviderOptions = {
-  apiKey: string
-  baseUrl: string
-  model: string
-  responseFormat?: ResponseFormat
 }
 
 type SupabaseAuthUser = {
@@ -253,14 +245,6 @@ function isErrorResponse(value: unknown): value is ErrorResponse {
   return typeof value === 'object' && value !== null && 'error' in value
 }
 
-function isTimeoutError(error: unknown) {
-  if (error instanceof DOMException) {
-    return error.name === 'AbortError'
-  }
-
-  return error instanceof Error && error.name === 'AbortError'
-}
-
 function getProvider(body: RequestBody, config: RuntimeConfig): ChatProvider | ErrorResponse {
   const requestedProvider = body.provider?.trim()
   const provider = requestedProvider || config.defaultLlmProvider
@@ -281,31 +265,31 @@ function getProvider(body: RequestBody, config: RuntimeConfig): ChatProvider | E
 function getServerProviderOptions(provider: ChatProvider, body: RequestBody, config: RuntimeConfig): ProviderOptions | ErrorResponse {
   if (provider === 'gemini') {
     return config.geminiApiKey
-      ? { apiKey: config.geminiApiKey, baseUrl: config.geminiBaseUrl, model: body.model?.trim() || config.defaultGeminiModel, responseFormat: normalizeResponseFormat(body.responseFormat) }
+      ? { apiKey: config.geminiApiKey, baseUrl: config.geminiBaseUrl, model: body.model?.trim() || config.defaultGeminiModel }
       : errorBody('ConfigurationError', 'GEMINI_API_KEY is not configured.')
   }
 
   if (provider === 'claude') {
     return config.claudeApiKey
-      ? { apiKey: config.claudeApiKey, baseUrl: config.claudeBaseUrl, model: body.model?.trim() || config.defaultClaudeModel, responseFormat: normalizeResponseFormat(body.responseFormat) }
+      ? { apiKey: config.claudeApiKey, baseUrl: config.claudeBaseUrl, model: body.model?.trim() || config.defaultClaudeModel }
       : errorBody('ConfigurationError', 'CLAUDE_API_KEY is not configured.')
   }
 
   if (provider === 'openai') {
     return config.openaiApiKey
-      ? { apiKey: config.openaiApiKey, baseUrl: config.openaiBaseUrl, model: body.model?.trim() || config.defaultOpenaiModel, responseFormat: normalizeResponseFormat(body.responseFormat) }
+      ? { apiKey: config.openaiApiKey, baseUrl: config.openaiBaseUrl, model: body.model?.trim() || config.defaultOpenaiModel }
       : errorBody('ConfigurationError', 'OPENAI_API_KEY is not configured.')
   }
 
   if (provider === 'glm') {
     return config.glmApiKey
-      ? { apiKey: config.glmApiKey, baseUrl: config.glmBaseUrl, model: body.model?.trim() || config.defaultGlmModel, responseFormat: normalizeResponseFormat(body.responseFormat) }
+      ? { apiKey: config.glmApiKey, baseUrl: config.glmBaseUrl, model: body.model?.trim() || config.defaultGlmModel }
       : errorBody('ConfigurationError', 'GLM_API_KEY is not configured.')
   }
 
   if (provider === 'kimi') {
     return config.kimiApiKey
-      ? { apiKey: config.kimiApiKey, baseUrl: config.kimiBaseUrl, model: body.model?.trim() || config.defaultKimiModel, responseFormat: normalizeResponseFormat(body.responseFormat) }
+      ? { apiKey: config.kimiApiKey, baseUrl: config.kimiBaseUrl, model: body.model?.trim() || config.defaultKimiModel }
       : errorBody('ConfigurationError', 'KIMI_API_KEY is not configured.')
   }
 
@@ -314,7 +298,7 @@ function getServerProviderOptions(provider: ChatProvider, body: RequestBody, con
   }
 
   return config.deepseekApiKey
-    ? { apiKey: config.deepseekApiKey, baseUrl: config.deepseekBaseUrl, model: body.model?.trim() || config.defaultDeepseekModel, responseFormat: normalizeResponseFormat(body.responseFormat) }
+    ? { apiKey: config.deepseekApiKey, baseUrl: config.deepseekBaseUrl, model: body.model?.trim() || config.defaultDeepseekModel }
     : errorBody('ConfigurationError', 'DEEPSEEK_API_KEY is not configured.')
 }
 
@@ -548,7 +532,7 @@ async function deleteProviderSetting(config: RuntimeConfig, token: string, userI
   return toPublicSetting(null)
 }
 
-async function getUserProviderOptions(row: ProviderSettingRow, config: RuntimeConfig): Promise<ProviderBuildOptions | ErrorResponse> {
+async function getUserProviderOptions(row: ProviderSettingRow, config: RuntimeConfig): Promise<ProviderOptions | ErrorResponse> {
   if (!config.providerSettingsEncryptionKey) {
     return errorBody('ConfigurationError', 'LLM provider settings encryption is not configured.')
   }
@@ -560,7 +544,7 @@ async function getUserProviderOptions(row: ProviderSettingRow, config: RuntimeCo
   }
 
   const apiKey = await decryptApiKey(row, config.providerSettingsEncryptionKey)
-  const baseUrl = provider === 'custom_openai' ? row.base_url?.trim() : getPresetBaseUrl(provider, config)
+  const baseUrl = provider === 'custom_openai' ? normalizeHttpsBaseUrl(row.base_url ?? undefined) : getPresetBaseUrl(provider, config)
   const model = row.model?.trim()
 
   if (!apiKey || !baseUrl || !model) {
@@ -576,44 +560,40 @@ async function getUserProviderOptions(row: ProviderSettingRow, config: RuntimeCo
 
 async function fetchUpstream(
   provider: ChatProvider,
-  providerRequest: ProviderRequest,
+  messages: Message[],
+  providerOptions: ProviderOptions,
+  responseFormat: ResponseFormat | undefined,
   runtimeFetch: RuntimeFetch,
+  requestSignal: AbortSignal,
   timeoutMs: number,
 ) {
-  const abortController = new AbortController()
-  const timeoutId = setTimeout(() => abortController.abort('timeout'), timeoutMs)
+  const call = createModelCall(runtimeFetch, requestSignal, timeoutMs)
 
   try {
-    const upstreamResponse = await runtimeFetch(providerRequest.url, {
-      ...providerRequest.init,
-      signal: abortController.signal,
-    })
-
-    if (!upstreamResponse.ok) {
-      const mappedError = mapProviderError(upstreamResponse.status)
-      logger.error('upstream_request_failed', { provider, status: mappedError.status, upstream_status: upstreamResponse.status })
-      return errorResponse(mappedError.status, mappedError.name, `${provider} API request failed.`)
+    const result = await generateProviderText(provider, messages, providerOptions, responseFormat, call)
+    call.signal.throwIfAborted()
+    const text = result.text.trim()
+    if (text && result.finishReason !== 'content-filter') {
+      return jsonResponse(200, { model: providerOptions.model, text })
     }
-
-    const payload = await upstreamResponse.json()
-    const text = extractProviderText(provider, payload)
-
-    if (!text) {
-      return errorResponse(502, 'LLMInvalidResponseError', `${provider} returned an invalid response payload.`)
-    }
-
-    return jsonResponse(200, { model: providerRequest.model, text })
   } catch (error) {
-    if (abortController.signal.aborted || isTimeoutError(error)) {
+    if (isModelAbort(error, call.signal)) {
       logger.warn('upstream_request_timeout', { provider })
       return errorResponse(504, 'LLMTimeoutError', `${provider} API request timed out.`)
     }
 
-    logger.error('upstream_request_error', { provider })
-    return errorResponse(502, 'LLMUpstreamError', `${provider} API request failed.`)
+    if (!isInvalidModelPayload(error)) {
+      const upstreamStatus = APICallError.isInstance(error) ? error.statusCode : undefined
+      const mapped = mapProviderError(upstreamStatus ?? 0)
+      logger.error('upstream_request_failed', { provider, status: mapped.status, upstream_status: upstreamStatus })
+      return errorResponse(mapped.status, mapped.name, `${provider} API request failed.`)
+    }
   } finally {
-    clearTimeout(timeoutId)
+    call.close()
   }
+
+  logger.error('upstream_invalid_payload', { provider })
+  return errorResponse(502, 'LLMInvalidResponseError', `${provider} returned an invalid response payload.`)
 }
 
 export function createLlmProxyHandler(options: HandlerOptions) {
@@ -729,11 +709,6 @@ export function createLlmProxyHandler(options: HandlerOptions) {
       return errorResponse(400, 'LLMInvalidRequestError', `Model '${providerOptions.model}' is not allowed for provider '${provider}'.`)
     }
 
-    const providerRequest = buildProviderRequest(provider, body.messages, {
-      ...providerOptions,
-      responseFormat: normalizeResponseFormat(body.responseFormat),
-    })
-
     const usage = await consumeUsage({ ...config, userToken: token }, 'llm_chat', runtimeFetch)
 
     if (usage === 'unavailable') {
@@ -745,6 +720,6 @@ export function createLlmProxyHandler(options: HandlerOptions) {
       return errorResponse(429, 'LLMRateLimitError', 'LLM request rate limit exceeded.')
     }
 
-    return fetchUpstream(provider, providerRequest, runtimeFetch, timeoutMs)
+    return fetchUpstream(provider, body.messages, providerOptions, normalizeResponseFormat(body.responseFormat), runtimeFetch, request.signal, timeoutMs)
   }
 }

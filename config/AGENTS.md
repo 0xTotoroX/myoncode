@@ -5,7 +5,7 @@
 
 成员清单
 dependency-policy.json: 统一依赖职责、宿主与当前/按需状态；正式和两个 Demo 共用，不在检查器硬编码库名。
-vite.config.ts: Web 开发、生产构建、Vitest 与 PWA 清单；root、别名、环境文件和输出均以项目根定位，保留 SHA-256 缓存版本和 archive/work/output 测试排除；React/RAC去重，Query/RHF、PDF.js/AnyDoc等共享运行依赖显式预打包，避免懒路由或首次文档导入重建依赖图。
+vite.config.ts: Web 开发、生产构建、Vitest 与 PWA 清单；测试将固定版本的 Edge npm: 导入解析到本机 npm 锁定依赖；root、别名、环境文件和输出均以项目根定位，保留 SHA-256 缓存版本和 archive/work/output 测试排除；React/RAC去重，Query/RHF、PDF.js/AnyDoc等共享运行依赖显式预打包，避免懒路由或首次文档导入重建依赖图。
 pdfjs-assets.ts: 开发和构建提供 PDF.js 同源 CMap、标准字体和图像解码资源。
 edgeone-middleware.ts: 根据公开构建资产生成腾讯云中间件，保留缺失资源/API 的 404/no-store，通过同步 next 控制响应仅为真实 assets/icons 的 GET/HEAD 设置长期缓存，其余公开请求再验证。
 edgeone-middleware.test.ts: 同步控制 Response 验证 404/no-store、真实静态读取长期缓存、公开文件/登录透传、产品深链接直达及部署头的缓存归属。
@@ -18,7 +18,7 @@ capacitor.config.ts: 应用标识、显示名、mobile/ 平台路径和 dist 来
 tsconfig.app.json: 浏览器应用和同目录测试的类型边界，覆盖 ../src。
 tsconfig.tooling.json: Vite/Capacitor 等 Node 构建工具配置的类型边界。
 tsconfig.cloudflare-functions.json: Cloudflare Pages Functions 的类型边界，覆盖 ../functions。
-tsconfig.supabase-functions.json: Supabase Edge Functions 的本地类型检查，覆盖 ../supabase/functions，不改变线上 Deno 配置。
+tsconfig.supabase-functions.json: Supabase Edge Functions 的本地类型检查，覆盖 ../supabase/functions，并将 Edge npm: 导入映射为 npm 安装的类型。
 
 根入口
 - tsconfig.json 保留项目引用和 @/ 别名，供编辑器与 TypeScript/Vite 定位。

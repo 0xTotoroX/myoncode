@@ -63,6 +63,20 @@ Supabase 的唯一宿主端口为 `127.0.0.1:54321`。独立 `myoncode-proxy` Ca
 
 2026-11-09 的长报告复跑同时核对运行时时限：`volumes/functions/main/index.ts` 的 `workerTimeoutMs` 须为120000ms（本机目标为 `2 * 60 * 1000`），高于 `llm-proxy` 的90000ms截止；上游固定版本目录默认60000ms会先强制结束仍在进行的请求。重建/升级该目录时须保留这一已核对差异，先备份并核对原行，只修改该时限，重启 functions 后以真实长请求验证；容器 healthy 不能代替请求通过。本次前后两个文件备份及 SHA-256 在服务器 `releases/20261109-follow-up-import/`，不提交完整运行时或私密环境。
 
+### AI SDK 函数依赖
+
+`llm-proxy` 使用 Vercel AI SDK 直连 Gemini、Claude 及 OpenAI 兼容的 Chat Completions。OpenAI 兼容路径保留 `response_format: { type: 'json_object' }`，Gemini 和 Claude 沿用提示词约定。OCR 独立直连 DeepSeek，按页发送图像、关闭 thinking，截断时不返回部分文本。两条路径都关闭 SDK 重试，并限制每次额度消费最多发出一个上游 HTTP 请求。OCR 输出仍进入现有人工复核流程。
+
+固定的 [Edge Runtime v1.76.2](https://github.com/supabase/edge-runtime/blob/v1.76.2/crates/base/src/runtime/permissions.rs) 默认向用户 Worker 开放环境变量与 `hostname`。这覆盖 provider 初始化和 AI SDK 的间接依赖 `@vercel/oidc` 加载所需权限。模型通过显式 provider 实例调用，相关请求不经过 Vercel Gateway。空 Deno 缓存首次解析 `npm:` 依赖时需能访问 npm registry，后续复用 `deno-cache`；本机离线用例不涉及部署容器的出口或真实商家。
+
+在仓库根目录用 Deno 2.1.4（该 Edge Runtime 的 Deno 版本）运行以下命令。首次使用空缓存时，Deno 需从公开 npm registry 下载依赖。缓存就绪后可加 `--cached-only`；模拟调用阶段由 `--deny-net` 禁止联网。清空进程环境后只使用测试函数内的虚构配置。
+
+```sh
+env -i PATH="$PATH" DENO_NO_PACKAGE_JSON=1 deno test --no-config \
+  --node-modules-dir=none --lock=supabase/functions/deno.lock --frozen \
+  --allow-env --allow-sys=hostname --deny-net supabase/tests/ai-sdk-smoke.ts
+```
+
 `functions.env.example` 对应当前函数配置。恢复已有模型密钥密文时，必须保留原 `LLM_PROVIDER_SETTINGS_ENCRYPTION_KEY`。当前图片和 PDF 页面 OCR 统一走 DeepSeek；不再配置 OCR_PROVIDER 或 GEMINI_OCR_MODEL。支付功能仅在所需配置齐备时启用。
 
 `frontend.env.example` 仅供显式预览。复制到仓库根部被忽略的 `.env.selfhost.local`，填写自建公开 anon key，再运行 `npm run build -- --mode selfhost`。不要把 service-role 或私有 API key 写进 Vite 变量。预览前先完成目标 schema/functions 对齐，生产构建仍使用已审核的生产配置。
